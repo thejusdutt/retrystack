@@ -1,0 +1,7 @@
+labelled rows: 3
+nesting-correct: both Y 2/3; A 2/3; B 2/3; agree 3/3; kappa 1.00
+  disagreements: []
+bound-correct: both Y 2/2; A 2/2; B 2/2; agree 2/2; kappa 1.00
+  disagreements: []
+both labels Y from both labellers: 2 rows ['1', '2']
+multiplication check (every code layer exact, among those): 0 rows []

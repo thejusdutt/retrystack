@@ -1,6 +1,6 @@
 # Predicted effect of the Round-4 fixes on the 43 labelled rows (written before re-running)
 
-Fixes (from the Round-4 review, research/debate.md):
+Fixes (from the Round-4 review, summarized in RESULTS.md):
 
 - F1 `variesPerIteration`: a value received in a `select` case varies per iteration.
 - F2 `loopsAround`: a loop only wraps a call site that runs before (or is) the loop's tested call in the same iteration. A call after the tested call isn't re-run when that call fails.

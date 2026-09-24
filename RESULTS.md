@@ -39,13 +39,13 @@ It also surfaced a layer the issue mentions only in passing ("× pool failover m
 
 ### T1c: loki #24051
 
-At loki `9e2f79fa` (`eval/t1c/`): `pkg/indexgateway/client.go:466`, `GatewayClient.poolDoWithMaxRetries`, found as a **failover** region with bound `unknown, depends on len(addrs)`, wrapping `grpc (*ClientConn).Invoke`. It reports one finding per generated RPC stub (7). The guarded `maxRetries >= 0 && errCount > maxRetries` exit is correctly *not* used as a bound, because loki passes −1 on six of seven RPCs. **Pass**, against the expectation written before the run. But the failover rule was added while implementing, *because* loki's loop wasn't found without it (research/debate.md, implementation checkpoint). So T1c is a development target, not a test.
+At loki `9e2f79fa` (`eval/t1c/`): `pkg/indexgateway/client.go:466`, `GatewayClient.poolDoWithMaxRetries`, found as a **failover** region with bound `unknown, depends on len(addrs)`, wrapping `grpc (*ClientConn).Invoke`. It reports one finding per generated RPC stub (7). The guarded `maxRetries >= 0 && errCount > maxRetries` exit is correctly *not* used as a bound, because loki passes −1 on six of seven RPCs. **Pass**, against the expectation written before the run. But the failover rule was added while implementing, *because* loki's loop wasn't found without it (README, "Design deviations"). So T1c is a development target, not a test.
 
 Cost: 75-100 s, **11.4 GB** peak (`runtime.MemStats.Sys`), which is over the 8 GB budget I set for the sweep. One load error (see T1d notes).
 
 ### T1d: precision sweep
 
-See "T1d in detail" at the end. Short version: **pre-registered set 3/3 nesting-correct, exploratory set 9/40 (22.5%)**. After the Round-4 fixes (post-hoc, seen data, labels not blind): 9 of the 17 labelled rows still reported are correct, and 18 of the 29 new nested findings are. That's 27 of 46, but only 5 distinct retry loops.
+See "T1d in detail" at the end. Short version: **pre-registered set 3/3 nesting-correct, exploratory set 9/40 (22.5%)**. After the Round-4 fixes (post-hoc, seen data, labels not blind): 9 of the 17 labelled rows still reported are correct, and 18 of the 29 new nested findings are. That's 27 of 46, but only 5 distinct retry loops. Held-out sweep (10 new repos, two independent labellers): only 3 nested findings, 2 correct, and none that tests the multiplication with bounded layers.
 
 ---
 
@@ -106,7 +106,7 @@ Pilot's `DefaultPolicy()` differs by version: ≤ 1.26 retries 503 by default (u
 
 How each was run: meshscan's published repo has no `cmd/meshscan` (its `.gitignore` excludes the binary name), so I called its own `checks.CheckRetryWithoutTimeout` from a small driver inside its module (`eval/compare/meshscan-rsdriver.go.txt`) on the harness VirtualServices. istioctl ran offline with `--use-kube=false`. Outputs are in `eval/compare/`.
 
-**thunderstruck** (the only tool that looks at stacked retries in code): its README says "Detectors ship for TypeScript, JavaScript, Python and Java". Every target in this evaluation is Go, so it has no detector for any of them. That is the comparison result. I also did not install it: it's a third-party Claude Code plugin with hooks that runs LLM subagents on the user's account, and I didn't do that without asking. Its documented scope (one code path, no config, no library defaults) doesn't include the code × mesh composition in Tier 2.
+**thunderstruck** (the only tool that looks at stacked retries in code): its README says "Detectors ship for TypeScript, JavaScript, Python and Java". Every target in this evaluation is Go, so it has no detector for any of them. That is the comparison result. I also didn't install it: it's a Claude Code plugin that installs hooks and runs LLM agents, and I didn't want that in this environment. Its documented scope (one code path, no config, no library defaults) doesn't include the code × mesh composition in Tier 2.
 
 ---
 
@@ -192,9 +192,17 @@ The pre-registered set is 3 findings. That's too few to claim a precision number
 
 I did not fix any of these before labelling, so these numbers are for the tool as it ran. The fixes made after labelling are measured below as post-hoc numbers. They don't replace these.
 
+### Round-4 review
+
+After T1d was committed, the code and this write-up got a hostile review from a reviewer with no context from the build (an LLM agent, not a person). It found:
+
+- The weakest claim was "upper bound, not an estimate". It's only an upper bound over the layers the tool detects. README now says so.
+- Overstated numbers, all corrected here and in README: consul had 6 true-positive rows, not 5; five of seven repos went over budget and etcd didn't load, not "six of seven"; "most false positives" was 11 of 31; T1c is a tuning target; every correct finding has an unbounded outer layer; the 9 Y rows are 3 distinct loops.
+- Eight bugs, each with a failing input. Three were fixed (F1-F3, described in `eval/postfix_predictions.md`). The first version of F2 was wrong and was corrected as F2b. The other five are listed in README under "Known bugs".
+
 ### After the Round-4 fixes (post-hoc, seen data)
 
-Fixes F1-F3 and F2b (research/debate.md, Round 4). Predicted flips were committed before each run (`eval/postfix_predictions.md`). Frozen binary `bin/frozen/retrystack-f2b.exe` (`ce798dc`), same 6 repos. Output: `eval/sweep-postfix/`, scored by `eval/postfix_compare.py` into `eval/postfix_results.txt`. A row counts as still reported only when a nested finding with the same anchor, outbound site and set of layers is in the output.
+Fixes F1-F3 and F2b. Predicted flips were committed before each run (`eval/postfix_predictions.md`). Frozen binary `bin/frozen/retrystack-f2b.exe` (`ce798dc`), same 6 repos. Output: `eval/sweep-postfix/`, scored by `eval/postfix_compare.py` into `eval/postfix_results.txt`. A row counts as still reported only when a nested finding with the same anchor, outbound site and set of layers is in the output.
 
 | set | rows still reported | nesting-correct |
 |---|---|---|
@@ -224,6 +232,46 @@ Every Y row still has an `unbounded` outer layer. The fixes don't change what th
 Cost at `ce798dc`: consul 22.3 GB peak and 253 s, minio 8.6 GB and 71 s. Both are still over the 8 GB budget.
 
 T1a at the same binary: `create_image.go:314` still has both goclaw layers (`MaxRetries` wrapper and `codex_native_image.go:41` ×3). The goclaw checkout used for the sweep isn't the T1a commit, so this is a smoke check, not a re-run of T1a.
+
+## Held-out sweep (repos never seen, labels by two independent labellers)
+
+Rubric, repo rule and every change to the procedure were committed before the results: `eval/heldout/rubric.md`. Frozen source `70fb55a` (with retry-go and backoff support), run on Linux in `golang:1.26` because cgo packages don't load on the Windows host. Repos: the most-starred Go repos whose `go.mod` requires go-retryablehttp, retry-go or backoff (GitHub code search sample, 787 repos), excluding everything used before.
+
+| repo | result | peak | time | nested findings |
+|---|---|---|---|---|
+| dagger/dagger | timed out at 600 s, replaced | | | |
+| ory/kratos | ok | 5.9 GB | 67 s | 1 |
+| replicate/cog | ok | 2.9 GB | 35 s | 0 |
+| kubevela/kubevela | ok | 9.4 GB | 99 s | 2 |
+| openbao/openbao | 222 load errors, replaced | 4.7 GB | 63 s | |
+| ory/keto | ok | 4.0 GB | 38 s | 0 |
+| knqyf263/pet | ok | 1.1 GB | 13 s | 0 |
+| GoogleCloudPlatform/golang-samples | ok (root module only) | 3.7 GB | 43 s | 0 |
+| purpleidea/mgmt | 47 load errors, replaced | 4.7 GB | 59 s | |
+| marmotedu/iam | ok | 2.8 GB | 23 s | 0 |
+| hashicorp/boundary (rank 11) | ok | 4.7 GB | 73 s | 0 |
+| roboll/helmfile (rank 12) | ok | | 17 s | 0 |
+| ory/oathkeeper (rank 13) | ok | 4.9 GB | 56 s | 0 |
+
+Load errors: mgmt's `augeas` cgo package needs C headers the image doesn't have. openbao needs Go 1.27, and a retrystack built with Go 1.26 can't type-check the Go 1.27 standard library. **Build retrystack with a Go at least as new as the code you scan.**
+
+Only 3 nested findings in 10 repos, so there's no precision number worth quoting here. Both labellers labelled all 3, independently (`labels_A.csv`, `labels_B.csv`, scored by `score.py` into `results.txt`). They're LLM agents with no context from the build, not people.
+
+| row | finding | nesting | bound |
+|---|---|---|---|
+| 0 | kratos `courier.go:100`: `backoff.Retry` × retryablehttp | N (both) | |
+| 1 | kubevela `installDependency`: registry failover × mirror-URL failover | Y (both) | Y (both) |
+| 2 | kubevela `resolvePinnedVersion`: registry failover × mirror-URL failover | Y (both) | Y (both) |
+
+Agreement 3/3 on nesting and 2/2 on bound (kappa 1.0). The 2 correct rows are 2 distinct outer loops around the same inner mirror loop.
+
+**The multiplication check is still empty.** Both correct rows have data-dependent counts (`len(registries)`, `len(URLs)`), so no finding with every layer bounded was confirmed on unseen code. Picking repos that use bounded retry libraries didn't produce one. That claim rests on the Docker harness alone.
+
+Both labellers found the same three defects on their own:
+
+- **kratos (row 0):** `backoff.Retry` only re-runs when `DispatchQueue` returns an error, and that happens only when `failOnDispatchError` is set, which only tests do. In production it's a queue worker that logs and re-queues. The inner count is also wrong: `http_channel.go` builds its client with `ResilientClientWithMaxRetry(0)`, so RetryMax is 0 (1 attempt), not the "seen 5" the tool printed. The tool doesn't follow a retryablehttp client configured through a helper, and over-counts.
+- **kubevela (row 1): the printed count is one short.** The registry loop at `addon.go:1112` runs after a first attempt at `:1098`, so the real count is 1 + len(registries). The tool prints len(registries). It's an under-count, which breaks the upper-bound claim for this finding. Both labellers still marked the bound Y because the count is data-dependent. I'm reporting it as a defect anyway.
+- **Anchor lines can be off:** row 1 prints `:1071` (inside a different loop) and row 2 prints `:573` (one line above its loop). The tool anchors at the position of the loop's `err` value, not at the `for` statement.
 
 ### Recall proxy (library only, weak)
 
