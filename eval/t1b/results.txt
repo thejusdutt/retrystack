@@ -1,0 +1,8 @@
+# T1b run 2026-09-24, goclaw (github.com/dataplanelabs/goclaw), go1.26.0 windows/amd64
+# httptest server always returns HTTP 500; real CodexProvider + CreateImageTool.callProvider + ExecuteWithChain
+4d342a81 (pre-fix)  max_retries=1 backend_hits=3
+4d342a81 (pre-fix)  max_retries=2 backend_hits=6   <- the number in issue #254
+4d342a81 (pre-fix)  max_retries=3 backend_hits=9
+b4f38676 (post-fix) max_retries=1 backend_hits=1
+b4f38676 (post-fix) max_retries=2 backend_hits=2
+b4f38676 (post-fix) max_retries=3 backend_hits=3

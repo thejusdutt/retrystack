@@ -1,0 +1,608 @@
+// Package goscan finds retry layers in Go code and follows them through the
+// call graph to the calls that leave the process.
+package goscan
+
+import (
+	"fmt"
+	"go/token"
+	"go/types"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"golang.org/x/tools/go/callgraph"
+	"golang.org/x/tools/go/callgraph/cha"
+	"golang.org/x/tools/go/callgraph/vta"
+	"golang.org/x/tools/go/packages"
+	"golang.org/x/tools/go/ssa"
+	"golang.org/x/tools/go/ssa/ssautil"
+
+	"github.com/thejusdutt/retrystack/internal/model"
+)
+
+// Options for a scan.
+type Options struct {
+	Dir      string
+	Patterns []string
+	MaxDepth int // call-graph hops followed from a loop body; default 6
+	Tests    bool
+}
+
+// Analyzer holds the program and indexes.
+type Analyzer struct {
+	opts        Options
+	prog        *ssa.Program
+	fset        *token.FileSet
+	cg          *callgraph.Graph
+	modPkgs     map[*ssa.Package]bool
+	root        string
+	fieldStores map[string][]ssa.Value
+	fieldNames  map[string]string
+	structs     map[string]*types.Struct
+	regions     map[*ssa.Function][]*Region
+	memo        map[*ssa.Function][]summary
+	memoDepth   map[*ssa.Function]int
+	inProgress  map[*ssa.Function]bool
+	LoadErrors  []string
+	Stats       Stats
+}
+
+// Stats are counts for the report header.
+type Stats struct {
+	Packages      int
+	Functions     int
+	Loops         int
+	Regions       int
+	ReachableFns  int
+}
+
+// summary is one way a function reaches the network: the retry layers met on
+// the way (outermost first) and the outbound call.
+type summary struct {
+	layers   []model.Layer
+	outbound string
+	at       string
+	host     string
+	hostOK   bool
+	path     []string
+}
+
+// Load parses, type-checks and builds SSA and the VTA call graph.
+func Load(opts Options) (*Analyzer, error) {
+	if opts.MaxDepth == 0 {
+		opts.MaxDepth = 6
+	}
+	if len(opts.Patterns) == 0 {
+		opts.Patterns = []string{"./..."}
+	}
+	cfg := &packages.Config{Mode: packages.LoadAllSyntax, Dir: opts.Dir, Tests: opts.Tests}
+	pkgs, err := packages.Load(cfg, opts.Patterns...)
+	if err != nil {
+		return nil, err
+	}
+	an := &Analyzer{opts: opts, fieldStores: map[string][]ssa.Value{}, fieldNames: map[string]string{},
+		structs: map[string]*types.Struct{}, regions: map[*ssa.Function][]*Region{},
+		memo: map[*ssa.Function][]summary{}, memoDepth: map[*ssa.Function]int{}, inProgress: map[*ssa.Function]bool{}, modPkgs: map[*ssa.Package]bool{}}
+	packages.Visit(pkgs, nil, func(p *packages.Package) {
+		for _, e := range p.Errors {
+			an.LoadErrors = append(an.LoadErrors, e.Error())
+		}
+	})
+	prog, ssaPkgs := ssautil.AllPackages(pkgs, ssa.InstantiateGenerics)
+	prog.Build()
+	an.prog, an.fset = prog, prog.Fset
+	root, _ := filepath.Abs(opts.Dir)
+	an.root = root
+	for i, p := range ssaPkgs {
+		if p != nil && pkgs[i].Module != nil && pkgs[i].Module.Main {
+			an.modPkgs[p] = true
+		} else if p != nil && pkgs[i].Module == nil {
+			an.modPkgs[p] = true // GOPATH-style or ad-hoc: treat roots as ours
+		}
+	}
+	an.Stats.Packages = len(an.modPkgs)
+	fns := ssautil.AllFunctions(prog)
+	an.cg = vta.CallGraph(fns, cha.CallGraph(prog))
+	an.indexFields(fns)
+	for fn := range fns {
+		if !an.inModule(fn) || len(fn.Blocks) == 0 {
+			continue
+		}
+		an.Stats.Functions++
+		an.Stats.Loops += len(findLoops(fn))
+		if rs := an.findRegions(fn); len(rs) > 0 {
+			an.regions[fn] = rs
+			an.Stats.Regions += len(rs)
+		}
+	}
+	return an, nil
+}
+
+func (an *Analyzer) inModule(fn *ssa.Function) bool {
+	if fn == nil {
+		return false
+	}
+	if fn.Pkg != nil {
+		return an.modPkgs[fn.Pkg]
+	}
+	if fn.Parent() != nil {
+		return an.inModule(fn.Parent())
+	}
+	if o := fn.Origin(); o != nil && o != fn {
+		return an.inModule(o)
+	}
+	return false
+}
+
+// indexFields records every store to a struct field, program-wide.
+func (an *Analyzer) indexFields(fns map[*ssa.Function]bool) {
+	for fn := range fns {
+		for _, b := range fn.Blocks {
+			for _, in := range b.Instrs {
+				st, ok := in.(*ssa.Store)
+				if !ok {
+					continue
+				}
+				fa, ok := st.Addr.(*ssa.FieldAddr)
+				if !ok {
+					continue
+				}
+				s := structOf(fa.X.Type())
+				if s == nil {
+					continue
+				}
+				k := fieldKey(s, fa.Field)
+				an.fieldStores[k] = append(an.fieldStores[k], st.Val)
+				if _, ok := an.fieldNames[k]; !ok {
+					an.fieldNames[k] = typeName(fa.X.Type()) + "." + s.Field(fa.Field).Name()
+					an.structs[typeName(fa.X.Type())] = s
+				}
+			}
+		}
+	}
+}
+
+func typeName(t types.Type) string {
+	if p, ok := t.(*types.Pointer); ok {
+		t = p.Elem()
+	}
+	if n, ok := types.Unalias(t).(*types.Named); ok {
+		obj := n.Obj()
+		if obj.Pkg() != nil {
+			return obj.Pkg().Path() + "." + obj.Name()
+		}
+		return obj.Name()
+	}
+	return t.String()
+}
+
+func (an *Analyzer) structByName(name string) *types.Struct { return an.structs[name] }
+
+func fieldIndex(st *types.Struct, name string) int {
+	if st == nil {
+		return -1
+	}
+	for i := 0; i < st.NumFields(); i++ {
+		if st.Field(i).Name() == name {
+			return i
+		}
+	}
+	return -1
+}
+
+// guardedByCtx reports whether block b is only entered under a condition that
+// depends on a context value (ctx.Value, directly or one call deep).
+func (an *Analyzer) guardedByCtx(b *ssa.BasicBlock) bool {
+	for _, p := range b.Preds {
+		if len(p.Instrs) == 0 {
+			continue
+		}
+		iff, ok := p.Instrs[len(p.Instrs)-1].(*ssa.If)
+		if !ok {
+			continue
+		}
+		if an.dependsOnCtxValue(iff.Cond, 0) {
+			return true
+		}
+	}
+	if b.Idom() != nil && len(b.Preds) == 1 && b.Preds[0] != b.Idom() {
+		return an.guardedByCtx(b.Preds[0])
+	}
+	return false
+}
+
+func (an *Analyzer) dependsOnCtxValue(v ssa.Value, depth int) bool {
+	if depth > 4 {
+		return false
+	}
+	switch x := v.(type) {
+	case *ssa.Call:
+		c := x.Call
+		if c.IsInvoke() && c.Method.Name() == "Value" && isContext(c.Value.Type()) {
+			return true
+		}
+		if f := c.StaticCallee(); f != nil && an.inModule(f) {
+			for _, blk := range f.Blocks {
+				for _, in := range blk.Instrs {
+					if cc, ok := in.(*ssa.Call); ok && cc.Call.IsInvoke() && cc.Call.Method.Name() == "Value" && isContext(cc.Call.Value.Type()) {
+						return true
+					}
+				}
+			}
+		}
+	case *ssa.UnOp:
+		return an.dependsOnCtxValue(x.X, depth+1)
+	case *ssa.BinOp:
+		return an.dependsOnCtxValue(x.X, depth+1) || an.dependsOnCtxValue(x.Y, depth+1)
+	case *ssa.Extract:
+		return an.dependsOnCtxValue(x.Tuple, depth+1)
+	case *ssa.TypeAssert:
+		return an.dependsOnCtxValue(x.X, depth+1)
+	}
+	return false
+}
+
+func (an *Analyzer) pos(p token.Pos) string {
+	if !p.IsValid() {
+		return "?"
+	}
+	ps := an.fset.Position(p)
+	f := ps.Filename
+	if rel, err := filepath.Rel(an.root, f); err == nil && !strings.HasPrefix(rel, "..") {
+		f = filepath.ToSlash(rel)
+	} else {
+		f = filepath.ToSlash(f)
+	}
+	return fmt.Sprintf("%s:%d", f, ps.Line)
+}
+
+func fnName(fn *ssa.Function) string {
+	s := fn.RelString(nil)
+	if i := strings.LastIndex(s, "/"); i >= 0 {
+		s = s[i+1:]
+	}
+	s = strings.TrimPrefix(s, "(*")
+	return s
+}
+
+// layerFor builds the code layer for a region, given an optional wrapper binding.
+func (an *Analyzer) layerFor(r *Region, bind map[*ssa.Parameter]ssa.Value, where string) model.Layer {
+	kind := model.LayerCodeLoop
+	if r.Wrapper != nil {
+		kind = model.LayerCodeWrapper
+	}
+	return model.Layer{
+		Kind:       kind,
+		Attempts:   an.regionAttempts(r, bind),
+		Backoff:    r.Backoff,
+		Jitter:     r.Jitter,
+		IgnoresCtx: r.Backoff && !r.ObservesCtx,
+		PerTry:     r.PerTry,
+		Source:     "declared",
+		Where:      where,
+		Func:       fnName(r.Fn),
+	}
+}
+
+// loopsAround returns the retry regions of fn whose loop contains block b,
+// outermost first.
+func (an *Analyzer) loopsAround(fn *ssa.Function, b *ssa.BasicBlock) []*Region {
+	var out []*Region
+	for _, r := range an.regions[fn] {
+		if r.Loop.Has(b) && r.Wrapper == nil {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+func (an *Analyzer) wrapperRegion(fn *ssa.Function) *Region {
+	for _, r := range an.regions[fn] {
+		if r.Wrapper != nil {
+			return r
+		}
+	}
+	return nil
+}
+
+const maxSummaries = 64
+
+// summarize returns every way fn reaches an outbound call.
+func (an *Analyzer) summarize(fn *ssa.Function, depth int) []summary {
+	// A result computed deeper had less hop budget; only reuse it when it was
+	// computed at this depth or shallower.
+	if s, ok := an.memo[fn]; ok && an.memoDepth[fn] <= depth {
+		return s
+	}
+	if an.inProgress[fn] || depth > an.opts.MaxDepth {
+		return nil
+	}
+	an.inProgress[fn] = true
+	defer delete(an.inProgress, fn)
+
+	var out []summary
+	seen := map[string]bool{}
+	add := func(s summary) {
+		k := s.at
+		for _, l := range s.layers {
+			k += "|" + l.Where + l.Attempts.String()
+		}
+		if seen[k] || len(out) >= maxSummaries {
+			return
+		}
+		seen[k] = true
+		out = append(out, s)
+	}
+	node := an.cg.Nodes[fn]
+	if node == nil {
+		an.memo[fn], an.memoDepth[fn] = nil, depth
+		return nil
+	}
+	// Group edges by call site.
+	sites := map[ssa.CallInstruction][]*ssa.Function{}
+	var order []ssa.CallInstruction
+	for _, e := range node.Out {
+		if _, ok := sites[e.Site]; !ok {
+			order = append(order, e.Site)
+		}
+		sites[e.Site] = append(sites[e.Site], e.Callee.Func)
+	}
+	// Static calls that VTA dropped (e.g. calls to functions it thinks unreachable).
+	for _, b := range fn.Blocks {
+		for _, in := range b.Instrs {
+			c, ok := in.(*ssa.Call)
+			if !ok {
+				continue
+			}
+			if f := c.Call.StaticCallee(); f != nil {
+				if _, ok := sites[c]; !ok {
+					sites[c] = []*ssa.Function{f}
+					order = append(order, c)
+				}
+			}
+		}
+	}
+	sort.Slice(order, func(i, j int) bool { return order[i].Pos() < order[j].Pos() })
+
+	for _, site := range order {
+		switch site.(type) {
+		case *ssa.Go, *ssa.Defer:
+			continue // failure there does not come back to a loop here
+		}
+		around := an.loopsAround(fn, site.Block())
+		var outer []model.Layer
+		for _, r := range around {
+			outer = append(outer, an.layerFor(r, nil, an.pos(loopPos(r.Loop))))
+		}
+		// A call to a retry wrapper with a concrete function argument.
+		if callee := site.Common().StaticCallee(); callee != nil {
+			if wr := an.wrapperRegion(callee); wr != nil {
+				if ss, ok := an.wrapperCall(fn, site, callee, wr, depth); ok {
+					for _, s := range ss {
+						add(prefix(outer, s))
+					}
+					continue
+				}
+			}
+		}
+		for _, g := range sites[site] {
+			if g == nil {
+				continue
+			}
+			if label, ok := outboundLabel(g); ok {
+				s := summary{outbound: label, at: an.pos(site.Pos()), path: []string{fnName(fn)}}
+				s.host, s.hostOK = hostOf(site, g)
+				if l, ok := an.libraryLayer(g, an.pos(site.Pos())); ok {
+					s.layers = []model.Layer{l}
+				}
+				add(prefix(outer, s))
+				continue
+			}
+			if !an.inModule(g) {
+				continue
+			}
+			// Calls of the wrapper's own func parameter are handled at the wrapper's call sites.
+			if wr := an.wrapperRegion(fn); wr != nil && site.Common().Value == wr.Wrapper {
+				continue
+			}
+			for _, s := range an.summarize(g, depth+1) {
+				s.path = append([]string{fnName(fn)}, s.path...)
+				add(prefix(outer, s))
+			}
+		}
+	}
+	an.memo[fn], an.memoDepth[fn] = out, depth
+	return out
+}
+
+// wrapperCall handles a call to a retry wrapper: the wrapper's loop becomes a
+// layer (bound resolved with this call's arguments) around whatever the
+// concrete function argument reaches.
+func (an *Analyzer) wrapperCall(caller *ssa.Function, site ssa.CallInstruction, w *ssa.Function, wr *Region, depth int) ([]summary, bool) {
+	c := site.Common()
+	idx := -1
+	for i, p := range w.Params {
+		if p == wr.Wrapper {
+			idx = i
+		}
+	}
+	if idx < 0 || idx >= len(c.Args) {
+		return nil, false
+	}
+	target := funcOf(c.Args[idx])
+	if target == nil {
+		return nil, false
+	}
+	bind := map[*ssa.Parameter]ssa.Value{}
+	for i, p := range w.Params {
+		if i < len(c.Args) {
+			bind[p] = c.Args[i]
+		}
+	}
+	layer := an.layerFor(wr, bind, an.pos(site.Pos()))
+	layer.Func = fnName(w)
+	layer.Loop = an.pos(loopPos(wr.Loop))
+	var out []summary
+	for _, s := range an.summarize(target, depth+1) {
+		s.path = append([]string{fnName(caller), fnName(w) + " (retry wrapper)"}, s.path...)
+		s.layers = append([]model.Layer{layer}, s.layers...)
+		out = append(out, s)
+	}
+	return out, true
+}
+
+// funcOf returns the function behind a func value: a named function, a
+// closure, or a bound method.
+func funcOf(v ssa.Value) *ssa.Function {
+	switch x := v.(type) {
+	case *ssa.Function:
+		return x
+	case *ssa.MakeClosure:
+		if f, ok := x.Fn.(*ssa.Function); ok {
+			return f
+		}
+	case *ssa.ChangeType:
+		return funcOf(x.X)
+	}
+	return nil
+}
+
+func prefix(outer []model.Layer, s summary) summary {
+	if len(outer) == 0 {
+		return s
+	}
+	ls := make([]model.Layer, 0, len(outer)+len(s.layers))
+	ls = append(ls, outer...)
+	ls = append(ls, s.layers...)
+	s.layers = ls
+	return s
+}
+
+// Finding plus the raw host, before mesh layers are added.
+type CodeFinding struct {
+	model.Finding
+	HostOK bool
+}
+
+// Findings returns one finding per (outermost code retry layer, outbound call).
+func (an *Analyzer) Findings() []*CodeFinding {
+	var fns []*ssa.Function
+	for fn := range an.regions {
+		fns = append(fns, fn)
+	}
+	// Callers of wrappers are anchors too, and so is any module function
+	// that reaches an outbound call through a layer it owns.
+	for fn := range an.cg.Nodes {
+		if fn != nil && an.inModule(fn) {
+			fns = append(fns, fn)
+		}
+	}
+	sort.Slice(fns, func(i, j int) bool { return fns[i].Pos() < fns[j].Pos() })
+	uniq := map[*ssa.Function]bool{}
+	var all []*CodeFinding
+	for _, fn := range fns {
+		if uniq[fn] {
+			continue
+		}
+		uniq[fn] = true
+		ss := an.summarize(fn, 0)
+		for _, s := range ss {
+			if len(s.layers) == 0 {
+				continue
+			}
+			// Only anchor at the function that owns the outermost layer.
+			first := s.layers[0]
+			if first.Kind == model.LayerLibrary {
+				continue // a bare library call is not a finding by itself
+			}
+			if !strings.HasPrefix(s.path[0], fnName(fn)) || !an.ownsLayer(fn, first) {
+				continue
+			}
+			f := &CodeFinding{HostOK: s.hostOK}
+			f.Anchor = first.Where
+			f.Outbound = s.outbound
+			f.OutboundAt = s.at
+			f.Host = s.host
+			f.Layers = append([]model.Layer(nil), s.layers...)
+			f.Path = s.path
+			all = append(all, f)
+		}
+	}
+	return dedupe(all)
+}
+
+func (an *Analyzer) ownsLayer(fn *ssa.Function, l model.Layer) bool {
+	if l.Kind == model.LayerCodeLoop {
+		return l.Func == fnName(fn)
+	}
+	// wrapper layer: anchored at a call site inside fn
+	for _, b := range fn.Blocks {
+		for _, in := range b.Instrs {
+			if in.Pos().IsValid() && an.pos(in.Pos()) == l.Where {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// dedupe drops findings that are identical (same anchor, layers and outbound).
+func dedupe(fs []*CodeFinding) []*CodeFinding {
+	seen := map[string]bool{}
+	var out []*CodeFinding
+	for _, f := range fs {
+		k := f.Anchor + "|" + f.OutboundAt
+		for _, l := range f.Layers {
+			k += "|" + l.Where + l.Attempts.String()
+		}
+		if !seen[k] {
+			seen[k] = true
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// dropCovered removes a finding whose layers are a strict suffix of another
+// finding's layers for the same outbound call. Not used: it hid the natural
+// anchor when a longer chain existed.
+func dropCovered(fs []*CodeFinding) []*CodeFinding {
+	key := func(l model.Layer) string { return l.Where + "#" + l.Attempts.String() }
+	var out []*CodeFinding
+	for i, f := range fs {
+		covered := false
+		for j, g := range fs {
+			if i == j || f.OutboundAt != g.OutboundAt || len(g.Layers) <= len(f.Layers) {
+				continue
+			}
+			off := len(g.Layers) - len(f.Layers)
+			match := true
+			for k := range f.Layers {
+				if key(f.Layers[k]) != key(g.Layers[off+k]) {
+					match = false
+					break
+				}
+			}
+			if match {
+				covered = true
+				break
+			}
+		}
+		if !covered {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// Regions exposes the detected regions (for tests and --debug).
+func (an *Analyzer) Regions() map[*ssa.Function][]*Region { return an.regions }
+
+// Pos formats a position relative to the scanned dir.
+func (an *Analyzer) Pos(p token.Pos) string { return an.pos(p) }
+
+// LoopPos is the display position of a region.
+func LoopPos(r *Region) token.Pos { return loopPos(r.Loop) }
+
+// RegionAttempts is exported for tests.
+func (an *Analyzer) RegionAttempts(r *Region) model.Attempts { return an.regionAttempts(r, nil) }

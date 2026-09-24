@@ -1,0 +1,693 @@
+cmd/gateway_agents.go:403  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded                    cmd.registerVieNeuIfHealthyWith  cmd/gateway_agents.go:403  (per-try 2s, ignores ctx)
+  -> net/http (*Client).Do at cmd/gateway_agents.go:411
+  flags: unbounded, retry-ignores-context
+  assumes: code layers are counted as retrying every error
+  path: cmd.registerVieNeuIfHealthyWith
+
+cmd/providers_cmd.go:79  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded                    cmd.runProvidersList  cmd/providers_cmd.go:79  (no backoff)
+  -> net/http (*Client).Do at cmd/gateway_http_client.go:127
+  flags: unbounded, no-backoff
+  assumes: code layers are counted as retrying every error
+  path: cmd.runProvidersList -> cmd.gatewayHTTPGet -> cmd.gatewayHTTPDo -> cmd.gatewayHTTPDoRaw
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  -> net/http (*Client).Do at internal/audio/elevenlabs/client.go:48
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> telegram.Channel).Send -> audio.Manager).AutoApplyToText -> audio.Manager).MaybeApply -> elevenlabs.TTSProvider).Synthesize -> elevenlabs.client).postJSON
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  -> net/http (*Client).Do at internal/audio/gemini/client.go:50
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> telegram.Channel).Send -> audio.Manager).AutoApplyToText -> audio.Manager).MaybeApply -> gemini.Provider).Synthesize -> gemini.Provider).requestAudio -> gemini.client).post
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  -> net/http (*Client).Do at internal/audio/minimax/tts.go:206
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> telegram.Channel).Send -> audio.Manager).AutoApplyToText -> audio.Manager).MaybeApply -> minimax.Provider).Synthesize
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  -> net/http (*Client).Do at internal/audio/openai/tts.go:105
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> telegram.Channel).Send -> audio.Manager).AutoApplyToText -> audio.Manager).MaybeApply -> openai.Provider).Synthesize
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  2. code-loop    x 2                            vieneu.client).postJSON  internal/audio/vieneu/client.go:34  (ignores ctx)
+  -> net/http (*Client).Do at internal/audio/vieneu/client.go:42
+  flags: nested-retries, unbounded, retry-ignores-context
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> telegram.Channel).Send -> audio.Manager).AutoApplyToText -> audio.Manager).MaybeApply -> vieneu.Provider).Synthesize -> vieneu.client).postJSON
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  2. code-loop    x 3                            facebook.GraphClient).doRequest  internal/channels/facebook/graph_api.go:193
+  -> net/http (*Client).Do at internal/channels/facebook/graph_api.go:221
+  flags: nested-retries, unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> facebook.Channel).Send -> facebook.GraphClient).SendMessage -> facebook.GraphClient).doRequest
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  -> net/http (*Client).Do at internal/channels/feishu/larkclient.go:147
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> feishu.Channel).Send -> feishu.Channel).sendMarkdownCard -> feishu.Channel).deliverMessage -> feishu.LarkClient).ReplyMessage -> feishu.LarkClient).doJSON -> feishu.LarkClient).doJSONOnce
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  -> net/http (*Client).Do at internal/channels/feishu/larkclient.go:241
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> feishu.Channel).Send -> feishu.Channel).sendMediaAttachment -> feishu.Channel).uploadImage -> feishu.LarkClient).UploadImage -> feishu.LarkClient).doMultipart
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  -> net/http (*Client).Do at internal/channels/feishu/larkclient.go:65
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> feishu.Channel).Send -> feishu.Channel).sendMarkdownCard -> feishu.Channel).deliverMessage -> feishu.LarkClient).ReplyMessage -> feishu.LarkClient).doJSON -> feishu.LarkClient).doJSONOnce -> feishu.LarkClient).getToken
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  -> net/http (*Client).Do at internal/channels/pancake/api_client.go:145
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> pancake.Channel).Send -> pancake.Channel).sendInboxReply -> pancake.Channel).handleMediaAttachments -> pancake.Channel).uploadMediaFile -> pancake.APIClient).UploadMedia
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  -> net/http (*Client).Do at internal/channels/pancake/api_client.go:242
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> pancake.Channel).Send -> pancake.Channel).sendCommentReply -> pancake.APIClient).ReplyComment -> pancake.APIClient).doRequest
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  -> net/http (*Client).Do at internal/channels/zalo/bot/api.go:41
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> bot.Channel).Send -> bot.Channel).sendChunkedText -> bot.Channel).sendMessage -> bot.Channel).callAPI -> bot.Channel).callAPIWith
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  -> net/http (*Client).Do at internal/channels/zalo/oa/api.go:185
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> oa.Channel).Send -> oa.Channel).SendGIF -> oa.Channel).uploadGIF -> oa.Client).apiPostMultipart -> oa.doRequest
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  2. code-loop    x unbounded                    oa.Channel).post  internal/channels/zalo/oa/send.go:188  (no backoff)
+  -> net/http (*Client).Do at internal/channels/zalo/oa/api.go:185
+  flags: nested-retries, unbounded, no-backoff
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> oa.Channel).Send -> oa.Channel).SendGIF -> oa.Channel).post -> oa.Client).apiPost -> oa.Client).do -> oa.doRequest
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  -> net/http (*Client).Do at internal/channels/zalo/personal/protocol/group_members.go:141
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> personal.Channel).Send -> personal.Channel).wrapBareMentions -> personal.Channel).resolveLongestPrefix -> personal.Channel).LookupGroupMemberByName -> protocol.FetchGroupMembers -> protocol.fetchMemberProfiles -> protocol.fetchProfilesBatch
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  -> net/http (*Client).Do at internal/channels/zalo/personal/protocol/group_members.go:56
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> personal.Channel).Send -> personal.Channel).wrapBareMentions -> personal.Channel).resolveLongestPrefix -> personal.Channel).LookupGroupMemberByName -> protocol.FetchGroupMembers -> protocol.fetchGroupMemberIDs
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  -> net/http (*Client).Do at internal/channels/zalo/personal/protocol/send.go:341
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> personal.Channel).Send -> personal.Channel).sendChunkedText -> personal.Channel).sendChunkWithFallbacks -> protocol.SendMessageWithOptions
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  -> net/http (*Client).Do at internal/channels/zalo/personal/protocol/send_file.go:127
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> personal.Channel).Send -> personal.Channel).sendMediaBestEffort -> personal.Channel).sendFile -> protocol.SendFile
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  -> net/http (*Client).Do at internal/channels/zalo/personal/protocol/send_image.go:117
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> personal.Channel).Send -> personal.Channel).sendMediaBestEffort -> personal.Channel).sendImage -> protocol.SendImage
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  -> net/http (*Client).Do at internal/channels/zalo/personal/protocol/send_voice.go:75
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> personal.Channel).Send -> personal.Channel).sendMediaBestEffort -> personal.Channel).sendVoice -> protocol.SendVoice
+
+internal/channels/dispatch.go:30  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] channels.Manager).dispatchOutbound  internal/channels/dispatch.go:30
+  -> net/http (*Client).Do at internal/memory/embeddings.go:197
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: channels.Manager).dispatchOutbound -> personal.Channel).Send -> personal.Channel).sendChunkedText -> personal.Channel).recordOutboundMessage -> pg.PGEpisodicStore).Create -> memory.OpenAIEmbeddingProvider).Embed
+
+internal/channels/feishu/larkws.go:124  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] feishu.WSClient).connectAndRun  internal/channels/feishu/larkws.go:124
+  2. code-loop    x unbounded [until the caller's context ends] feishu.WSClient).receiveLoop  internal/channels/feishu/larkws.go:259
+  -> net/http (*Client).Do at internal/audio/elevenlabs/stt.go:121
+  flags: nested-retries, unbounded
+  assumes: code layers are counted as retrying every error
+  path: feishu.WSClient).connectAndRun -> feishu.WSClient).receiveLoop -> feishu.WSClient).handleFrame -> feishu.wsEventAdapter).HandleEvent -> feishu.Channel).handleMessageEvent -> audio.Manager).Transcribe -> elevenlabs.STTProvider).Transcribe
+
+internal/channels/feishu/larkws.go:124  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] feishu.WSClient).connectAndRun  internal/channels/feishu/larkws.go:124
+  2. code-loop    x unbounded [until the caller's context ends] feishu.WSClient).receiveLoop  internal/channels/feishu/larkws.go:259
+  -> net/http (*Client).Do at internal/channels/feishu/larkclient.go:147
+  flags: nested-retries, unbounded
+  assumes: code layers are counted as retrying every error
+  path: feishu.WSClient).connectAndRun -> feishu.WSClient).receiveLoop -> feishu.WSClient).handleFrame -> feishu.wsEventAdapter).HandleEvent -> feishu.Channel).handleMessageEvent -> feishu.Channel).sendCommandReply -> feishu.Channel).sendText -> feishu.Channel).deliverMessage -> feishu.LarkClient).ReplyMessage -> feishu.LarkClient).doJSON -> feishu.LarkClient).doJSONOnce
+
+internal/channels/feishu/larkws.go:124  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] feishu.WSClient).connectAndRun  internal/channels/feishu/larkws.go:124
+  2. code-loop    x unbounded [until the caller's context ends] feishu.WSClient).receiveLoop  internal/channels/feishu/larkws.go:259
+  -> net/http (*Client).Do at internal/channels/feishu/larkclient.go:173
+  flags: nested-retries, unbounded
+  assumes: code layers are counted as retrying every error
+  path: feishu.WSClient).connectAndRun -> feishu.WSClient).receiveLoop -> feishu.WSClient).handleFrame -> feishu.wsEventAdapter).HandleEvent -> feishu.Channel).handleMessageEvent -> feishu.Channel).resolveMediaFromMessage -> feishu.Channel).downloadMessageResource -> feishu.LarkClient).DownloadMessageResource -> feishu.LarkClient).doDownload
+
+internal/channels/feishu/larkws.go:124  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] feishu.WSClient).connectAndRun  internal/channels/feishu/larkws.go:124
+  2. code-loop    x unbounded [until the caller's context ends] feishu.WSClient).receiveLoop  internal/channels/feishu/larkws.go:259
+  -> net/http (*Client).Do at internal/channels/feishu/larkclient.go:65
+  flags: nested-retries, unbounded
+  assumes: code layers are counted as retrying every error
+  path: feishu.WSClient).connectAndRun -> feishu.WSClient).receiveLoop -> feishu.WSClient).handleFrame -> feishu.wsEventAdapter).HandleEvent -> feishu.Channel).handleMessageEvent -> feishu.Channel).sendCommandReply -> feishu.Channel).sendText -> feishu.Channel).deliverMessage -> feishu.LarkClient).ReplyMessage -> feishu.LarkClient).doJSON -> feishu.LarkClient).doJSONOnce -> feishu.LarkClient).getToken
+
+internal/channels/feishu/larkws.go:124  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] feishu.WSClient).connectAndRun  internal/channels/feishu/larkws.go:124
+  -> net/http (*Client).Do at internal/channels/feishu/larkws.go:198
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: feishu.WSClient).connectAndRun -> feishu.WSClient).getWSEndpoint
+
+internal/channels/feishu/larkws.go:124  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] feishu.WSClient).connectAndRun  internal/channels/feishu/larkws.go:124
+  2. code-loop    x unbounded [until the caller's context ends] feishu.WSClient).receiveLoop  internal/channels/feishu/larkws.go:259
+  -> net/http (*Client).Do at internal/channels/media/stt_client.go:127
+  flags: nested-retries, unbounded
+  assumes: code layers are counted as retrying every error
+  path: feishu.WSClient).connectAndRun -> feishu.WSClient).receiveLoop -> feishu.WSClient).handleFrame -> feishu.wsEventAdapter).HandleEvent -> feishu.Channel).handleMessageEvent -> audio.Manager).Transcribe -> audio.legacyBridgeSTTProvider).Transcribe -> media.TranscribeAudio
+
+internal/channels/feishu/larkws.go:259  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] feishu.WSClient).receiveLoop  internal/channels/feishu/larkws.go:259
+  -> net/http (*Client).Do at internal/audio/elevenlabs/stt.go:121
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: feishu.WSClient).receiveLoop -> feishu.WSClient).handleFrame -> feishu.wsEventAdapter).HandleEvent -> feishu.Channel).handleMessageEvent -> audio.Manager).Transcribe -> elevenlabs.STTProvider).Transcribe
+
+internal/channels/feishu/larkws.go:259  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] feishu.WSClient).receiveLoop  internal/channels/feishu/larkws.go:259
+  -> net/http (*Client).Do at internal/channels/feishu/larkclient.go:147
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: feishu.WSClient).receiveLoop -> feishu.WSClient).handleFrame -> feishu.wsEventAdapter).HandleEvent -> feishu.Channel).handleMessageEvent -> feishu.Channel).sendCommandReply -> feishu.Channel).sendText -> feishu.Channel).deliverMessage -> feishu.LarkClient).ReplyMessage -> feishu.LarkClient).doJSON -> feishu.LarkClient).doJSONOnce
+
+internal/channels/feishu/larkws.go:259  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] feishu.WSClient).receiveLoop  internal/channels/feishu/larkws.go:259
+  -> net/http (*Client).Do at internal/channels/feishu/larkclient.go:173
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: feishu.WSClient).receiveLoop -> feishu.WSClient).handleFrame -> feishu.wsEventAdapter).HandleEvent -> feishu.Channel).handleMessageEvent -> feishu.Channel).resolveMediaFromMessage -> feishu.Channel).downloadMessageResource -> feishu.LarkClient).DownloadMessageResource -> feishu.LarkClient).doDownload
+
+internal/channels/feishu/larkws.go:259  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] feishu.WSClient).receiveLoop  internal/channels/feishu/larkws.go:259
+  -> net/http (*Client).Do at internal/channels/feishu/larkclient.go:65
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: feishu.WSClient).receiveLoop -> feishu.WSClient).handleFrame -> feishu.wsEventAdapter).HandleEvent -> feishu.Channel).handleMessageEvent -> feishu.Channel).sendCommandReply -> feishu.Channel).sendText -> feishu.Channel).deliverMessage -> feishu.LarkClient).ReplyMessage -> feishu.LarkClient).doJSON -> feishu.LarkClient).doJSONOnce -> feishu.LarkClient).getToken
+
+internal/channels/feishu/larkws.go:259  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] feishu.WSClient).receiveLoop  internal/channels/feishu/larkws.go:259
+  -> net/http (*Client).Do at internal/channels/media/stt_client.go:127
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: feishu.WSClient).receiveLoop -> feishu.WSClient).handleFrame -> feishu.wsEventAdapter).HandleEvent -> feishu.Channel).handleMessageEvent -> audio.Manager).Transcribe -> audio.legacyBridgeSTTProvider).Transcribe -> media.TranscribeAudio
+
+internal/channels/zalo/bot/poll.go:26  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] bot.Channel).pollLoop  internal/channels/zalo/bot/poll.go:26
+  -> net/http (*Client).Do at internal/channels/zalo/bot/api.go:41
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: bot.Channel).pollLoop -> bot.Channel).getUpdates -> bot.Channel).callAPIWith
+
+internal/channels/zalo/bot/poll.go:26  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] bot.Channel).pollLoop  internal/channels/zalo/bot/poll.go:26
+  -> net/http (*Client).Get at internal/channels/zalo/bot/send.go:52
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: bot.Channel).pollLoop -> bot.Channel).processUpdate -> bot.Channel).handleImageMessage -> bot.Channel).downloadMedia
+
+internal/channels/zalo/bot/poll.go:26  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] bot.Channel).pollLoop  internal/channels/zalo/bot/poll.go:26
+  -> net/http (*Client).Do at internal/channels/zalo/personal/protocol/send.go:434
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: bot.Channel).pollLoop -> bot.Channel).processUpdate -> bot.Channel).handleTextMessage -> bot.Channel).startTyping -> typing.Controller).Start -> typing.Controller).fireStart -> personal.Channel).startTyping$1 -> protocol.SendTypingEvent
+
+internal/channels/zalo/oa/poll_loop.go:34  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded                    oa.Channel).runPollLoop  internal/channels/zalo/oa/poll_loop.go:34  (per-try 45s, ignores ctx)
+  -> net/http (*Client).Do at internal/channels/zalo/oa/api.go:185
+  flags: unbounded, retry-ignores-context
+  assumes: code layers are counted as retrying every error
+  path: oa.Channel).runPollLoop -> oa.Channel).pollOnce -> oa.Channel).listRecentChatRetryAuth -> oa.Channel).listRecentChat -> oa.Client).apiGet -> oa.Client).do -> oa.doRequest
+
+internal/channels/zalo/oa/send.go:188  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded                    oa.Channel).post  internal/channels/zalo/oa/send.go:188  (no backoff)
+  -> net/http (*Client).Do at internal/channels/zalo/oa/api.go:185
+  flags: unbounded, no-backoff
+  assumes: code layers are counted as retrying every error
+  path: oa.Channel).post -> oa.Client).apiPost -> oa.Client).do -> oa.doRequest
+
+internal/channels/zalo/personal/listen.go:89  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] personal.Channel).restartWithBackoff  internal/channels/zalo/personal/listen.go:89
+  -> net/http (*Client).Do at internal/channels/zalo/personal/protocol/auth.go:278 (https://id.zalo.me)
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: personal.Channel).restartWithBackoff -> personal.Channel).restart -> personal.Channel).authenticate -> protocol.LoginQR -> protocol.loadLoginPage
+
+internal/channels/zalo/personal/listen.go:89  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] personal.Channel).restartWithBackoff  internal/channels/zalo/personal/listen.go:89
+  -> net/http (*Client).Do at internal/channels/zalo/personal/protocol/auth.go:315
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: personal.Channel).restartWithBackoff -> personal.Channel).restart -> personal.Channel).authenticate -> protocol.LoginQR -> protocol.qrGetLoginInfo -> protocol.qrPost
+
+internal/channels/zalo/personal/listen.go:89  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] personal.Channel).restartWithBackoff  internal/channels/zalo/personal/listen.go:89
+  -> net/http (*Client).Do at internal/channels/zalo/personal/protocol/auth.go:425 (https://id.zalo.me)
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: personal.Channel).restartWithBackoff -> personal.Channel).restart -> personal.Channel).authenticate -> protocol.LoginQR -> protocol.qrCheckSession
+
+internal/channels/zalo/personal/listen.go:89  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] personal.Channel).restartWithBackoff  internal/channels/zalo/personal/listen.go:89
+  -> net/http (*Client).Do at internal/channels/zalo/personal/protocol/auth.go:441 (https://jr.chat.zalo.me)
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: personal.Channel).restartWithBackoff -> personal.Channel).restart -> personal.Channel).authenticate -> protocol.LoginQR -> protocol.qrGetUserInfo
+
+internal/http/vault_handler_upload.go:130  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded                    http.VaultHandler).handleUpload  internal/http/vault_handler_upload.go:130  (no backoff)
+  -> net/http (*Client).Do at internal/memory/embeddings.go:197
+  flags: unbounded, no-backoff
+  assumes: code layers are counted as retrying every error
+  path: http.VaultHandler).handleUpload -> pg.PGVaultStore).UpsertDocument -> memory.OpenAIEmbeddingProvider).Embed
+
+internal/store/pg/knowledge_graph_embedding.go:34  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded                    pg.PGKnowledgeGraphStore).BackfillKGEmbeddings  internal/store/pg/knowledge_graph_embedding.go:34  (no backoff)
+  -> net/http (*Client).Do at internal/memory/embeddings.go:197
+  flags: unbounded, no-backoff
+  assumes: code layers are counted as retrying every error
+  path: pg.PGKnowledgeGraphStore).BackfillKGEmbeddings -> memory.OpenAIEmbeddingProvider).Embed
+
+internal/store/pg/skills_embedding.go:94  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded                    pg.PGSkillStore).BackfillSkillEmbeddings  internal/store/pg/skills_embedding.go:94  (no backoff)
+  -> net/http (*Client).Do at internal/memory/embeddings.go:197
+  flags: unbounded, no-backoff
+  assumes: code layers are counted as retrying every error
+  path: pg.PGSkillStore).BackfillSkillEmbeddings -> memory.OpenAIEmbeddingProvider).Embed
+
+internal/tools/create_image_dashscope.go:218  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] tools.dashScopePollTask  internal/tools/create_image_dashscope.go:218
+  -> net/http (*Client).Do at internal/tools/create_image_dashscope.go:229
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: tools.dashScopePollTask
+
+internal/tools/create_video.go:170  worst case unbounded attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/create_video.go:170 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-loop    x unbounded [until the caller's context ends] tools.bytePlusVideoPollTask  internal/tools/create_video_byteplus.go:104
+  -> net/http (*Client).Do at internal/tools/create_video_byteplus.go:115
+  flags: nested-retries, unbounded
+  assumes: code layers are counted as retrying every error
+  path: tools.CreateVideoTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.CreateVideoTool).callProvider$bound -> tools.CreateVideoTool).callProvider -> tools.callBytePlusVideoGen -> tools.bytePlusVideoPollTask
+
+internal/tools/create_video.go:170  worst case unbounded attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/create_video.go:170 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-loop    x unbounded [until the caller's context ends] tools.dashScopeVideoPollTask  internal/tools/create_video_dashscope.go:126
+  -> net/http (*Client).Do at internal/tools/create_video_dashscope.go:137
+  flags: nested-retries, unbounded
+  assumes: code layers are counted as retrying every error
+  path: tools.CreateVideoTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.CreateVideoTool).callProvider$bound -> tools.CreateVideoTool).callProvider -> tools.callDashScopeVideoGen -> tools.dashScopeVideoPollTask
+
+internal/tools/create_video.go:170  worst case unbounded attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/create_video.go:170 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-loop    x unbounded [until the caller's context ends] tools.CreateVideoTool).callGeminiVideoGen  internal/tools/create_video_gemini.go:99
+  -> net/http (*Client).Do at internal/tools/create_video_gemini.go:110
+  flags: nested-retries, unbounded
+  assumes: code layers are counted as retrying every error
+  path: tools.CreateVideoTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.CreateVideoTool).callProvider$bound -> tools.CreateVideoTool).callProvider -> tools.CreateVideoTool).callGeminiVideoGen
+
+internal/tools/create_video.go:170  worst case unbounded attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/create_video.go:170 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-loop    x unbounded [until the caller's context ends] tools.callMinimaxVideoGen  internal/tools/create_video_minimax.go:100
+  -> net/http (*Client).Do at internal/tools/create_video_minimax.go:111
+  flags: nested-retries, unbounded
+  assumes: code layers are counted as retrying every error
+  path: tools.CreateVideoTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.CreateVideoTool).callProvider$bound -> tools.CreateVideoTool).callProvider -> tools.callMinimaxVideoGen
+
+internal/tools/create_video_byteplus.go:104  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] tools.bytePlusVideoPollTask  internal/tools/create_video_byteplus.go:104
+  -> net/http (*Client).Do at internal/tools/create_video_byteplus.go:115
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: tools.bytePlusVideoPollTask
+
+internal/tools/create_video_dashscope.go:126  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] tools.dashScopeVideoPollTask  internal/tools/create_video_dashscope.go:126
+  -> net/http (*Client).Do at internal/tools/create_video_dashscope.go:137
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: tools.dashScopeVideoPollTask
+
+internal/tools/create_video_gemini.go:99  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] tools.CreateVideoTool).callGeminiVideoGen  internal/tools/create_video_gemini.go:99
+  -> net/http (*Client).Do at internal/tools/create_video_gemini.go:110
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: tools.CreateVideoTool).callGeminiVideoGen
+
+internal/tools/create_video_minimax.go:100  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] tools.callMinimaxVideoGen  internal/tools/create_video_minimax.go:100
+  -> net/http (*Client).Do at internal/tools/create_video_minimax.go:111
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: tools.callMinimaxVideoGen
+
+internal/tools/gemini_file_api.go:107  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded [until the caller's context ends] tools.geminiFilePoll  internal/tools/gemini_file_api.go:107
+  -> net/http (*Client).Do at internal/tools/gemini_file_api.go:118
+  flags: unbounded
+  assumes: code layers are counted as retrying every error
+  path: tools.geminiFilePoll
+
+internal/tools/read_audio.go:114  worst case unbounded attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_audio.go:114 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-loop    x unbounded [until the caller's context ends] tools.geminiFilePoll  internal/tools/gemini_file_api.go:107
+  -> net/http (*Client).Do at internal/tools/gemini_file_api.go:118
+  flags: nested-retries, unbounded
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadAudioTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadAudioTool).callProvider$bound -> tools.ReadAudioTool).callProvider -> tools.geminiFileAPICall -> tools.geminiFilePoll
+
+internal/tools/read_video.go:114  worst case unbounded attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_video.go:114 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-loop    x unbounded [until the caller's context ends] tools.geminiFilePoll  internal/tools/gemini_file_api.go:107
+  -> net/http (*Client).Do at internal/tools/gemini_file_api.go:118
+  flags: nested-retries, unbounded
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadVideoTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadVideoTool).callProvider$bound -> tools.ReadVideoTool).callProvider -> tools.geminiFileAPICall -> tools.geminiFilePoll
+
+internal/vault/enrich_classify.go:59  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded                    vault.EnrichWorker).classifyLinks  internal/vault/enrich_classify.go:59  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/codex.go:142 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).PostForm at internal/oauth/openai.go:254 (https://auth.openai.com)
+  flags: nested-retries, unbounded, no-backoff
+  assumes: code layers are counted as retrying every error
+  path: vault.EnrichWorker).classifyLinks -> vault.EnrichWorker).callClassifyWithRetry -> vault.EnrichWorker).chatWithRetry -> providers.CodexProvider).Chat -> providers.CodexProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.CodexProvider).ChatStream$1 -> providers.CodexProvider).doRequest -> oauth.DBTokenSource).Token -> oauth.DBTokenSource).refresh -> oauth.RefreshOpenAIToken
+
+internal/vault/enrich_classify.go:59  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded                    vault.EnrichWorker).classifyLinks  internal/vault/enrich_classify.go:59  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.ChatResponse]  internal/providers/anthropic.go:141 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/anthropic.go:188
+  flags: nested-retries, unbounded, no-backoff
+  assumes: code layers are counted as retrying every error
+  path: vault.EnrichWorker).classifyLinks -> vault.EnrichWorker).callClassifyWithRetry -> vault.EnrichWorker).chatWithRetry -> providers.AnthropicProvider).Chat -> providers.ChatResponse] (retry wrapper) -> providers.AnthropicProvider).Chat$1 -> providers.AnthropicProvider).doRequest
+
+internal/vault/enrich_classify.go:59  worst case unbounded attempt(s) per call
+  1. code-loop    x unbounded                    vault.EnrichWorker).classifyLinks  internal/vault/enrich_classify.go:59  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/codex.go:142 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/codex_build.go:166
+  flags: nested-retries, unbounded, no-backoff
+  assumes: code layers are counted as retrying every error
+  path: vault.EnrichWorker).classifyLinks -> vault.EnrichWorker).callClassifyWithRetry -> vault.EnrichWorker).chatWithRetry -> providers.CodexProvider).Chat -> providers.CodexProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.CodexProvider).ChatStream$1 -> providers.CodexProvider).doRequest
+
+internal/tools/subagent_exec.go:244  worst case 9 with seen defaults, depends on maxRetries attempt(s) per call  [unresolved]
+  1. code-loop    x ?github.com/nextlevelbuilder/goclaw/internal/tools.SubagentConfig.MaxRetries(config maxRetries; seen 3) tools.SubagentManager).executeTask  internal/tools/subagent_exec.go:244
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/codex.go:142 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).PostForm at internal/oauth/openai.go:254 (https://auth.openai.com)
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.SubagentManager).executeTask -> providers.CodexProvider).Chat -> providers.CodexProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.CodexProvider).ChatStream$1 -> providers.CodexProvider).doRequest -> oauth.DBTokenSource).Token -> oauth.DBTokenSource).refresh -> oauth.RefreshOpenAIToken
+
+internal/tools/subagent_exec.go:244  worst case 9 with seen defaults, depends on maxRetries attempt(s) per call  [unresolved]
+  1. code-loop    x ?github.com/nextlevelbuilder/goclaw/internal/tools.SubagentConfig.MaxRetries(config maxRetries; seen 3) tools.SubagentManager).executeTask  internal/tools/subagent_exec.go:244
+  2. code-wrapper x 3 [conditional-on-context]   providers.ChatResponse]  internal/providers/anthropic.go:141 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/anthropic.go:188
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.SubagentManager).executeTask -> providers.AnthropicProvider).Chat -> providers.ChatResponse] (retry wrapper) -> providers.AnthropicProvider).Chat$1 -> providers.AnthropicProvider).doRequest
+
+internal/tools/subagent_exec.go:244  worst case 9 with seen defaults, depends on maxRetries attempt(s) per call  [unresolved]
+  1. code-loop    x ?github.com/nextlevelbuilder/goclaw/internal/tools.SubagentConfig.MaxRetries(config maxRetries; seen 3) tools.SubagentManager).executeTask  internal/tools/subagent_exec.go:244
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/codex.go:142 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/codex_build.go:166
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.SubagentManager).executeTask -> providers.CodexProvider).Chat -> providers.CodexProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.CodexProvider).ChatStream$1 -> providers.CodexProvider).doRequest
+
+internal/tools/create_image.go:297  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/create_image.go:297 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/codex_native_image.go:41 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).PostForm at internal/oauth/openai.go:254 (https://auth.openai.com)
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.runImageGenChain -> tools.ExecuteWithChain (retry wrapper) -> tools.CreateImageTool).callProvider$bound -> tools.CreateImageTool).callProvider -> providers.ChatGPTOAuthRouter).GenerateImage -> providers.CodexProvider).GenerateImage -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.CodexProvider).GenerateImage$1 -> providers.CodexProvider).doRequest -> oauth.DBTokenSource).Token -> oauth.DBTokenSource).refresh -> oauth.RefreshOpenAIToken
+
+internal/tools/create_image.go:297  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/create_image.go:297 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/codex_native_image.go:41 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/codex_build.go:166
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.runImageGenChain -> tools.ExecuteWithChain (retry wrapper) -> tools.CreateImageTool).callProvider$bound -> tools.CreateImageTool).callProvider -> providers.ChatGPTOAuthRouter).GenerateImage -> providers.CodexProvider).GenerateImage -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.CodexProvider).GenerateImage$1 -> providers.CodexProvider).doRequest
+
+internal/tools/create_image.go:314  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/create_image.go:314 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/codex_native_image.go:41 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).PostForm at internal/oauth/openai.go:254 (https://auth.openai.com)
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.runImageGenChain -> tools.ExecuteWithChain (retry wrapper) -> tools.CreateImageTool).callProvider$bound -> tools.CreateImageTool).callProvider -> providers.ChatGPTOAuthRouter).GenerateImage -> providers.CodexProvider).GenerateImage -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.CodexProvider).GenerateImage$1 -> providers.CodexProvider).doRequest -> oauth.DBTokenSource).Token -> oauth.DBTokenSource).refresh -> oauth.RefreshOpenAIToken
+
+internal/tools/create_image.go:314  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/create_image.go:314 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/codex_native_image.go:41 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/codex_build.go:166
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.runImageGenChain -> tools.ExecuteWithChain (retry wrapper) -> tools.CreateImageTool).callProvider$bound -> tools.CreateImageTool).callProvider -> providers.ChatGPTOAuthRouter).GenerateImage -> providers.CodexProvider).GenerateImage -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.CodexProvider).GenerateImage$1 -> providers.CodexProvider).doRequest
+
+internal/tools/read_audio.go:114  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_audio.go:114 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/codex.go:142 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).PostForm at internal/oauth/openai.go:254 (https://auth.openai.com)
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadAudioTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadAudioTool).callProvider$bound -> tools.ReadAudioTool).callProvider -> providers.CodexProvider).Chat -> providers.CodexProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.CodexProvider).ChatStream$1 -> providers.CodexProvider).doRequest -> oauth.DBTokenSource).Token -> oauth.DBTokenSource).refresh -> oauth.RefreshOpenAIToken
+
+internal/tools/read_audio.go:114  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_audio.go:114 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.ChatResponse]  internal/providers/anthropic.go:141 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/anthropic.go:188
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadAudioTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadAudioTool).callProvider$bound -> tools.ReadAudioTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).Chat$1 -> providers.AnthropicProvider).Chat -> providers.ChatResponse] (retry wrapper) -> providers.AnthropicProvider).Chat$1 -> providers.AnthropicProvider).doRequest
+
+internal/tools/read_audio.go:114  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_audio.go:114 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/anthropic_stream.go:23 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/anthropic.go:188
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadAudioTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadAudioTool).callProvider$bound -> tools.ReadAudioTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).ChatStream$1 -> providers.AnthropicProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.AnthropicProvider).ChatStream$1 -> providers.AnthropicProvider).doRequest
+
+internal/tools/read_audio.go:114  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_audio.go:114 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/codex.go:142 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/codex_build.go:166
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadAudioTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadAudioTool).callProvider$bound -> tools.ReadAudioTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).Chat$1 -> providers.CodexProvider).Chat -> providers.CodexProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.CodexProvider).ChatStream$1 -> providers.CodexProvider).doRequest
+
+internal/tools/read_audio.go:114  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_audio.go:114 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/openai_chat.go:71 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/openai_http.go:49
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadAudioTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadAudioTool).callProvider$bound -> tools.ReadAudioTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).ChatStream$1 -> providers.OpenAIProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.OpenAIProvider).ChatStream$1 -> providers.OpenAIProvider).doRequest
+
+internal/tools/read_audio.go:114  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_audio.go:114 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/openai_chat.go:79 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/openai_http.go:49
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadAudioTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadAudioTool).callProvider$bound -> tools.ReadAudioTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).ChatStream$1 -> providers.OpenAIProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.OpenAIProvider).ChatStream$2 -> providers.OpenAIProvider).doRequest
+
+internal/tools/read_document.go:150  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_document.go:150 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/codex.go:142 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).PostForm at internal/oauth/openai.go:254 (https://auth.openai.com)
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadDocumentTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadDocumentTool).callProvider$bound -> tools.ReadDocumentTool).callProvider -> providers.CodexProvider).Chat -> providers.CodexProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.CodexProvider).ChatStream$1 -> providers.CodexProvider).doRequest -> oauth.DBTokenSource).Token -> oauth.DBTokenSource).refresh -> oauth.RefreshOpenAIToken
+
+internal/tools/read_document.go:150  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_document.go:150 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.ChatResponse]  internal/providers/anthropic.go:141 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/anthropic.go:188
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadDocumentTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadDocumentTool).callProvider$bound -> tools.ReadDocumentTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).Chat$1 -> providers.AnthropicProvider).Chat -> providers.ChatResponse] (retry wrapper) -> providers.AnthropicProvider).Chat$1 -> providers.AnthropicProvider).doRequest
+
+internal/tools/read_document.go:150  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_document.go:150 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/anthropic_stream.go:23 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/anthropic.go:188
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadDocumentTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadDocumentTool).callProvider$bound -> tools.ReadDocumentTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).ChatStream$1 -> providers.AnthropicProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.AnthropicProvider).ChatStream$1 -> providers.AnthropicProvider).doRequest
+
+internal/tools/read_document.go:150  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_document.go:150 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/codex.go:142 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/codex_build.go:166
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadDocumentTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadDocumentTool).callProvider$bound -> tools.ReadDocumentTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).Chat$1 -> providers.CodexProvider).Chat -> providers.CodexProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.CodexProvider).ChatStream$1 -> providers.CodexProvider).doRequest
+
+internal/tools/read_document.go:150  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_document.go:150 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/openai_chat.go:71 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/openai_http.go:49
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadDocumentTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadDocumentTool).callProvider$bound -> tools.ReadDocumentTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).ChatStream$1 -> providers.OpenAIProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.OpenAIProvider).ChatStream$1 -> providers.OpenAIProvider).doRequest
+
+internal/tools/read_document.go:150  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_document.go:150 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/openai_chat.go:79 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/openai_http.go:49
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadDocumentTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadDocumentTool).callProvider$bound -> tools.ReadDocumentTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).ChatStream$1 -> providers.OpenAIProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.OpenAIProvider).ChatStream$2 -> providers.OpenAIProvider).doRequest
+
+internal/tools/read_image.go:180  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_image.go:180 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/codex.go:142 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).PostForm at internal/oauth/openai.go:254 (https://auth.openai.com)
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadImageTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadImageTool).callProvider$bound -> tools.ReadImageTool).callProvider -> providers.CodexProvider).Chat -> providers.CodexProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.CodexProvider).ChatStream$1 -> providers.CodexProvider).doRequest -> oauth.DBTokenSource).Token -> oauth.DBTokenSource).refresh -> oauth.RefreshOpenAIToken
+
+internal/tools/read_image.go:180  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_image.go:180 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.ChatResponse]  internal/providers/anthropic.go:141 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/anthropic.go:188
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadImageTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadImageTool).callProvider$bound -> tools.ReadImageTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).Chat$1 -> providers.AnthropicProvider).Chat -> providers.ChatResponse] (retry wrapper) -> providers.AnthropicProvider).Chat$1 -> providers.AnthropicProvider).doRequest
+
+internal/tools/read_image.go:180  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_image.go:180 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/anthropic_stream.go:23 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/anthropic.go:188
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadImageTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadImageTool).callProvider$bound -> tools.ReadImageTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).ChatStream$1 -> providers.AnthropicProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.AnthropicProvider).ChatStream$1 -> providers.AnthropicProvider).doRequest
+
+internal/tools/read_image.go:180  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_image.go:180 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/codex.go:142 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/codex_build.go:166
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadImageTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadImageTool).callProvider$bound -> tools.ReadImageTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).Chat$1 -> providers.CodexProvider).Chat -> providers.CodexProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.CodexProvider).ChatStream$1 -> providers.CodexProvider).doRequest
+
+internal/tools/read_image.go:180  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_image.go:180 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/openai_chat.go:71 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/openai_http.go:49
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadImageTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadImageTool).callProvider$bound -> tools.ReadImageTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).ChatStream$1 -> providers.OpenAIProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.OpenAIProvider).ChatStream$1 -> providers.OpenAIProvider).doRequest
+
+internal/tools/read_image.go:180  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_image.go:180 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/openai_chat.go:79 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/openai_http.go:49
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadImageTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadImageTool).callProvider$bound -> tools.ReadImageTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).ChatStream$1 -> providers.OpenAIProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.OpenAIProvider).ChatStream$2 -> providers.OpenAIProvider).doRequest
+
+internal/tools/read_video.go:114  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_video.go:114 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/codex.go:142 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).PostForm at internal/oauth/openai.go:254 (https://auth.openai.com)
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadVideoTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadVideoTool).callProvider$bound -> tools.ReadVideoTool).callProvider -> providers.CodexProvider).Chat -> providers.CodexProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.CodexProvider).ChatStream$1 -> providers.CodexProvider).doRequest -> oauth.DBTokenSource).Token -> oauth.DBTokenSource).refresh -> oauth.RefreshOpenAIToken
+
+internal/tools/read_video.go:114  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_video.go:114 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.ChatResponse]  internal/providers/anthropic.go:141 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/anthropic.go:188
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadVideoTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadVideoTool).callProvider$bound -> tools.ReadVideoTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).Chat$1 -> providers.AnthropicProvider).Chat -> providers.ChatResponse] (retry wrapper) -> providers.AnthropicProvider).Chat$1 -> providers.AnthropicProvider).doRequest
+
+internal/tools/read_video.go:114  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_video.go:114 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/anthropic_stream.go:23 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/anthropic.go:188
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadVideoTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadVideoTool).callProvider$bound -> tools.ReadVideoTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).ChatStream$1 -> providers.AnthropicProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.AnthropicProvider).ChatStream$1 -> providers.AnthropicProvider).doRequest
+
+internal/tools/read_video.go:114  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_video.go:114 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/codex.go:142 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/codex_build.go:166
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadVideoTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadVideoTool).callProvider$bound -> tools.ReadVideoTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).Chat$1 -> providers.CodexProvider).Chat -> providers.CodexProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.CodexProvider).ChatStream$1 -> providers.CodexProvider).doRequest
+
+internal/tools/read_video.go:114  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_video.go:114 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/openai_chat.go:71 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/openai_http.go:49
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadVideoTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadVideoTool).callProvider$bound -> tools.ReadVideoTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).ChatStream$1 -> providers.OpenAIProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.OpenAIProvider).ChatStream$1 -> providers.OpenAIProvider).doRequest
+
+internal/tools/read_video.go:114  worst case 3 with seen defaults, depends on max_retries attempt(s) per call  [unresolved]
+  1. code-wrapper x ?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1) tools.ExecuteWithChain  internal/tools/read_video.go:114 (loop internal/tools/media_provider_chain.go:207)  (no backoff)
+  2. code-wrapper x 3 [conditional-on-context]   providers.RetryDo[io.ReadCloser]  internal/providers/openai_chat.go:79 (loop internal/providers/retry.go:140)
+  -> net/http (*Client).Do at internal/providers/openai_http.go:49
+  flags: nested-retries
+  assumes: code layers are counted as retrying every error
+  path: tools.ReadVideoTool).Execute -> tools.ExecuteWithChain (retry wrapper) -> tools.ReadVideoTool).callProvider$bound -> tools.ReadVideoTool).callProvider -> providers.ChatGPTOAuthRouter).Chat -> providers.ChatGPTOAuthRouter).call -> providers.ChatGPTOAuthRouter).ChatStream$1 -> providers.OpenAIProvider).ChatStream -> providers.RetryDo[io.ReadCloser] (retry wrapper) -> providers.OpenAIProvider).ChatStream$2 -> providers.OpenAIProvider).doRequest
+
+92 finding(s). 94 packages, 8663 functions, 2565 loops, 151 retry regions, 14.8s, 4702 MB

@@ -1,0 +1,5 @@
+package tools
+
+import "context"
+
+func applyPostfixCtx(ctx context.Context) context.Context { return ctx }

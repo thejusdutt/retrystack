@@ -1,0 +1,55 @@
+package tools
+
+// T1b: reproduce goclaw issue #254 with goclaw's own code.
+// Copied into internal/tools/ of a goclaw checkout by eval/t1b/run.sh.
+// A real CodexProvider points at an httptest server that always returns 500;
+// the create_image chain runs through ExecuteWithChain + CreateImageTool.callProvider.
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"strconv"
+	"sync/atomic"
+	"testing"
+
+	"github.com/google/uuid"
+	"github.com/nextlevelbuilder/goclaw/internal/providers"
+)
+
+type t1bToken struct{}
+
+func (t1bToken) Token() (string, error) { return "test-token", nil }
+
+func TestRetrystackT1B(t *testing.T) {
+	var hits atomic.Int64
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		w.WriteHeader(http.StatusInternalServerError)
+		_, _ = w.Write([]byte(`{"error":"upstream 500"}`))
+	}))
+	defer srv.Close()
+
+	maxRetries := 2
+	if v := os.Getenv("T1B_MAX_RETRIES"); v != "" {
+		maxRetries, _ = strconv.Atoi(v)
+	}
+
+	reg := providers.NewRegistry(func(context.Context) uuid.UUID { return providers.MasterTenantID })
+	reg.Register(providers.NewCodexProvider("codex-t1b", t1bToken{}, srv.URL, ""))
+
+	chain := []MediaProviderEntry{{Provider: "codex-t1b", Model: "gpt-5.4", Enabled: true, Timeout: 30, MaxRetries: maxRetries,
+		Params: map[string]any{"prompt": "a poster"}}}
+	tool := NewCreateImageTool(reg)
+	ctx := context.Background()
+	if os.Getenv("T1B_POSTFIX") == "1" {
+		// Post-fix create_image wraps ctx before ExecuteWithChain (create_image.go:425 at b4f38676).
+		ctx = applyPostfixCtx(ctx)
+	}
+	_, err := ExecuteWithChain(ctx, chain, reg, tool.callProvider)
+	if err == nil {
+		t.Fatalf("expected failure")
+	}
+	t.Logf("RESULT max_retries=%d backend_hits=%d err=%v", maxRetries, hits.Load(), err)
+}

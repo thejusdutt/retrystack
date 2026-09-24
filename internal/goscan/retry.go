@@ -1,0 +1,502 @@
+package goscan
+
+import (
+	"go/constant"
+	"go/token"
+	"go/types"
+	"strings"
+	"time"
+
+	"golang.org/x/tools/go/ssa"
+
+	"github.com/thejusdutt/retrystack/internal/model"
+)
+
+// Region is a loop that re-issues the same call after it fails.
+type Region struct {
+	Fn     *ssa.Function
+	Loop   *Loop
+	Tested *ssa.Call // the call whose error sends control back to the loop header
+	// Wrapper is set when the retried call is a call of a func-typed parameter
+	// (a retry helper like RetryDo(ctx, cfg, fn)).
+	Wrapper    *ssa.Parameter
+	boundBinds []boundSpec
+	Backoff    bool
+	Jitter     bool
+	ObservesCtx bool
+	PerTry     time.Duration
+	Deadline   time.Duration // a context.WithTimeout/Deadline in the same function, if constant
+}
+
+// boundSpec is one loop exit test on a counter: count = f(bound value).
+type boundSpec struct {
+	bound ssa.Value
+	count func(b int64) int64
+}
+
+// findRegions classifies the loops of fn.
+func (an *Analyzer) findRegions(fn *ssa.Function) []*Region {
+	var out []*Region
+	loops := findLoops(fn)
+	for _, l := range loops {
+		// Blocks of loops nested inside l belong to those loops: an error
+		// check there retries the inner loop, not l.
+		inner := map[*ssa.BasicBlock]bool{}
+		for _, m := range loops {
+			if m != l && len(m.Blocks) < len(l.Blocks) && l.Has(m.Header) {
+				for b := range m.Blocks {
+					inner[b] = true
+				}
+			}
+		}
+		if r := an.classify(fn, l, inner); r != nil {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+func (an *Analyzer) classify(fn *ssa.Function, l *Loop, inner map[*ssa.BasicBlock]bool) *Region {
+	for _, b := range fn.Blocks {
+		if !l.Has(b) || inner[b] || len(b.Instrs) == 0 {
+			continue
+		}
+		iff, ok := b.Instrs[len(b.Instrs)-1].(*ssa.If)
+		if !ok {
+			continue
+		}
+		call, errIsTrue := errNilTest(iff.Cond)
+		if call == nil || !l.Has(call.Block()) || inner[call.Block()] {
+			continue
+		}
+		errSucc := b.Succs[1]
+		if errIsTrue {
+			errSucc = b.Succs[0]
+		}
+		if !reachesHeader(errSucc, l) {
+			continue // error path leaves the loop: pagination, early return
+		}
+		if an.variesPerIteration(call, l) {
+			continue // one request per item, not a retry
+		}
+		r := &Region{Fn: fn, Loop: l, Tested: call}
+		if p, ok := call.Call.Value.(*ssa.Parameter); ok && !call.Call.IsInvoke() {
+			if _, isSig := p.Type().Underlying().(*types.Signature); isSig {
+				r.Wrapper = p
+			}
+		}
+		r.boundBinds = counterBounds(l, call)
+		an.loopTraits(r)
+		return r
+	}
+	return nil
+}
+
+// errNilTest matches `err != nil` / `err == nil` where err is the error result
+// of a call. errIsTrue says which branch of the If is the error path.
+func errNilTest(cond ssa.Value) (*ssa.Call, bool) {
+	bo, ok := cond.(*ssa.BinOp)
+	if !ok || (bo.Op != token.NEQ && bo.Op != token.EQL) {
+		return nil, false
+	}
+	x, y := bo.X, bo.Y
+	if c, ok := x.(*ssa.Const); ok && c.IsNil() {
+		x, y = y, x
+	}
+	if c, ok := y.(*ssa.Const); !ok || !c.IsNil() {
+		return nil, false
+	}
+	if !isErrorType(x.Type()) {
+		return nil, false
+	}
+	var call *ssa.Call
+	switch v := x.(type) {
+	case *ssa.Extract:
+		call, _ = v.Tuple.(*ssa.Call)
+	case *ssa.Call:
+		call = v
+	}
+	if call == nil {
+		return nil, false
+	}
+	return call, bo.Op == token.NEQ
+}
+
+var errorType = types.Universe.Lookup("error").Type()
+
+func isErrorType(t types.Type) bool {
+	return types.Identical(t, errorType)
+}
+
+// variesPerIteration reports whether the tested call's inputs change from one
+// iteration to the next (range element, channel receive, loop-carried value).
+func (an *Analyzer) variesPerIteration(call *ssa.Call, l *Loop) bool {
+	seen := map[ssa.Value]bool{}
+	var walk func(v ssa.Value, depth int) bool
+	walk = func(v ssa.Value, depth int) bool {
+		if v == nil || seen[v] || depth > 12 {
+			return false
+		}
+		seen[v] = true
+		instr, ok := v.(ssa.Instruction)
+		if !ok || !l.Has(instr.Block()) {
+			return false // defined outside the loop: invariant
+		}
+		switch x := v.(type) {
+		case *ssa.Phi:
+			if x.Block() == l.Header {
+				return true
+			}
+		case *ssa.Next:
+			return true
+		case *ssa.UnOp:
+			if x.Op == token.ARROW {
+				return true
+			}
+		case *ssa.Alloc:
+			// A per-iteration variable (Go 1.22 range var whose address is
+			// taken): what is stored into it decides.
+			for _, ref := range *x.Referrers() {
+				switch s := ref.(type) {
+				case *ssa.Store:
+					if s.Addr == x && walk(s.Val, depth+1) {
+						return true
+					}
+				case *ssa.FieldAddr:
+					for _, rr := range *s.Referrers() {
+						if st, ok := rr.(*ssa.Store); ok && st.Addr == s && walk(st.Val, depth+1) {
+							return true
+						}
+					}
+				}
+			}
+		}
+		var ops []*ssa.Value
+		ops = instr.Operands(ops)
+		for _, o := range ops {
+			if o != nil && walk(*o, depth+1) {
+				return true
+			}
+		}
+		return false
+	}
+	c := call.Common()
+	if c.IsInvoke() && walk(c.Value, 0) {
+		return true
+	}
+	if _, isParam := c.Value.(*ssa.Parameter); !isParam && !c.IsInvoke() {
+		if walk(c.Value, 0) {
+			return true
+		}
+	}
+	for _, a := range c.Args {
+		if walk(a, 0) {
+			return true
+		}
+	}
+	return false
+}
+
+// counterBounds finds `i < B` style exits on a header counter that steps by 1.
+func counterBounds(l *Loop, tested *ssa.Call) []boundSpec {
+	var specs []boundSpec
+	for _, in := range l.Header.Instrs {
+		phi, ok := in.(*ssa.Phi)
+		if !ok {
+			continue
+		}
+		init, step := counterShape(phi, l)
+		if step == 0 {
+			continue
+		}
+		initN, ok := constInt(init)
+		if !ok {
+			continue
+		}
+		for _, ref := range *phi.Referrers() {
+			bo, ok := ref.(*ssa.BinOp)
+			if !ok || !l.Has(bo.Block()) {
+				continue
+			}
+			op, bound := bo.Op, bo.Y
+			if bo.Y == phi {
+				op, bound = flip(bo.Op), bo.X
+			} else if bo.X != phi {
+				continue
+			}
+			for _, br := range *bo.Referrers() {
+				iff, ok := br.(*ssa.If)
+				if !ok {
+					continue
+				}
+				blk := iff.Block()
+				exitOnTrue := !l.Has(blk.Succs[0]) || !reachesHeader(blk.Succs[0], l)
+				exitOnFalse := !l.Has(blk.Succs[1]) || !reachesHeader(blk.Succs[1], l)
+				if exitOnTrue == exitOnFalse {
+					continue
+				}
+				contOp := op
+				if exitOnTrue {
+					contOp = negate(op)
+				}
+				k := continueCount(contOp, step, initN)
+				if k == nil {
+					continue
+				}
+				after := tested.Block() != blk && tested.Block().Dominates(blk)
+				f := k
+				if after {
+					f = func(b int64) int64 { return k(b) + 1 }
+				}
+				specs = append(specs, boundSpec{bound: bound, count: f})
+			}
+		}
+	}
+	return specs
+}
+
+// counterShape returns the initial value and step (+1/-1) of a counter phi.
+func counterShape(phi *ssa.Phi, l *Loop) (ssa.Value, int64) {
+	var init ssa.Value
+	var step int64
+	for i, e := range phi.Edges {
+		pred := phi.Block().Preds[i]
+		if !l.Has(pred) {
+			init = e
+			continue
+		}
+		bo, ok := e.(*ssa.BinOp)
+		if !ok || (bo.X != phi && bo.Y != phi) {
+			return nil, 0
+		}
+		other := bo.Y
+		if bo.Y == phi {
+			other = bo.X
+		}
+		n, ok := constInt(other)
+		if !ok || n != 1 {
+			return nil, 0
+		}
+		switch bo.Op {
+		case token.ADD:
+			step = 1
+		case token.SUB:
+			step = -1
+		default:
+			return nil, 0
+		}
+	}
+	return init, step
+}
+
+// continueCount returns, for a loop that continues while `i contOp B`,
+// how many values of i starting at init keep it going.
+func continueCount(contOp token.Token, step, init int64) func(int64) int64 {
+	switch {
+	case step == 1 && contOp == token.LSS:
+		return func(b int64) int64 { return b - init }
+	case step == 1 && contOp == token.LEQ:
+		return func(b int64) int64 { return b - init + 1 }
+	case step == 1 && contOp == token.NEQ:
+		return func(b int64) int64 { return b - init }
+	case step == -1 && contOp == token.GTR:
+		return func(b int64) int64 { return init - b }
+	case step == -1 && contOp == token.GEQ:
+		return func(b int64) int64 { return init - b + 1 }
+	case step == -1 && contOp == token.NEQ:
+		return func(b int64) int64 { return init - b }
+	}
+	return nil
+}
+
+func flip(op token.Token) token.Token {
+	switch op {
+	case token.LSS:
+		return token.GTR
+	case token.GTR:
+		return token.LSS
+	case token.LEQ:
+		return token.GEQ
+	case token.GEQ:
+		return token.LEQ
+	}
+	return op
+}
+
+func negate(op token.Token) token.Token {
+	switch op {
+	case token.LSS:
+		return token.GEQ
+	case token.GEQ:
+		return token.LSS
+	case token.GTR:
+		return token.LEQ
+	case token.LEQ:
+		return token.GTR
+	case token.EQL:
+		return token.NEQ
+	case token.NEQ:
+		return token.EQL
+	}
+	return op
+}
+
+func constInt(v ssa.Value) (int64, bool) {
+	c, ok := v.(*ssa.Const)
+	if !ok || c.Value == nil || c.Value.Kind() != constant.Int {
+		return 0, false
+	}
+	return constant.Int64Val(c.Value)
+}
+
+// loopTraits fills backoff, jitter, context use and timeouts from the loop body
+// and the enclosing function.
+func (an *Analyzer) loopTraits(r *Region) {
+	for b := range r.Loop.Blocks {
+		for _, in := range b.Instrs {
+			switch x := in.(type) {
+			case *ssa.Select:
+				r.Backoff = true // select on a timer or ctx
+				for _, st := range x.States {
+					if isCtxDone(st.Chan) {
+						r.ObservesCtx = true
+					}
+				}
+			case ssa.CallInstruction:
+				c := x.Common()
+				name := calleeName(c)
+				switch {
+				case name == "time.Sleep", name == "time.After", name == "time.NewTimer", name == "time.Tick", name == "time.NewTicker":
+					r.Backoff = true
+				case strings.HasPrefix(name, "math/rand"):
+					r.Jitter = true
+				case c.IsInvoke() && (c.Method.Name() == "Done" || c.Method.Name() == "Err") && isContext(c.Value.Type()):
+					r.ObservesCtx = true
+				case name == "context.WithTimeout":
+					if d, ok := durationConst(c.Args[1]); ok {
+						r.PerTry = d
+					}
+				}
+				// one level into helpers like computeDelay / sleepCtx
+				if callee := c.StaticCallee(); callee != nil && an.inModule(callee) {
+					an.scanHelper(callee, r)
+				}
+			}
+		}
+	}
+	for _, b := range r.Fn.Blocks {
+		if r.Loop.Has(b) {
+			continue
+		}
+		for _, in := range b.Instrs {
+			if ci, ok := in.(ssa.CallInstruction); ok {
+				n := calleeName(ci.Common())
+				if n == "context.WithTimeout" || n == "context.WithDeadline" {
+					if d, ok := durationConst(ci.Common().Args[1]); ok {
+						r.Deadline = d
+					}
+				}
+			}
+		}
+	}
+	if r.Wrapper != nil || r.Deadline > 0 {
+		// A wrapper's tested call is its caller's closure; ctx checks usually
+		// sit in the select we already saw.
+	}
+}
+
+func (an *Analyzer) scanHelper(fn *ssa.Function, r *Region) {
+	for _, b := range fn.Blocks {
+		for _, in := range b.Instrs {
+			switch x := in.(type) {
+			case *ssa.Select:
+				for _, st := range x.States {
+					if isCtxDone(st.Chan) {
+						r.ObservesCtx = true
+					}
+				}
+			case ssa.CallInstruction:
+				n := calleeName(x.Common())
+				if strings.HasPrefix(n, "math/rand") {
+					r.Jitter = true
+				}
+				if n == "time.Sleep" || n == "time.After" || n == "time.NewTimer" {
+					r.Backoff = true
+				}
+			}
+		}
+	}
+}
+
+func isCtxDone(v ssa.Value) bool {
+	c, ok := v.(*ssa.Call)
+	if !ok {
+		return false
+	}
+	return c.Call.IsInvoke() && c.Call.Method.Name() == "Done" && isContext(c.Call.Value.Type())
+}
+
+func isContext(t types.Type) bool {
+	return types.TypeString(t, nil) == "context.Context"
+}
+
+func calleeName(c *ssa.CallCommon) string {
+	if f := c.StaticCallee(); f != nil {
+		if f.Pkg != nil && f.Signature.Recv() == nil {
+			return f.Pkg.Pkg.Path() + "." + f.Name()
+		}
+		return f.String()
+	}
+	return ""
+}
+
+func durationConst(v ssa.Value) (time.Duration, bool) {
+	n, ok := constInt(v)
+	if !ok {
+		if bo, ok := v.(*ssa.BinOp); ok && bo.Op == token.MUL {
+			a, ok1 := constInt(bo.X)
+			b, ok2 := constInt(bo.Y)
+			if ok1 && ok2 {
+				return time.Duration(a * b), true
+			}
+		}
+		return 0, false
+	}
+	return time.Duration(n), true
+}
+
+// Attempts computes the bound, using bind for wrapper call sites.
+func (an *Analyzer) regionAttempts(r *Region, bind map[*ssa.Parameter]ssa.Value) model.Attempts {
+	var best *model.Attempts
+	for _, s := range r.boundBinds {
+		v := an.newResolver().intOf(s.bound, bind)
+		a := v.toAttempts(s.count)
+		// Several exits: the loop stops at the first one, so take the smallest
+		// known bound; an unknown only wins when nothing is known.
+		if best == nil || lessBound(a, *best) {
+			aa := a
+			best = &aa
+		}
+	}
+	if best != nil {
+		return *best
+	}
+	if r.Deadline > 0 && r.ObservesCtx {
+		return model.TB(r.Deadline)
+	}
+	a := model.Unb()
+	if r.ObservesCtx {
+		a.Note = "until the caller's context ends"
+	}
+	return a
+}
+
+func lessBound(a, b model.Attempts) bool {
+	if a.Kind == model.Exact && b.Kind != model.Exact {
+		return true
+	}
+	if a.Kind != model.Exact && b.Kind == model.Exact {
+		return false
+	}
+	return a.N < b.N
+}
