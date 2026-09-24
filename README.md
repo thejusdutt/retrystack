@@ -79,8 +79,8 @@ Full numbers and caveats: **RESULTS.md**.
 - **Real bug, dynamic:** goclaw #254 reproduced with goclaw's own code: 6 backend hits pre-fix, 2 post-fix (`eval/t1b`).
 - **Real bug, static:** retrystack finds that stack with correct file:line for both layers and prints 6 with `max_retries=2` (`eval/t1a`). It finds loki's `poolDo` failover with bound `len(addrs)` over the gRPC stubs (`eval/t1c`).
 - **Harness (real Envoy, real libraries, predictions committed before measuring):** 17 measured edges, 15 exact, 2 over-predictions (both flagged), **0 upper-bound violations, 0 misses**; 4/4 false-positive controls.
-- **Against existing tools on the same inputs:** meshscan flags 6 of 10 VirtualServices with no numbers and misses the 3-layer case; `istioctl analyze` reports nothing; the best single-layer count is below the measured count on 7 of 17 edges; thunderstruck has no Go detectors.
-- **Precision on unseen repos:** see RESULTS.md, T1d.
+- **Against existing tools on the same inputs:** meshscan flags 6 of 10 VirtualServices with no numbers and misses the 3-layer case; `istioctl analyze` reports nothing; the best single-layer count is below the measured count on 8 of 17 edges; thunderstruck has no Go detectors.
+- **Precision on unseen repos (T1d), hand-labelled:** 3/3 nested findings correct on the two repos inside the budget, but only **9/40 (22.5%)** on the large repos. Most false positives are event/worker loops that log an error and carry on, which the retry test mistakes for a retry.
 
 ## What doesn't work
 
@@ -89,8 +89,9 @@ Full numbers and caveats: **RESULTS.md**.
 - **Upper bound, sometimes loose.** Retry limits carried in a context value (goclaw's actual fix) are shown as `conditional-on-context` but still counted. Timeouts that cut a retry sequence short aren't subtracted (harness 12b: predicted 3, measured 2). A v1.1 could bound the timeout class by `ceil(route timeout / per-try)`.
 - **Code layers count every error as retryable.** `IsRetryableError`-style filters aren't read.
 - **Known misses:** loops that ignore `err` and re-poll on a status field; retry libraries not in the table (`avast/retry-go`, `cenkalti/backoff`, grpc-go retry policy, SDKs that retry internally like openai-go); hosts built from runtime config (reported as unresolved and matched to the worst route).
+- **Event loops look like retries.** `for { select { … } }` loops that log an error and `continue` pass the retry test (11 of the 31 false positives in T1d). So do read loops that tolerate an EOF error, and `goto` retry cycles get counted as two layers.
 - **Over-approximation.** Interface and func-value calls can connect a retry loop to calls it never makes on that request. Every such edge is listed under `assumes:`.
-- **Cost.** Whole-program SSA + VTA: goclaw 4.7 GB and ~50 s; loki 11.4 GB; large monorepos go past 8 GB and several minutes.
+- **Cost.** Whole-program SSA + VTA: goclaw 4.7 GB and ~50 s; loki 11.4 GB; 7 of 10 sweep repos went past 8 GB (consul: 25 GB, 5 min). `go.work` multi-module repos (etcd) load only a few packages.
 - **Determinism needs one P.** Parallel loading made findings vary between runs (109-125 on goclaw), so the tool pins `GOMAXPROCS=1` by default.
 
 ## Design deviations from the plan

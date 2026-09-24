@@ -45,7 +45,7 @@ Cost: 75-100 s, **11.4 GB** peak (`runtime.MemStats.Sys`), which is over the 8 G
 
 ### T1d: precision sweep
 
-See the section at the end. Filled in after labelling.
+See "T1d in detail" at the end. Short version: **pre-registered set 3/3 nesting-correct, exploratory set 9/40 (22.5%)**.
 
 ---
 
@@ -98,7 +98,7 @@ Pilot's `DefaultPolicy()` differs by version: ≤ 1.26 retries 503 by default (u
 
 | | retrystack | meshscan (`CheckRetryWithoutTimeout`) | `istioctl analyze` 1.27.1 | single-layer max (best any one-file linter could report) |
 |---|---|---|---|---|
-| Harness edges with a correct worst-case number (17) | 15 exact, 2 bounded above | no numbers | no numbers | 10 match; **7 below measured** |
+| Harness edges with a correct worst-case number (17) | 15 exact, 2 bounded above | no numbers | no numbers | 8 match, **8 below measured**, 1 above (12b) |
 | 10 VirtualServices: anything flagged | multiplied numbers per class | 6 × "retries but no timeout" | 0 ("No validation issues") | n/a |
 | 07 (3 layers, 9 at mid, 5× per mid request) | 9 and 5, exact | **nothing** (route has a timeout) | nothing | 3 |
 | 12b (per-try × attempts > route timeout) | flagged | **nothing** | nothing | n/a |
@@ -125,3 +125,73 @@ How each was run: meshscan's published repo has no `cmd/meshscan` (its `.gitigno
 | sweep repos | see T1d | see T1d |
 
 Whole-program SSA + VTA is the expensive part. Big monorepos go past 8 GB.
+
+---
+
+## T1d in detail: precision on repos the tool was never tuned on
+
+Rubric: `eval/rubric.md`, committed (`01a7698`) before the sweep ran. Labels: `eval/labels_pre.csv`, `eval/labels_explore.csv`, written by `eval/apply_labels.py`, each with a note that says what the code does. I labelled by reading the source at the cloned commit. One labeller (me), no second opinion, and I wrote the tool. Treat the numbers with that in mind.
+
+### Runs
+
+Final binary, one repo at a time, `GOMAXPROCS` unset (so pinned to 1). Output: `eval/sweep/`.
+
+| repo | pkgs | wall | peak Sys | load errors | findings | nested | in budget (10 min, 8 GB) |
+|---|---|---|---|---|---|---|---|
+| caddy | 49 | 29 s | 4.3 GB | 0 | 3 | 1 | yes |
+| consul | 355 | 312 s | 25.0 GB | 0 | 39 | 25 | no (memory) |
+| minio | 84 | 94 s | 8.2 GB | 0 | 70 | 29 | no (just over) |
+| prometheus | 113 | 229 s | 16.4 GB | 0 | 6 | 0 | no |
+| traefik | 151 | 125 s | 16.4 GB | 0 | 3 | 1 | no |
+| jaeger | 246 | 80 s | 8.3 GB | 0 | 0 | 0 | no (just over) |
+| etcd | 6 | 24 s | 2.4 GB | 2 | 0 | 0 | yes, but **not really scanned**: `go.work` multi-module layout, only 6 packages loaded |
+| tempo (replacement) | 145 | 148 s | 11.3 GB | 0 | 17 | 10 | no |
+| cortex (replacement) | 131 | 128 s | 9.5 GB | 1 | 6 | 0 | no |
+| thanos (replacement) | 129 | 158 s | 6.9 GB | 0 | 5 | 2 | yes |
+
+Deviation from the rubric: it said to replace failed repos from the list in order. Six of seven non-loki repos went over the 8 GB budget, so replacements would have run out on the first three. I ran all three replacements anyway and split the labelling into two sets instead of dropping repos:
+
+- **pre-registered**: nested findings from repos that stayed inside the budget (caddy, thanos). 3 findings, all labelled.
+- **exploratory**: nested findings from the over-budget repos. 65 findings, 40 sampled by `sha256(repo + anchor + outbound_at)` as the rubric says (`eval/select.py`).
+
+loki is not in the sweep: it was used during development (T1c).
+
+### Precision
+
+| set | labelled | nesting-correct | bound-correct (of nesting-correct) |
+|---|---|---|---|
+| pre-registered | 3 | **3 (100%)** | 1 of 3 |
+| exploratory | 40 | **9 (22.5%)** | 9 of 9 |
+
+The bound label is only judged where the nesting is right; a count on a loop that isn't a retry has no right answer. The two thanos bound misses are the same thing: `runutil.RetryWithLog` stops on a `stopc` channel that is `applyCtx.Done()`, so the layer is time-bounded by `watchInterval`, and the tool printed plain `unbounded`.
+
+What the true positives are:
+
+- caddy `caddy.go:640`: the `LoadDelay` loop retries `LoadConfig` on error, and `doHttpCallWithRetries` retries 10 times inside it. Unbounded × 10.
+- thanos reloader: `Watch` re-applies after an error, around `RetryWithLog`.
+- tempo `backendworker.running` → `callSchedulerWithBackoff` → `Next`: unbounded outer loop around an inner backoff loop (`backoff-retries` default 0 = unlimited).
+- minio `streamMetadataParts`: a retry loop around a per-disk failover.
+- consul `leaderLoop` `RECONCILE`: re-runs `establishLeadership` every 5 s on failure, and that reaches the AWS PCA client with the SDK's standard retryer (3). 5 findings, one per AWS call.
+
+### Why the exploratory set is so bad
+
+31 false positives, grouped by cause (a finding can have more than one):
+
+| cause | rows | what goes wrong |
+|---|---|---|
+| outer loop is an event, timer or worker loop | 11 | `for { select { case <-ch: … } }` with `err` logged and `continue` passes the retry test. The loop re-runs because a new event came, not because the call failed. |
+| `Erasure.Encode` counted as a retry | 6 | `if err != nil { if !ignored(err) { return } }` falls through on EOF and goes back to the header. A read loop with a tolerated error looks like a retry. |
+| a second layer from the same `goto` cycle | 6 | consul `leaderLoop` `:162` and `:211` are one retry cycle built from `goto`; the tool sees two nested natural loops. |
+| call-graph artefact | 5 | minio `GetObjectNInfo` → `getObjectHandler$1` through an 8-candidate func value. The HTTP handler closure is never called from there. The edge *is* listed under `assumes:`, but the finding still prints. |
+| outer loop re-runs different work | 4 | tempo `processJobs` fetches a new job each time; it never re-sends the failed `UpdateJob`. |
+| iteration / pagination | 2 | `FindNextFile` loop on Windows, traefik ECS paginator. |
+
+The pre-registered set is 3 findings. That's too few to claim a precision number for the tool; the exploratory number (22.5%) is the more honest estimate on large repos.
+
+I did not fix any of these before labelling, so these numbers are for the tool as it ran. No fix after labelling has been measured against these labels.
+
+### Recall proxy (library only, weak)
+
+`retryablehttp.NewClient(` outside vendor and tests: one site in all 10 repos, `traefik/cmd/traefik/plugins.go:37`. It sets `RetryMax = 3` but then passes only `httpClient.HTTPClient` (the plain `*http.Client`) to the downloader, so those retries never run. The tool reports no library layer there, which is correct. One data point; it says nothing about hand-rolled loops.
+
+Known misses seen while labelling: traefik's `backoff.RetryNotify` around providers (`cenkalti/backoff` isn't in the library table) and consul's AWS `pollLoop` (a status poll that ignores `err`).
