@@ -82,7 +82,7 @@ Full numbers and caveats: **RESULTS.md**.
 - **Real bug, static:** retrystack finds that stack with correct file:line for both layers and prints 6 with `max_retries=2` (`eval/t1a`). It finds loki's `poolDo` failover with bound `len(addrs)` over the gRPC stubs (`eval/t1c`). loki was a development target: the failover rule was added to catch it, so T1c is not an independent test.
 - **Harness (real Envoy, real libraries, predictions committed before measuring):** 17 measured edges, 15 exact, 2 over-predictions (both flagged), **0 upper-bound violations, 0 misses**; 4/4 false-positive controls.
 - **Against existing tools on the same inputs:** meshscan flags 6 of 10 VirtualServices with no numbers and misses the 3-layer case; `istioctl analyze` reports nothing; the best single-layer count is below the measured count on 8 of 17 edges; thunderstruck has no Go detectors.
-- **Precision on unseen repos (T1d), hand-labelled:** 3/3 nested findings correct on the two repos inside the budget (2 distinct stacks), but only **9/40 (22.5%)** on the large repos, and those 9 are 3 distinct retry loops. Every correct finding has an `unbounded` outer layer, so the multiplication itself was never checked on unseen code. The largest group of false positives (11 of 31) is event/worker loops that log an error and carry on. After the Round-4 fixes (post-hoc, on the same labelled data): 9 of the 17 labelled rows still reported are correct, and the fixes added 27 consul findings nobody has labelled. See RESULTS.md.
+- **Precision on unseen repos (T1d), hand-labelled:** 3/3 nested findings correct on the two repos inside the budget (2 distinct stacks), but only **9/40 (22.5%)** on the large repos, and those 9 are 3 distinct retry loops. Every correct finding has an `unbounded` outer layer, so the multiplication itself was never checked on unseen code. The largest group of false positives (11 of 31) is event/worker loops that log an error and carry on. After the Round-4 fixes (post-hoc, same data, labels not blind): 27 of 46 labelled findings are correct, but that's 5 distinct loops, and 18 of the 27 are two consul `retryLoopBackoff` sites that F3 found. See RESULTS.md.
 
 ## What doesn't work
 
@@ -91,10 +91,19 @@ Full numbers and caveats: **RESULTS.md**.
 - **Upper bound, sometimes loose.** Retry limits carried in a context value (goclaw's actual fix) are shown as `conditional-on-context` but still counted. Timeouts that cut a retry sequence short aren't subtracted (harness 12b: predicted 3, measured 2). A v1.1 could bound the timeout class by `ceil(route timeout / per-try)`.
 - **Code layers count every error as retryable.** `IsRetryableError`-style filters aren't read.
 - **Known misses:** loops that ignore `err` and re-poll on a status field; retry libraries not in the table (`avast/retry-go`, `cenkalti/backoff`, grpc-go retry policy, SDKs that retry internally like openai-go); hosts built from runtime config (reported as unresolved and matched to the worst route).
-- **Event loops look like retries.** `for { select { … } }` loops that log an error and `continue` pass the retry test (11 of the 31 false positives in T1d). So do read loops that tolerate an EOF error, and `goto` retry cycles get counted as two layers.
+- **Event loops look like retries.** `for { select { … } }` loops that log an error and `continue` pass the retry test (11 of the 31 false positives in T1d). Read loops that tolerated an EOF error also looked like retries before the Round-4 fixes. A `goto` retry cycle is still reported twice: once from its header and once from the event loop inside it (consul `leaderLoop` `:162` and `:211`).
 - **Over-approximation.** Interface and func-value calls can connect a retry loop to calls it never makes on that request. Every such edge is listed under `assumes:`.
 - **Cost.** Whole-program SSA + VTA: goclaw 4.7 GB and ~50 s; loki 11.4 GB; 7 of 10 sweep repos went past 8 GB (consul: 25 GB, 5 min). `go.work` multi-module repos (etcd) load only a few packages.
 - **Determinism needs one P.** Parallel loading made findings vary between runs (109-125 on goclaw), so the tool pins `GOMAXPROCS=1` by default.
+
+**Known bugs from the Round-4 review, not fixed** (research/debate.md). Each has an input that shows it:
+
+- A call result made inside the loop from invariant values counts as invariant (`job := q.Pop()`). Treating it as varying would break `req, _ := http.NewRequest(...)` inside a retry loop, which is far more common.
+- A summary can be memoized while one of its callers is still being computed, so the result can depend on visit order. `GOMAXPROCS=1` hides this. It doesn't fix it.
+- Any `select` in the loop marks it as having backoff, so `no-backoff` is missed on loops that `select` on a channel with no timer.
+- A count-down loop from a non-constant start (`for n := cfg.Retries; n > 0; n--`) gets no bound from its counter and is reported as unbounded.
+- Past 64 summaries per function, more are dropped without a warning.
+- Periodic re-runs and "the outer loop runs different work" can't be told apart from retries by the current test. The false-positive table in RESULTS.md shows how often.
 
 ## Design deviations from the plan
 
