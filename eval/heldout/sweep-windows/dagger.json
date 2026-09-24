@@ -1,0 +1,1954 @@
+{
+  "findings": [
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/auth/auth.pb.go:860",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "auth.GetTokenAuthority",
+        "session.Manager).Any",
+        "auth.CredentialsFunc$1$1",
+        "auth.authClient).Credentials"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/auth/auth.pb.go:860",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "auth.CredentialsFunc$1$1",
+        "auth.authClient).Credentials"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/auth/auth.pb.go:869",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "auth.GetTokenAuthority",
+        "session.Manager).Any",
+        "auth.FetchToken$1",
+        "auth.authClient).FetchToken"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/auth/auth.pb.go:869",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "auth.FetchToken$1",
+        "auth.authClient).FetchToken"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/auth/auth.pb.go:878",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "auth.GetTokenAuthority",
+        "session.Manager).Any",
+        "auth.GetTokenAuthority$1",
+        "auth.authClient).GetTokenAuthority"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/auth/auth.pb.go:878",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "auth.GetTokenAuthority$1",
+        "auth.authClient).GetTokenAuthority"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/auth/auth.pb.go:887",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "auth.GetTokenAuthority",
+        "session.Manager).Any",
+        "auth.VerifyTokenAuthority$1",
+        "auth.authClient).VerifyTokenAuthority"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/auth/auth.pb.go:887",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "auth.VerifyTokenAuthority$1",
+        "auth.authClient).VerifyTokenAuthority"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).NewStream",
+      "outbound_at": "internal/buildkit/session/filesync/filesync.pb.go:172",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "auth.GetTokenAuthority",
+        "session.Manager).Any",
+        "local.localSourceHandler).snapshotWithAnySession$1",
+        "local.localSourceHandler).snapshot",
+        "filesync.FSSync",
+        "filesync.fileSyncClient).DiffCopy"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).NewStream",
+      "outbound_at": "internal/buildkit/session/filesync/filesync.pb.go:172",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "local.localSourceHandler).snapshotWithAnySession$1",
+        "local.localSourceHandler).snapshot",
+        "filesync.FSSync",
+        "filesync.fileSyncClient).DiffCopy"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).NewStream",
+      "outbound_at": "internal/buildkit/session/filesync/filesync.pb.go:203",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "auth.GetTokenAuthority",
+        "session.Manager).Any",
+        "local.localSourceHandler).snapshotWithAnySession$1",
+        "local.localSourceHandler).snapshot",
+        "filesync.FSSync",
+        "filesync.fileSyncClient).TarStream"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).NewStream",
+      "outbound_at": "internal/buildkit/session/filesync/filesync.pb.go:203",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "local.localSourceHandler).snapshotWithAnySession$1",
+        "local.localSourceHandler).snapshot",
+        "filesync.FSSync",
+        "filesync.fileSyncClient).TarStream"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/secrets/secrets.pb.go:280",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "auth.GetTokenAuthority",
+        "session.Manager).Any",
+        "container.gatewayContainer).loadSecretEnv$1",
+        "secrets.GetSecret",
+        "secrets.secretsClient).GetSecret"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/secrets/secrets.pb.go:280",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(*sec)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/source/git/source.go:258",
+          "func": "git.gitSourceHandler).getAuthToken$1"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "auth.GetTokenAuthority",
+        "session.Manager).Any",
+        "git.gitSourceHandler).getAuthToken$1",
+        "secrets.GetSecret",
+        "secrets.secretsClient).GetSecret"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/secrets/secrets.pb.go:280",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "container.gatewayContainer).loadSecretEnv$1",
+        "secrets.GetSecret",
+        "secrets.secretsClient).GetSecret"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/secrets/secrets.pb.go:280",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(*sec)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/source/git/source.go:258",
+          "func": "git.gitSourceHandler).getAuthToken$1"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "git.gitSourceHandler).getAuthToken$1",
+        "secrets.GetSecret",
+        "secrets.secretsClient).GetSecret"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/sshforward/ssh.pb.go:315",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "auth.GetTokenAuthority",
+        "session.Manager).Any",
+        "git.gitSourceHandler).mountSSHAuthSock$1",
+        "sshforward.CheckSSHID",
+        "sshforward.sSHClient).CheckAgent"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/sshforward/ssh.pb.go:315",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "git.gitSourceHandler).mountSSHAuthSock$1",
+        "sshforward.CheckSSHID",
+        "sshforward.sSHClient).CheckAgent"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).NewStream",
+      "outbound_at": "internal/buildkit/session/upload/upload.pb.go:165",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "auth.GetTokenAuthority",
+        "session.Manager).Any",
+        "http.sessionHandler).RoundTrip$1",
+        "upload.New",
+        "upload.uploadClient).Pull"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "engine/server/resolver/tags.go:45",
+      "outbound": "grpc (*ClientConn).NewStream",
+      "outbound_at": "internal/buildkit/session/upload/upload.pb.go:165",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(extract t20 #0)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "engine/server/resolver/tags.go:45",
+          "func": "resolver.Resolver).ListImageTags"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.Resolver).ListImageTags",
+        "resolver.listImageTagsFromHost",
+        "resolver.doRegistryRequest",
+        "resolver.dockerAuthorizer).AddResponses",
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "http.sessionHandler).RoundTrip$1",
+        "upload.New",
+        "upload.uploadClient).Pull"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at engine/server/resolver/tags.go:164",
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/client/client.go:194",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/api/services/control/control.pb.go:2427",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/client/client.go:194",
+          "func": "client.Client).Wait"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "client.Client).Wait",
+        "control.controlClient).Info"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/session/group.go:67",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/auth/auth.pb.go:860",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "session.Manager).Any",
+        "auth.CredentialsFunc$1$1",
+        "auth.authClient).Credentials"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/session/group.go:67",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/auth/auth.pb.go:869",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "session.Manager).Any",
+        "auth.FetchToken$1",
+        "auth.authClient).FetchToken"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/session/group.go:67",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/auth/auth.pb.go:878",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "session.Manager).Any",
+        "auth.GetTokenAuthority$1",
+        "auth.authClient).GetTokenAuthority"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/session/group.go:67",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/auth/auth.pb.go:887",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "session.Manager).Any",
+        "auth.VerifyTokenAuthority$1",
+        "auth.authClient).VerifyTokenAuthority"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/session/group.go:67",
+      "outbound": "grpc (*ClientConn).NewStream",
+      "outbound_at": "internal/buildkit/session/filesync/filesync.pb.go:172",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "session.Manager).Any",
+        "local.localSourceHandler).snapshotWithAnySession$1",
+        "local.localSourceHandler).snapshot",
+        "filesync.FSSync",
+        "filesync.fileSyncClient).DiffCopy"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/session/group.go:67",
+      "outbound": "grpc (*ClientConn).NewStream",
+      "outbound_at": "internal/buildkit/session/filesync/filesync.pb.go:203",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "session.Manager).Any",
+        "local.localSourceHandler).snapshotWithAnySession$1",
+        "local.localSourceHandler).snapshot",
+        "filesync.FSSync",
+        "filesync.fileSyncClient).TarStream"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/session/group.go:67",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/secrets/secrets.pb.go:280",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "session.Manager).Any",
+        "container.gatewayContainer).loadSecretEnv$1",
+        "secrets.GetSecret",
+        "secrets.secretsClient).GetSecret"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/session/group.go:67",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/secrets/secrets.pb.go:280",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(*sec)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/source/git/source.go:258",
+          "func": "git.gitSourceHandler).getAuthToken$1"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "session.Manager).Any",
+        "git.gitSourceHandler).getAuthToken$1",
+        "secrets.GetSecret",
+        "secrets.secretsClient).GetSecret"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/session/group.go:67",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/sshforward/ssh.pb.go:315",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "session.Manager).Any",
+        "git.gitSourceHandler).mountSSHAuthSock$1",
+        "sshforward.CheckSSHID",
+        "sshforward.sSHClient).CheckAgent"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/session/group.go:67",
+      "outbound": "grpc (*ClientConn).NewStream",
+      "outbound_at": "internal/buildkit/session/upload/upload.pb.go:165",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "session.Manager).Any",
+        "http.sessionHandler).RoundTrip$1",
+        "upload.New",
+        "upload.uploadClient).Pull"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/util/resolver/authorizer.go:67",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/auth/auth.pb.go:860",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "auth.CredentialsFunc$1$1",
+        "auth.authClient).Credentials"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/util/resolver/authorizer.go:67",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/auth/auth.pb.go:869",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "auth.FetchToken$1",
+        "auth.authClient).FetchToken"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/util/resolver/authorizer.go:67",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/auth/auth.pb.go:878",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "auth.GetTokenAuthority$1",
+        "auth.authClient).GetTokenAuthority"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/util/resolver/authorizer.go:67",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/auth/auth.pb.go:887",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "auth.VerifyTokenAuthority$1",
+        "auth.authClient).VerifyTokenAuthority"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/util/resolver/authorizer.go:67",
+      "outbound": "grpc (*ClientConn).NewStream",
+      "outbound_at": "internal/buildkit/session/filesync/filesync.pb.go:172",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "local.localSourceHandler).snapshotWithAnySession$1",
+        "local.localSourceHandler).snapshot",
+        "filesync.FSSync",
+        "filesync.fileSyncClient).DiffCopy"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/util/resolver/authorizer.go:67",
+      "outbound": "grpc (*ClientConn).NewStream",
+      "outbound_at": "internal/buildkit/session/filesync/filesync.pb.go:203",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "local.localSourceHandler).snapshotWithAnySession$1",
+        "local.localSourceHandler).snapshot",
+        "filesync.FSSync",
+        "filesync.fileSyncClient).TarStream"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/util/resolver/authorizer.go:67",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/secrets/secrets.pb.go:280",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "container.gatewayContainer).loadSecretEnv$1",
+        "secrets.GetSecret",
+        "secrets.secretsClient).GetSecret"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/util/resolver/authorizer.go:67",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/secrets/secrets.pb.go:280",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(*sec)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/source/git/source.go:258",
+          "func": "git.gitSourceHandler).getAuthToken$1"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "git.gitSourceHandler).getAuthToken$1",
+        "secrets.GetSecret",
+        "secrets.secretsClient).GetSecret"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/util/resolver/authorizer.go:67",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/buildkit/session/sshforward/ssh.pb.go:315",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "git.gitSourceHandler).mountSSHAuthSock$1",
+        "sshforward.CheckSSHID",
+        "sshforward.sSHClient).CheckAgent"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/buildkit/util/resolver/authorizer.go:67",
+      "outbound": "grpc (*ClientConn).NewStream",
+      "outbound_at": "internal/buildkit/session/upload/upload.pb.go:165",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/util/resolver/authorizer.go:67",
+          "func": "resolver.authHandlerNS).get"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/buildkit/session/group.go:67",
+          "func": "session.Manager).Any"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "resolver.authHandlerNS).get",
+        "auth.CredentialsFunc$1",
+        "session.Manager).Any",
+        "http.sessionHandler).RoundTrip$1",
+        "upload.New",
+        "upload.uploadClient).Pull"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/buildkit/session/group.go:83",
+        "code layers are counted as retrying every error"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 278.9684319,
+    "functions": 26408,
+    "load_errors": 162,
+    "loops": 5704,
+    "packages": 236,
+    "retry_regions": 67,
+    "sys_mem_mb": 10092,
+    "vta_edges": 1144186
+  }
+}
