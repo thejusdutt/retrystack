@@ -1,0 +1,74 @@
+{
+  "findings": [
+    {
+      "anchor": "integration-tests/harness/harness.go:712",
+      "outbound": "net/http (*Client).Get",
+      "outbound_at": "integration-tests/harness/harness.go:713",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "integration-tests/harness/harness.go:712",
+          "func": "harness.waitForServer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "harness.waitForServer"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "integration-tests/harness/harness.go:783",
+      "outbound": "net/http (*Client).Get",
+      "outbound_at": "integration-tests/harness/harness.go:809",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "integration-tests/harness/harness.go:783",
+          "func": "harness.Harness).cmdWaitFor"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "harness.Harness).cmdWaitFor"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 34.591199915,
+    "functions": 2401,
+    "load_errors": 0,
+    "loops": 590,
+    "packages": 56,
+    "retry_regions": 13,
+    "sys_mem_mb": 2936,
+    "vta_edges": 313411
+  }
+}

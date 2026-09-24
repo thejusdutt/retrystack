@@ -1,0 +1,90 @@
+{
+  "findings": [
+    {
+      "anchor": "cmd/identities/import.go:60",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "pkg/httpclient/client.go:266",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/identities/import.go:60",
+          "func": "identities.NewImportIdentitiesCmd$1"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "identities.NewImportIdentitiesCmd$1",
+        "httpclient.IdentityAPICreateIdentityRequest).Execute",
+        "httpclient.IdentityAPIService).CreateIdentityExecute",
+        "httpclient.APIClient).callAPI"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "courier/courier.go:100",
+      "outbound": "go-retryablehttp (*Client).Do",
+      "outbound_at": "courier/http_channel.go:100",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?backoff policy",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "courier/courier.go:100",
+          "func": "cenkalti/backoff"
+        },
+        {
+          "kind": "library",
+          "attempts": "?github.com/hashicorp/go-retryablehttp.Client.RetryMax(seen 5)",
+          "backoff": true,
+          "jitter": false,
+          "source": "library-default unless set",
+          "where": "courier/http_channel.go:100",
+          "func": "go-retryablehttp"
+        }
+      ],
+      "attempts": "5 with seen defaults, depends on backoff policy*github.com/hashicorp/go-retryablehttp.Client.RetryMax",
+      "attempts_n": 5,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "courier.courier).watchMessages",
+        "cenkalti/backoff (retry library)",
+        "courier.courier).watchMessages$1",
+        "courier.courier).DispatchQueue",
+        "courier.courier).DispatchMessage",
+        "courier.httpChannel).Dispatch"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at courier/courier_dispatcher.go:81",
+        "code layers are counted as retrying every error"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 67.157906152,
+    "functions": 11444,
+    "load_errors": 0,
+    "loops": 1030,
+    "packages": 116,
+    "retry_regions": 11,
+    "sys_mem_mb": 5950,
+    "vta_edges": 948475
+  }
+}

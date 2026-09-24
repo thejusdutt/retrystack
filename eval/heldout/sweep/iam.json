@@ -1,0 +1,13 @@
+{
+  "findings": null,
+  "meta": {
+    "elapsed_s": 22.877937571,
+    "functions": 1766,
+    "load_errors": 0,
+    "loops": 192,
+    "packages": 101,
+    "retry_regions": 6,
+    "sys_mem_mb": 2756,
+    "vta_edges": 320366
+  }
+}

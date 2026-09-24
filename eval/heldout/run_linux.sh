@@ -6,7 +6,7 @@ set -uo pipefail
 RS=/rs/retrystack-heldout-70fb55a-linux
 OUT=/out/sweep
 mkdir -p /work "$OUT"
-export GOPROXY=https://proxy.golang.org,direct
+export GOPROXY=https://proxy.golang.org,direct GOTOOLCHAIN=auto
 for full in "$@"; do
   name="${full#*/}"
   if [ ! -d "/work/$name" ]; then

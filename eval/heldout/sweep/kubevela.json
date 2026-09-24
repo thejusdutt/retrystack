@@ -1,0 +1,105 @@
+{
+  "findings": [
+    {
+      "anchor": "pkg/addon/addon.go:1071",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "pkg/utils/common/common.go:191",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(registries)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "pkg/addon/addon.go:1071",
+          "func": "addon.Installer).installDependency"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(URLs)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "pkg/addon/backend_http.go:80",
+          "func": "addon.httpHelmBackend).resolve"
+        }
+      ],
+      "attempts": "unknown, depends on len(registries)*len(URLs)",
+      "attempts_n": 1,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "addon.Installer).installDependency",
+        "addon.Installer).loadInstallPackage",
+        "addon.helmRegistry).GetAddonInstallPackage",
+        "addon.helmRegistry).loadAddon",
+        "addon.httpHelmBackend).resolve",
+        "common.HTTPGetWithOption",
+        "common.HTTPGetResponse"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at pkg/addon/versioned_registry.go:179",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "pkg/addon/service/renderer.go:573",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "pkg/utils/common/common.go:191",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(phi [0: candidates, 5: t17] #candidates)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "pkg/addon/service/renderer.go:573",
+          "func": "service.rendererImpl).resolvePinnedVersion"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(URLs)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "pkg/addon/backend_http.go:80",
+          "func": "addon.httpHelmBackend).resolve"
+        }
+      ],
+      "attempts": "unknown, depends on len(phi [0: candidates, 5: t17] #candidates)*len(URLs)",
+      "attempts_n": 1,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "service.rendererImpl).resolvePinnedVersion",
+        "service.rendererImpl).fetchExactVersion",
+        "addon.GetAddonInstallPackageFromRegistry",
+        "addon.helmRegistry).GetAddonInstallPackage",
+        "addon.helmRegistry).loadAddon",
+        "addon.httpHelmBackend).resolve",
+        "common.HTTPGetWithOption",
+        "common.HTTPGetResponse"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at pkg/addon/versioned_registry.go:179",
+        "code layers are counted as retrying every error"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 98.92637845,
+    "functions": 11746,
+    "load_errors": 0,
+    "loops": 2408,
+    "packages": 184,
+    "retry_regions": 35,
+    "sys_mem_mb": 9391,
+    "vta_edges": 1357613
+  }
+}
