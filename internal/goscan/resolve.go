@@ -198,7 +198,7 @@ func (r *resolver) intOf(v ssa.Value, bind map[*ssa.Parameter]ssa.Value) ival {
 	case *ssa.Call:
 		// len(x) and other calls are not resolved.
 		if b, ok := x.Call.Value.(*ssa.Builtin); ok && b.Name() == "len" {
-			return unk("len(" + short(x.Call.Args[0]) + ")")
+			return unk("len(" + varName(x.Call.Args[0]) + ")")
 		}
 		return unk(short(v))
 	}
@@ -214,7 +214,7 @@ func (r *resolver) paramFromCallers(p *ssa.Parameter) ival {
 			idx = i
 		}
 	}
-	node := r.an.cg.Nodes[fn]
+	node := r.an.cha.Nodes[fn]
 	if node == nil || idx < 0 || len(node.In) == 0 {
 		return unk(fn.Name() + "." + p.Name())
 	}
@@ -322,7 +322,7 @@ func (r *resolver) fieldOfValue(sv ssa.Value, i int, bind map[*ssa.Parameter]ssa
 				idx = k
 			}
 		}
-		if node := r.an.cg.Nodes[fn]; node != nil && idx >= 0 {
+		if node := r.an.cha.Nodes[fn]; node != nil && idx >= 0 {
 			out := ival{consts: map[int64]bool{}}
 			n := 0
 			for _, e := range node.In {
@@ -445,4 +445,26 @@ func short(v ssa.Value) string {
 		s = s[:60] + "…"
 	}
 	return s
+}
+
+// varName gives the source name behind an SSA value where there is one.
+func varName(v ssa.Value) string {
+	switch x := v.(type) {
+	case *ssa.UnOp:
+		if al, ok := x.X.(*ssa.Alloc); ok && al.Comment != "" {
+			return al.Comment
+		}
+		if fa, ok := x.X.(*ssa.FieldAddr); ok {
+			if st := structOf(fa.X.Type()); st != nil {
+				return st.Field(fa.Field).Name()
+			}
+		}
+	case *ssa.Parameter:
+		return x.Name()
+	case *ssa.Field:
+		if st := structOf(x.X.Type()); st != nil {
+			return st.Field(x.Field).Name()
+		}
+	}
+	return short(v)
 }

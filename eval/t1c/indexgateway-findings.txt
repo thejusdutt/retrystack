@@ -1,0 +1,8 @@
+loki 9e2f79fa, meta {'elapsed_s': 74.8184267, 'functions': 33122, 'load_errors': 1, 'loops': 8037, 'packages': 379, 'retry_regions': 171, 'sys_mem_mb': 11416}
+pkg/indexgateway/client.go:466  unknown, depends on len(addrs)  layers=[('code-loop', '?len(addrs)', 'pkg/indexgateway/client.go:466')]  -> grpc (*ClientConn).Invoke pkg/logproto/indexgateway.pb.go:546
+pkg/indexgateway/client.go:466  unknown, depends on len(addrs)  layers=[('code-loop', '?len(addrs)', 'pkg/indexgateway/client.go:466')]  -> grpc (*ClientConn).Invoke pkg/logproto/indexgateway.pb.go:555
+pkg/indexgateway/client.go:466  unknown, depends on len(addrs)  layers=[('code-loop', '?len(addrs)', 'pkg/indexgateway/client.go:466')]  -> grpc (*ClientConn).Invoke pkg/logproto/indexgateway.pb.go:564
+pkg/indexgateway/client.go:466  unknown, depends on len(addrs)  layers=[('code-loop', '?len(addrs)', 'pkg/indexgateway/client.go:466')]  -> grpc (*ClientConn).Invoke pkg/logproto/indexgateway.pb.go:573
+pkg/indexgateway/client.go:466  unknown, depends on len(addrs)  layers=[('code-loop', '?len(addrs)', 'pkg/indexgateway/client.go:466')]  -> grpc (*ClientConn).Invoke pkg/logproto/indexgateway.pb.go:582
+pkg/indexgateway/client.go:466  unknown, depends on len(addrs)  layers=[('code-loop', '?len(addrs)', 'pkg/indexgateway/client.go:466')]  -> grpc (*ClientConn).Invoke pkg/logproto/indexgateway.pb.go:591
+pkg/indexgateway/client.go:466  unknown, depends on len(addrs)  layers=[('code-loop', '?len(addrs)', 'pkg/indexgateway/client.go:466')]  -> grpc (*ClientConn).NewStream pkg/logproto/indexgateway.pb.go:599

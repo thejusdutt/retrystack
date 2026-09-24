@@ -177,7 +177,7 @@ func (an *Analyzer) constString(v ssa.Value, depth int) (string, bool) {
 				idx = i
 			}
 		}
-		node := an.cg.Nodes[fn]
+		node := an.cha.Nodes[fn]
 		if node == nil || idx < 0 {
 			return "", false
 		}

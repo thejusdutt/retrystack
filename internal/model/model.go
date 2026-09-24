@@ -255,7 +255,11 @@ func (f *Finding) Compute() {
 		if dep == "" {
 			dep = top.Ref
 		}
-		f.Total = fmt.Sprintf("%d with seen defaults, depends on %s", top.N, dep)
+		if top.N > 1 {
+			f.Total = fmt.Sprintf("%d with seen defaults, depends on %s", top.N, dep)
+		} else {
+			f.Total = "unknown, depends on " + dep
+		}
 	}
 	n, ok := top.Upper()
 	f.TotalN, f.Bounded = n, ok

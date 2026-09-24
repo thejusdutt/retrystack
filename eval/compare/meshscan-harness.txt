@@ -1,0 +1,10 @@
+scenarios/03-loop3-envoy5xx2/vs.yaml	[retry-without-timeout] VirtualService/mid: http rule[0] has retries=2 but no timeout; unbounded retry amplification possible
+scenarios/04-loop3-envoy5xx2-refused/vs.yaml	[retry-without-timeout] VirtualService/mid: http rule[0] has retries=2 but no timeout; unbounded retry amplification possible
+scenarios/05-loop3-envoyconnect2-503/vs.yaml	[retry-without-timeout] VirtualService/mid: http rule[0] has retries=2 but no timeout; unbounded retry amplification possible
+scenarios/06-loop3-envoyconnect2-refused/vs.yaml	[retry-without-timeout] VirtualService/mid: http rule[0] has retries=2 but no timeout; unbounded retry amplification possible
+scenarios/07-three-layers/vs.yaml	no finding
+scenarios/10-envoy-default-num-retries/vs.yaml	[retry-without-timeout] VirtualService/mid: http rule[0] has retries=1 but no timeout; unbounded retry amplification possible
+scenarios/12b-mesh-timeout/vs.yaml	no finding
+scenarios/13-fix-of-03/vs.yaml	no finding
+scenarios/14-fix-of-07/vs.yaml	no finding
+scenarios/19-unresolved-host/vs.yaml	[retry-without-timeout] VirtualService/mid: http rule[0] has retries=2 but no timeout; unbounded retry amplification possible

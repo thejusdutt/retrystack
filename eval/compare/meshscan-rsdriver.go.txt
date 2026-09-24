@@ -1,0 +1,34 @@
+// rsdriver feeds VirtualService YAML files to meshscan's own
+// CheckRetryWithoutTimeout (its only retry check) and prints the findings.
+package main
+
+import (
+	"fmt"
+	"os"
+
+	"github.com/n0rm4l-me/meshscan/internal/checks"
+	"github.com/n0rm4l-me/meshscan/internal/model"
+	networkingv1alpha3 "istio.io/client-go/pkg/apis/networking/v1alpha3"
+	"sigs.k8s.io/yaml"
+)
+
+func main() {
+	for _, path := range os.Args[1:] {
+		b, err := os.ReadFile(path)
+		if err != nil {
+			panic(err)
+		}
+		var vs networkingv1alpha3.VirtualService
+		if err := yaml.Unmarshal(b, &vs); err != nil {
+			panic(err)
+		}
+		snap := &model.Snapshot{VirtualServices: []*networkingv1alpha3.VirtualService{&vs}}
+		fs := checks.CheckRetryWithoutTimeout(snap)
+		if len(fs) == 0 {
+			fmt.Printf("%s\tno finding\n", path)
+		}
+		for _, f := range fs {
+			fmt.Printf("%s\t[%s] %s: %s\n", path, f.Check, f.Resource, f.Message)
+		}
+	}
+}

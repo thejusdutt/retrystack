@@ -34,7 +34,9 @@ type Analyzer struct {
 	prog         *ssa.Program
 	fset         *token.FileSet
 	cg           *callgraph.Graph
+	cha          *callgraph.Graph // fallback for interface calls VTA left empty
 	modPkgs      map[*ssa.Package]bool
+	modPaths     map[string]bool
 	root         string
 	fieldStores  map[string][]ssa.Value
 	fieldNames   map[string]string
@@ -102,9 +104,14 @@ func Load(opts Options) (*Analyzer, error) {
 			an.modPkgs[p] = true // GOPATH-style or ad-hoc: treat roots as ours
 		}
 	}
+	an.modPaths = map[string]bool{}
+	for p := range an.modPkgs {
+		an.modPaths[p.Pkg.Path()] = true
+	}
 	an.Stats.Packages = len(an.modPkgs)
 	fns := ssautil.AllFunctions(prog)
-	an.cg = vta.CallGraph(fns, cha.CallGraph(prog))
+	an.cha = cha.CallGraph(prog)
+	an.cg = vta.CallGraph(fns, an.cha)
 	an.indexFields(fns)
 	for fn := range fns {
 		if !an.inModule(fn) || len(fn.Blocks) == 0 {
@@ -126,6 +133,17 @@ func (an *Analyzer) inModule(fn *ssa.Function) bool {
 	}
 	if fn.Pkg != nil {
 		return an.modPkgs[fn.Pkg]
+	}
+	// Synthetic wrappers (promoted methods of embedded fields, bound
+	// methods) have no package; use the receiver's.
+	if recv := fn.Signature.Recv(); recv != nil && fn.Synthetic != "" {
+		t := recv.Type()
+		if p, ok := t.(*types.Pointer); ok {
+			t = p.Elem()
+		}
+		if n, ok := types.Unalias(t).(*types.Named); ok && n.Obj().Pkg() != nil {
+			return an.modPaths[n.Obj().Pkg().Path()]
+		}
 	}
 	if fn.Parent() != nil {
 		return an.inModule(fn.Parent())
@@ -339,30 +357,59 @@ func (an *Analyzer) summarize(fn *ssa.Function, depth int) []summary {
 		seen[k] = true
 		out = append(out, s)
 	}
-	node := an.cg.Nodes[fn]
-	if node == nil {
-		an.memo[fn], an.memoDepth[fn] = nil, depth
-		return nil
-	}
-	// Group edges by call site.
+	// Group VTA edges by call site. A function VTA thinks unreachable has no
+	// node; the per-instruction fallbacks below still apply.
 	sites := map[ssa.CallInstruction][]*ssa.Function{}
 	var order []ssa.CallInstruction
-	for _, e := range node.Out {
+	var outEdges []*callgraph.Edge
+	if node := an.cg.Nodes[fn]; node != nil {
+		outEdges = node.Out
+	}
+	for _, e := range outEdges {
 		if _, ok := sites[e.Site]; !ok {
 			order = append(order, e.Site)
 		}
 		sites[e.Site] = append(sites[e.Site], e.Callee.Func)
 	}
-	// Static calls that VTA dropped (e.g. calls to functions it thinks unreachable).
+	// Static calls that VTA dropped (e.g. calls to functions it thinks
+	// unreachable), and interface calls where VTA saw no concrete type flow
+	// in (a client pulled out of a pool as `any`): fall back to CHA, which
+	// lists every implementation of the method.
+	var chaOut map[ssa.CallInstruction][]*ssa.Function
 	for _, b := range fn.Blocks {
 		for _, in := range b.Instrs {
 			c, ok := in.(*ssa.Call)
 			if !ok {
 				continue
 			}
+			if _, ok := sites[c]; ok {
+				continue
+			}
 			if f := c.Call.StaticCallee(); f != nil {
-				if _, ok := sites[c]; !ok {
-					sites[c] = []*ssa.Function{f}
+				sites[c] = []*ssa.Function{f}
+				order = append(order, c)
+				continue
+			}
+			// A callback parameter passed through several functions: follow
+			// it up the static call sites to the closures actually passed.
+			if p, ok := c.Call.Value.(*ssa.Parameter); ok && !c.Call.IsInvoke() {
+				if fs := an.paramFuncs(p, 0, map[*ssa.Parameter]bool{}); len(fs) > 0 {
+					sites[c] = fs
+					order = append(order, c)
+				}
+				continue
+			}
+			if c.Call.IsInvoke() {
+				if chaOut == nil {
+					chaOut = map[ssa.CallInstruction][]*ssa.Function{}
+					if cn := an.cha.Nodes[fn]; cn != nil {
+						for _, e := range cn.Out {
+							chaOut[e.Site] = append(chaOut[e.Site], e.Callee.Func)
+						}
+					}
+				}
+				if fs := chaOut[c]; len(fs) > 0 && len(fs) <= 16 {
+					sites[c] = fs
 					order = append(order, c)
 				}
 			}
@@ -618,3 +665,44 @@ func LoopPos(r *Region) token.Pos { return loopPos(r.Loop) }
 
 // RegionAttempts is exported for tests.
 func (an *Analyzer) RegionAttempts(r *Region) model.Attempts { return an.regionAttempts(r, nil) }
+
+// paramFuncs returns the functions that reach a func-typed parameter through
+// static call sites, following pass-through parameters.
+func (an *Analyzer) paramFuncs(p *ssa.Parameter, depth int, seen map[*ssa.Parameter]bool) []*ssa.Function {
+	if depth > 6 || seen[p] {
+		return nil
+	}
+	seen[p] = true
+	fn := p.Parent()
+	idx := -1
+	for i, q := range fn.Params {
+		if q == p {
+			idx = i
+		}
+	}
+	node := an.cha.Nodes[fn]
+	if node == nil || idx < 0 {
+		return nil
+	}
+	var out []*ssa.Function
+	uniq := map[*ssa.Function]bool{}
+	for _, e := range node.In {
+		c := e.Site.Common()
+		if c.StaticCallee() != fn || idx >= len(c.Args) {
+			continue
+		}
+		var got []*ssa.Function
+		if f := funcOf(c.Args[idx]); f != nil {
+			got = []*ssa.Function{f}
+		} else if q, ok := c.Args[idx].(*ssa.Parameter); ok {
+			got = an.paramFuncs(q, depth+1, seen)
+		}
+		for _, f := range got {
+			if !uniq[f] {
+				uniq[f] = true
+				out = append(out, f)
+			}
+		}
+	}
+	return out
+}
