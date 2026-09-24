@@ -1,0 +1,19 @@
+01-baseline                      client->mid  single-layer max=1   retrystack=1         measured=1
+02-loop3                         client->mid  single-layer max=3   retrystack=3         measured=3
+03-loop3-envoy5xx2               client->mid  single-layer max=3   retrystack=9         measured=9
+04-loop3-envoy5xx2-refused       client->mid  single-layer max=3   retrystack=9         measured=9
+05-loop3-envoyconnect2-503       client->mid  single-layer max=3   retrystack=3         measured=3
+06-loop3-envoyconnect2-refused   client->mid  single-layer max=3   retrystack=9         measured=9
+07-three-layers                  client->mid  single-layer max=3   retrystack=9         measured=9
+07-three-layers                  mid->leaf    single-layer max=5   retrystack=5         measured=5.0
+08-wrapper3-inner2               client->mid  single-layer max=3   retrystack=6         measured=6
+09-envoy-no-retry-on             client->mid  single-layer max=3   retrystack=3         measured=3
+10-envoy-default-num-retries     client->mid  single-layer max=3   retrystack=6         measured=6
+11-time-bounded                  client->mid  single-layer max=1   retrystack=unbounded measured=39
+12b-mesh-timeout                 client->mid  single-layer max=3   retrystack=3         measured=2
+13-fix-of-03                     client->mid  single-layer max=3   retrystack=3         measured=3
+14-fix-of-07                     client->mid  single-layer max=3   retrystack=3         measured=3
+14-fix-of-07                     mid->leaf    single-layer max=1   retrystack=1         measured=1.0
+19-unresolved-host               client->mid  single-layer max=3   retrystack=9         measured=9
+
+Edges where the best single layer is below what was measured: 8 of 17

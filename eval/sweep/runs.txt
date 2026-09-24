@@ -1,8 +1,0 @@
-prometheus exit=0 wall=170s
-traefik exit=1 wall=61s
-caddy exit=0 wall=71s
-consul exit=0 wall=429s
-minio exit=0 wall=125s
-etcd exit=0 wall=51s
-jaeger exit=0 wall=62s
-tempo exit=0 wall=68s
