@@ -1,0 +1,192 @@
+package goscan
+
+import (
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/thejusdutt/retrystack/internal/model"
+)
+
+var (
+	fixOnce sync.Once
+	fixAn   *Analyzer
+	fixErr  error
+)
+
+func fixture(t *testing.T) *Analyzer {
+	t.Helper()
+	fixOnce.Do(func() { fixAn, fixErr = Load(Options{Dir: "testdata/fix"}) })
+	if fixErr != nil {
+		t.Fatal(fixErr)
+	}
+	if len(fixAn.LoadErrors) > 0 {
+		t.Fatalf("load errors: %v", fixAn.LoadErrors)
+	}
+	return fixAn
+}
+
+// regionsOf returns the retry regions of the named function.
+func regionsOf(an *Analyzer, name string) []*Region {
+	var out []*Region
+	for fn, rs := range an.regions {
+		n := fn.Name()
+		if fn.Signature.Recv() != nil {
+			n = fn.Name()
+		}
+		if n == name {
+			out = append(out, rs...)
+		}
+	}
+	return out
+}
+
+func TestBounds(t *testing.T) {
+	an := fixture(t)
+	cases := map[string]string{
+		"Retry3Lt":        "3",
+		"Retry4Le":        "4",
+		"RetryAfterCall3": "3",
+		"FieldBound3":     "3",
+		"TimeBounded2s":   "time-bounded(2s)",
+		"ReconnectUnbounded": "unbounded",
+	}
+	for name, want := range cases {
+		rs := regionsOf(an, name)
+		if len(rs) != 1 {
+			t.Errorf("%s: want 1 region, got %d", name, len(rs))
+			continue
+		}
+		if got := an.RegionAttempts(rs[0]).String(); got != want {
+			t.Errorf("%s: attempts %q, want %q", name, got, want)
+		}
+	}
+}
+
+func TestNotRetries(t *testing.T) {
+	an := fixture(t)
+	for _, name := range []string{"PaginationNotRetry", "PerItemNotRetry", "PollIgnoresErrKnownMiss"} {
+		if rs := regionsOf(an, name); len(rs) != 0 {
+			t.Errorf("%s: want no retry region, got %d", name, len(rs))
+		}
+	}
+}
+
+func TestNestedLoopsInOneFunction(t *testing.T) {
+	an := fixture(t)
+	rs := regionsOf(an, "Nested2x3")
+	if len(rs) != 2 {
+		t.Fatalf("want 2 regions (outer 2, inner 3), got %d", len(rs))
+	}
+	f := findingAt(t, an, "Nested2x3", "fix.go")
+	f.Compute()
+	if f.TotalN != 6 {
+		t.Errorf("Nested2x3: product %d, want 6 (%s)", f.TotalN, f.Total)
+	}
+}
+
+func TestWrapperAnchoredAtCallSite(t *testing.T) {
+	an := fixture(t)
+	f := findingAt(t, an, "WrapperCall4x2", "")
+	f.Compute()
+	if f.TotalN != 8 {
+		t.Errorf("WrapperCall4x2: product %d, want 8 (%s)", f.TotalN, f.Total)
+	}
+	if f.Layers[0].Kind != model.LayerCodeWrapper || f.Layers[0].Func != "fix.retryDo" {
+		t.Errorf("outer layer: %+v", f.Layers[0])
+	}
+	f = findingAt(t, an, "WrapperCfg5", "")
+	f.Compute()
+	if f.TotalN != 5 {
+		t.Errorf("WrapperCfg5: product %d, want 5 (%s)", f.TotalN, f.Total)
+	}
+}
+
+func TestConfigTaggedBoundIsUnresolved(t *testing.T) {
+	an := fixture(t)
+	rs := regionsOf(an, "ConfigBound")
+	if len(rs) != 1 {
+		t.Fatalf("want 1 region, got %d", len(rs))
+	}
+	a := an.RegionAttempts(rs[0])
+	if a.Kind != model.Unknown || a.ConfigKey != "max_retries" || a.N != 2 {
+		t.Errorf("ConfigBound: %+v (%s)", a, a)
+	}
+	r := a.Resolve(map[string]int{"max_retries": 7}, false)
+	if r.Kind != model.Exact || r.N != 7 {
+		t.Errorf("resolve: %+v", r)
+	}
+}
+
+func TestContextAndBackoffTraits(t *testing.T) {
+	an := fixture(t)
+	r := regionsOf(an, "IgnoresCtx")[0]
+	if !r.Backoff || r.ObservesCtx {
+		t.Errorf("IgnoresCtx: backoff=%v observesCtx=%v", r.Backoff, r.ObservesCtx)
+	}
+	r = regionsOf(an, "TimeBounded2s")[0]
+	if !r.ObservesCtx || r.Deadline != 2*time.Second {
+		t.Errorf("TimeBounded2s: observesCtx=%v deadline=%v", r.ObservesCtx, r.Deadline)
+	}
+}
+
+func TestGoAndPreLoopCallsNotStacked(t *testing.T) {
+	an := fixture(t)
+	for _, f := range an.Findings() {
+		if strings.HasPrefix(f.Path[0], "fix.GoStmtNotFollowed") {
+			t.Errorf("GoStmtNotFollowed produced a finding through a go statement: %v", f.Path)
+		}
+		if strings.HasPrefix(f.Path[0], "fix.BeforeLoopNotCounted") {
+			t.Errorf("BeforeLoopNotCounted stacked a call made before the loop: %v", f.Path)
+		}
+	}
+}
+
+func TestHostResolved(t *testing.T) {
+	an := fixture(t)
+	for _, f := range an.Findings() {
+		if strings.HasPrefix(f.Path[0], "fix.Retry3Lt") {
+			if !f.HostOK || f.Host != "http://svc:8080" {
+				t.Errorf("host: %q ok=%v", f.Host, f.HostOK)
+			}
+			return
+		}
+	}
+	t.Fatal("no Retry3Lt finding")
+}
+
+func TestDeterministic(t *testing.T) {
+	a, err := Load(Options{Dir: "testdata/fix"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := Load(Options{Dir: "testdata/fix"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	sig := func(an *Analyzer) string {
+		var parts []string
+		for _, f := range an.Findings() {
+			f.Compute()
+			parts = append(parts, f.Anchor+" "+f.Total+" "+f.OutboundAt)
+		}
+		return strings.Join(parts, "\n")
+	}
+	if sa, sb := sig(a), sig(b); sa != sb {
+		t.Errorf("two runs differ:\n%s\n---\n%s", sa, sb)
+	}
+}
+
+// findingAt returns the first finding whose path starts in fn.
+func findingAt(t *testing.T, an *Analyzer, fn, _ string) *model.Finding {
+	t.Helper()
+	for _, f := range an.Findings() {
+		if len(f.Path) > 0 && strings.HasPrefix(f.Path[0], "fix."+fn) {
+			ff := f.Finding
+			return &ff
+		}
+	}
+	t.Fatalf("no finding anchored in %s", fn)
+	return nil
+}

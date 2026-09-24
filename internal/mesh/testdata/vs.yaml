@@ -1,0 +1,26 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata: {name: mid}
+spec:
+  hosts: [mid]
+  http:
+  - route: [{destination: {host: mid}}]
+    retries: {attempts: 3, retryOn: "connect-failure,503"}
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata: {name: off}
+spec:
+  hosts: [off]
+  http:
+  - route: [{destination: {host: off}}]
+    retries: {attempts: 0}
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata: {name: bare}
+spec:
+  hosts: [bare.default.svc.cluster.local]
+  http:
+  - route: [{destination: {host: bare}}]
+    timeout: 5s

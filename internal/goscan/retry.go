@@ -66,7 +66,7 @@ func (an *Analyzer) classify(fn *ssa.Function, l *Loop, inner map[*ssa.BasicBloc
 			continue
 		}
 		call, errIsTrue := errNilTest(iff.Cond)
-		if call == nil || !l.Has(call.Block()) || inner[call.Block()] {
+		if call == nil || !l.Has(call.Block()) {
 			continue
 		}
 		errSucc := b.Succs[1]
@@ -109,17 +109,33 @@ func errNilTest(cond ssa.Value) (*ssa.Call, bool) {
 	if !isErrorType(x.Type()) {
 		return nil, false
 	}
-	var call *ssa.Call
-	switch v := x.(type) {
-	case *ssa.Extract:
-		call, _ = v.Tuple.(*ssa.Call)
-	case *ssa.Call:
-		call = v
-	}
+	call := callOfErr(x, 0)
 	if call == nil {
 		return nil, false
 	}
 	return call, bo.Op == token.NEQ
+}
+
+// callOfErr finds the call that produced an error value, looking through phis
+// (err assigned in an inner loop and checked after it).
+func callOfErr(v ssa.Value, depth int) *ssa.Call {
+	if depth > 4 {
+		return nil
+	}
+	switch x := v.(type) {
+	case *ssa.Extract:
+		c, _ := x.Tuple.(*ssa.Call)
+		return c
+	case *ssa.Call:
+		return x
+	case *ssa.Phi:
+		for _, e := range x.Edges {
+			if c := callOfErr(e, depth+1); c != nil {
+				return c
+			}
+		}
+	}
+	return nil
 }
 
 var errorType = types.Universe.Lookup("error").Type()

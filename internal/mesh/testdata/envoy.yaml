@@ -1,0 +1,50 @@
+static_resources:
+  listeners:
+  - name: a
+    address: {socket_address: {address: 0.0.0.0, port_value: 10000}}
+    filter_chains:
+    - filters:
+      - name: envoy.filters.network.http_connection_manager
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+          stat_prefix: a
+          route_config:
+            virtual_hosts:
+            - name: a
+              domains: ["*"]
+              routes:
+              - match: {prefix: "/"}
+                route:
+                  cluster: mid
+                  timeout: 3s
+                  retry_policy: {retry_on: "5xx", num_retries: 2, per_try_timeout: 2s}
+  - name: b
+    address: {socket_address: {address: 0.0.0.0, port_value: 10001}}
+    filter_chains:
+    - filters:
+      - name: envoy.filters.network.http_connection_manager
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+          stat_prefix: b
+          route_config:
+            virtual_hosts:
+            - name: b
+              domains: ["*"]
+              routes:
+              - match: {prefix: "/"}
+                route: {cluster: mid, retry_policy: {num_retries: 2}}
+  - name: c
+    address: {socket_address: {address: 0.0.0.0, port_value: 10002}}
+    filter_chains:
+    - filters:
+      - name: envoy.filters.network.http_connection_manager
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+          stat_prefix: c
+          route_config:
+            virtual_hosts:
+            - name: c
+              domains: ["*"]
+              routes:
+              - match: {prefix: "/"}
+                route: {cluster: mid, retry_policy: {retry_on: "connect-failure"}}
