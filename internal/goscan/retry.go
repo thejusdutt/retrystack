@@ -20,6 +20,7 @@ type Region struct {
 	// Wrapper is set when the retried call is a call of a func-typed parameter
 	// (a retry helper like RetryDo(ctx, cfg, fn)).
 	Wrapper     *ssa.Parameter
+	Failover    bool // each attempt goes to a different target (replicas, providers)
 	boundBinds  []boundSpec
 	Backoff     bool
 	Jitter      bool
@@ -69,17 +70,22 @@ func (an *Analyzer) classify(fn *ssa.Function, l *Loop, inner map[*ssa.BasicBloc
 		if call == nil || !l.Has(call.Block()) {
 			continue
 		}
-		errSucc := b.Succs[1]
+		errSucc, okSucc := b.Succs[1], b.Succs[0]
 		if errIsTrue {
-			errSucc = b.Succs[0]
+			errSucc, okSucc = b.Succs[0], b.Succs[1]
 		}
 		if !reachesHeader(errSucc, l) {
 			continue // error path leaves the loop: pagination, early return
 		}
-		if an.variesPerIteration(call, l) {
-			continue // one request per item, not a retry
+		// Success leaving the loop means "stop once one attempt works": a
+		// retry, or failover across targets (loki's poolDo walks replicas).
+		// Otherwise it only counts when the same request is re-sent; a new
+		// request per item is iteration, not retry.
+		failover := !reachesHeader(okSucc, l)
+		if !failover && an.variesPerIteration(call, l) {
+			continue
 		}
-		r := &Region{Fn: fn, Loop: l, Tested: call}
+		r := &Region{Fn: fn, Loop: l, Tested: call, Failover: failover && an.variesPerIteration(call, l)}
 		if p, ok := call.Call.Value.(*ssa.Parameter); ok && !call.Call.IsInvoke() {
 			if _, isSig := p.Type().Underlying().(*types.Signature); isSig {
 				r.Wrapper = p
@@ -214,8 +220,13 @@ func (an *Analyzer) variesPerIteration(call *ssa.Call, l *Loop) bool {
 }
 
 // counterBounds finds `i < B` style exits on a header counter that steps by 1.
+// The test may be on the counter itself or on counter+c (range loops test the
+// incremented index; `errCount++; if errCount > max`). Only exits reached on
+// every trip round the loop count: a guarded exit (`if max >= 0 && n > max`)
+// may never fire, so it cannot bound the loop from above.
 func counterBounds(l *Loop, tested *ssa.Call) []boundSpec {
 	var specs []boundSpec
+	latches := latchesOf(l)
 	for _, in := range l.Header.Instrs {
 		phi, ok := in.(*ssa.Phi)
 		if !ok {
@@ -229,46 +240,105 @@ func counterBounds(l *Loop, tested *ssa.Call) []boundSpec {
 		if !ok {
 			continue
 		}
+		// the phi itself, and phi+c / phi-c values derived from it
+		type expr struct {
+			v   ssa.Value
+			off int64
+		}
+		exprs := []expr{{phi, 0}}
 		for _, ref := range *phi.Referrers() {
-			bo, ok := ref.(*ssa.BinOp)
-			if !ok || !l.Has(bo.Block()) {
-				continue
+			if bo, ok := ref.(*ssa.BinOp); ok && (bo.X == phi || bo.Y == phi) {
+				other := bo.Y
+				if bo.Y == phi {
+					other = bo.X
+				}
+				if c, ok := constInt(other); ok {
+					switch bo.Op {
+					case token.ADD:
+						exprs = append(exprs, expr{bo, c})
+					case token.SUB:
+						if bo.X == phi {
+							exprs = append(exprs, expr{bo, -c})
+						}
+					}
+				}
 			}
-			op, bound := bo.Op, bo.Y
-			if bo.Y == phi {
-				op, bound = flip(bo.Op), bo.X
-			} else if bo.X != phi {
-				continue
-			}
-			for _, br := range *bo.Referrers() {
-				iff, ok := br.(*ssa.If)
-				if !ok {
+		}
+		for _, ex := range exprs {
+			for _, ref := range *ex.v.Referrers() {
+				bo, ok := ref.(*ssa.BinOp)
+				if !ok || !l.Has(bo.Block()) || !isCompare(bo.Op) {
 					continue
 				}
-				blk := iff.Block()
-				exitOnTrue := !l.Has(blk.Succs[0]) || !reachesHeader(blk.Succs[0], l)
-				exitOnFalse := !l.Has(blk.Succs[1]) || !reachesHeader(blk.Succs[1], l)
-				if exitOnTrue == exitOnFalse {
+				op, bound := bo.Op, bo.Y
+				if bo.Y == ex.v {
+					op, bound = flip(bo.Op), bo.X
+				} else if bo.X != ex.v {
 					continue
 				}
-				contOp := op
-				if exitOnTrue {
-					contOp = negate(op)
+				for _, br := range *bo.Referrers() {
+					iff, ok := br.(*ssa.If)
+					if !ok {
+						continue
+					}
+					blk := iff.Block()
+					if !dominatesAll(blk, latches) {
+						continue // guarded exit: may never fire
+					}
+					exitOnTrue := !l.Has(blk.Succs[0]) || !reachesHeader(blk.Succs[0], l)
+					exitOnFalse := !l.Has(blk.Succs[1]) || !reachesHeader(blk.Succs[1], l)
+					if exitOnTrue == exitOnFalse {
+						continue
+					}
+					contOp := op
+					if exitOnTrue {
+						contOp = negate(op)
+					}
+					k := continueCount(contOp, step, initN+ex.off)
+					if k == nil {
+						continue
+					}
+					after := tested.Block() != blk && tested.Block().Dominates(blk)
+					f := k
+					if after {
+						f = func(b int64) int64 { return k(b) + 1 }
+					}
+					specs = append(specs, boundSpec{bound: bound, count: f})
 				}
-				k := continueCount(contOp, step, initN)
-				if k == nil {
-					continue
-				}
-				after := tested.Block() != blk && tested.Block().Dominates(blk)
-				f := k
-				if after {
-					f = func(b int64) int64 { return k(b) + 1 }
-				}
-				specs = append(specs, boundSpec{bound: bound, count: f})
 			}
 		}
 	}
 	return specs
+}
+
+func isCompare(op token.Token) bool {
+	switch op {
+	case token.LSS, token.LEQ, token.GTR, token.GEQ, token.EQL, token.NEQ:
+		return true
+	}
+	return false
+}
+
+// latchesOf returns the loop blocks with an edge back to the header.
+func latchesOf(l *Loop) []*ssa.BasicBlock {
+	var out []*ssa.BasicBlock
+	for b := range l.Blocks {
+		for _, s := range b.Succs {
+			if s == l.Header {
+				out = append(out, b)
+			}
+		}
+	}
+	return out
+}
+
+func dominatesAll(b *ssa.BasicBlock, bs []*ssa.BasicBlock) bool {
+	for _, x := range bs {
+		if !b.Dominates(x) {
+			return false
+		}
+	}
+	return len(bs) > 0
 }
 
 // counterShape returns the initial value and step (+1/-1) of a counter phi.

@@ -51,6 +51,7 @@ func TestBounds(t *testing.T) {
 		"FieldBound3":        "3",
 		"TimeBounded2s":      "time-bounded(2s)",
 		"ReconnectUnbounded": "unbounded",
+		"FailoverCapped3":    "3",
 	}
 	for name, want := range cases {
 		rs := regionsOf(an, name)
@@ -61,6 +62,18 @@ func TestBounds(t *testing.T) {
 		if got := an.RegionAttempts(rs[0]).String(); got != want {
 			t.Errorf("%s: attempts %q, want %q", name, got, want)
 		}
+	}
+}
+
+func TestFailoverGuardedExit(t *testing.T) {
+	an := fixture(t)
+	rs := regionsOf(an, "FailoverLenAddrs")
+	if len(rs) != 1 || !rs[0].Failover {
+		t.Fatalf("want 1 failover region, got %d", len(rs))
+	}
+	a := an.RegionAttempts(rs[0])
+	if a.Kind != model.Unknown || !strings.HasPrefix(a.Ref, "len(") {
+		t.Errorf("FailoverLenAddrs: %s, want unknown len(addrs)", a)
 	}
 }
 

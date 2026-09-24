@@ -274,3 +274,48 @@ func BeforeLoopNotCounted() error {
 	}
 	return err
 }
+
+// Pool mimics loki's index-gateway client.
+type Pool struct{ MaxRetries int }
+
+func (p *Pool) send(addr string) error {
+	_, err := http.Get("http://" + addr + "/q")
+	return err
+}
+
+// FailoverLenAddrs walks every replica until one works. The errCount exit is
+// guarded by maxRetries >= 0, so the only sure bound is len(addrs).
+func (p *Pool) FailoverLenAddrs(addrs []string, maxRetries int) error {
+	var errCount int
+	var last error
+	for _, addr := range addrs {
+		err := p.send(addr)
+		if err == nil {
+			return nil
+		}
+		last = err
+		errCount++
+		if maxRetries >= 0 && errCount > maxRetries {
+			break
+		}
+	}
+	return last
+}
+
+// FailoverCapped3: unguarded cap; errCount > 2 → 3 attempts at most.
+func FailoverCapped3(addrs []string) error {
+	var errCount int
+	var last error
+	for _, addr := range addrs {
+		_, err := http.Get("http://" + addr)
+		if err == nil {
+			return nil
+		}
+		last = err
+		errCount++
+		if errCount > 2 {
+			break
+		}
+	}
+	return last
+}
