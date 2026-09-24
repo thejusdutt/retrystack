@@ -246,11 +246,11 @@ Rubric, repo rule and every change to the procedure were committed before the re
 | openbao/openbao | 222 load errors, replaced | 4.7 GB | 63 s | |
 | ory/keto | ok | 4.0 GB | 38 s | 0 |
 | knqyf263/pet | ok | 1.1 GB | 13 s | 0 |
-| GoogleCloudPlatform/golang-samples | ok (root module only) | 3.7 GB | 43 s | 0 |
+| GoogleCloudPlatform/golang-samples | ok (12 packages; most of the repo is in separate modules) | 3.7 GB | 43 s | 0 |
 | purpleidea/mgmt | 47 load errors, replaced | 4.7 GB | 59 s | |
 | marmotedu/iam | ok | 2.8 GB | 23 s | 0 |
 | hashicorp/boundary (rank 11) | ok | 4.7 GB | 73 s | 0 |
-| roboll/helmfile (rank 12) | ok | | 17 s | 0 |
+| roboll/helmfile (rank 12) | ok | 2.3 GB | 17 s | 0 |
 | ory/oathkeeper (rank 13) | ok | 4.9 GB | 56 s | 0 |
 
 Load errors: mgmt's `augeas` cgo package needs C headers the image doesn't have. openbao needs Go 1.27, and a retrystack built with Go 1.26 can't type-check the Go 1.27 standard library. **Build retrystack with a Go at least as new as the code you scan.**
