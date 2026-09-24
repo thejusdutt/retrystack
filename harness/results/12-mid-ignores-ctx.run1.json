@@ -1,0 +1,18 @@
+{
+  "client": {
+    "client_sent": 1,
+    "err": "Post \"http://mid:8080/work\": context deadline exceeded",
+    "exit_unix_ms": 1790258559055
+  },
+  "client_wall_s": 1.9804557,
+  "id": "12-mid-ignores-ctx",
+  "leaf": {
+    "count": 3,
+    "times": [
+      1790258558059,
+      1790258559561,
+      1790258561063
+    ]
+  },
+  "run": 1
+}

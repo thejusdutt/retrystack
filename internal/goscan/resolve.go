@@ -393,9 +393,19 @@ func (r *resolver) globalField(st *types.Struct, i int) ival {
 	if ref == "" {
 		ref = st.Field(i).Name()
 	}
+	if r.an.fieldBusy[key] {
+		return unk(ref) // field depends on itself through stores
+	}
+	r.an.fieldBusy[key] = true
+	defer delete(r.an.fieldBusy, key)
 	out := ival{consts: map[int64]bool{}}
 	for _, v := range r.an.fieldStores[key] {
-		sub := &resolver{an: r.an, visited: map[ssa.Value]bool{}, depth: maxResolveDepth - 2}
+		// Stores are resolved shallowly: never deeper than the caller already is.
+		d := r.depth
+		if d < maxResolveDepth-2 {
+			d = maxResolveDepth - 2
+		}
+		sub := &resolver{an: r.an, visited: map[ssa.Value]bool{}, depth: d}
 		out = out.merge(sub.intOf(v, nil))
 	}
 	if tag := configTag(st.Tag(i)); tag != "" {

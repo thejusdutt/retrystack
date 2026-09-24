@@ -1,0 +1,16 @@
+{
+  "client": {
+    "client_sent": 1,
+    "err": "status 503",
+    "exit_unix_ms": 1790258016523
+  },
+  "client_wall_s": 1.871934,
+  "id": "01-baseline",
+  "mid": {
+    "count": 1,
+    "times": [
+      1790258016522
+    ]
+  },
+  "run": 2
+}

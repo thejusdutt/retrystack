@@ -1,0 +1,27 @@
+{
+  "client": {
+    "client_sent": 1,
+    "err": "status 504",
+    "exit_unix_ms": 1790258313353
+  },
+  "client_wall_s": 4.2949755,
+  "envoy": {
+    "upstream_cx_connect_fail": 0,
+    "upstream_cx_total": 2,
+    "upstream_rq_per_try_timeout": 1,
+    "upstream_rq_retry": 1,
+    "upstream_rq_retry_limit_exceeded": 0,
+    "upstream_rq_retry_success": 0,
+    "upstream_rq_timeout": 1,
+    "upstream_rq_total": 2
+  },
+  "id": "12b-mesh-timeout",
+  "mid": {
+    "count": 2,
+    "times": [
+      1790258310355,
+      1790258312364
+    ]
+  },
+  "run": 1
+}

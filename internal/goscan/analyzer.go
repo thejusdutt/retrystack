@@ -39,6 +39,7 @@ type Analyzer struct {
 	fieldStores  map[string][]ssa.Value
 	fieldNames   map[string]string
 	globalStores map[*ssa.Global][]ssa.Value
+	fieldBusy    map[string]bool
 	structs      map[string]*types.Struct
 	regions      map[*ssa.Function][]*Region
 	memo         map[*ssa.Function][]summary
@@ -81,7 +82,7 @@ func Load(opts Options) (*Analyzer, error) {
 	if err != nil {
 		return nil, err
 	}
-	an := &Analyzer{opts: opts, fieldStores: map[string][]ssa.Value{}, fieldNames: map[string]string{}, globalStores: map[*ssa.Global][]ssa.Value{},
+	an := &Analyzer{opts: opts, fieldStores: map[string][]ssa.Value{}, fieldNames: map[string]string{}, globalStores: map[*ssa.Global][]ssa.Value{}, fieldBusy: map[string]bool{},
 		structs: map[string]*types.Struct{}, regions: map[*ssa.Function][]*Region{},
 		memo: map[*ssa.Function][]summary{}, memoDepth: map[*ssa.Function]int{}, inProgress: map[*ssa.Function]bool{}, modPkgs: map[*ssa.Package]bool{}}
 	packages.Visit(pkgs, nil, func(p *packages.Package) {

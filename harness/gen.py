@@ -493,7 +493,7 @@ S = [
  dict(id="11-time-bounded", client=client_forever(MID_URL, 2), mid=("counter", "503"),
       edges=[dict(edge="client->mid", measure="mid", cls="5xx-503", scan="client")]),
  dict(id="12-mid-ignores-ctx", client=client_single_timeout(MID_URL, 1000), mid=("code", mid_loop_ignores_ctx()),
-      leaf="slow", leaf_slow_ms=1000, settle_s=4,
+      leaf="slow503", leaf_slow_ms=1000, settle_s=4,
       edges=[dict(edge="mid->leaf", measure="leaf_after_client_exit", cls="timeout", scan="mid")]),
  dict(id="12b-mesh-timeout", client=client_single(ENVOY_URL), envoy=dict(retry_on="5xx", num_retries=2, per_try="2s"),
       envoy_timeout="3s", mid=("counter", "slow"), mid_slow_ms=2500,

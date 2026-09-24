@@ -1,0 +1,28 @@
+{
+  "client": {
+    "client_sent": 3,
+    "err": "status 503",
+    "exit_unix_ms": 1790258344995
+  },
+  "client_wall_s": 1.9458393,
+  "envoy": {
+    "upstream_cx_connect_fail": 0,
+    "upstream_cx_total": 1,
+    "upstream_rq_per_try_timeout": 0,
+    "upstream_rq_retry": 0,
+    "upstream_rq_retry_limit_exceeded": 0,
+    "upstream_rq_retry_success": 0,
+    "upstream_rq_timeout": 0,
+    "upstream_rq_total": 3
+  },
+  "id": "13-fix-of-03",
+  "mid": {
+    "count": 3,
+    "times": [
+      1790258344958,
+      1790258344971,
+      1790258344984
+    ]
+  },
+  "run": 1
+}

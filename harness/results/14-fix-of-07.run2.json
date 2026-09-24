@@ -1,0 +1,28 @@
+{
+  "client": {
+    "client_sent": 1,
+    "err": "status 500",
+    "exit_unix_ms": 1790258400112
+  },
+  "client_wall_s": 2.7705271,
+  "envoy": {
+    "upstream_cx_connect_fail": 0,
+    "upstream_cx_total": 1,
+    "upstream_rq_per_try_timeout": 0,
+    "upstream_rq_retry": 2,
+    "upstream_rq_retry_limit_exceeded": 1,
+    "upstream_rq_retry_success": 0,
+    "upstream_rq_timeout": 0,
+    "upstream_rq_total": 3
+  },
+  "id": "14-fix-of-07",
+  "leaf": {
+    "count": 3,
+    "times": [
+      1790258400060,
+      1790258400085,
+      1790258400111
+    ]
+  },
+  "run": 2
+}

@@ -2,7 +2,7 @@
 //
 //	PORT        serving port (default 8080)
 //	ADMIN_PORT  /count and /reset (default 9000)
-//	FAULT       ok | 503 | 500 | slow
+//	FAULT       ok | 503 | 500 | slow | slow503
 //	SLOW_MS     delay for FAULT=slow (default 1500)
 package main
 
@@ -40,6 +40,9 @@ func main() {
 		case "slow":
 			time.Sleep(time.Duration(slow) * time.Millisecond)
 			w.WriteHeader(http.StatusOK)
+		case "slow503":
+			time.Sleep(time.Duration(slow) * time.Millisecond)
+			w.WriteHeader(http.StatusServiceUnavailable)
 		default:
 			w.WriteHeader(http.StatusOK)
 		}

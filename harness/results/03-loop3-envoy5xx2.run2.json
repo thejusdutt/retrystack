@@ -1,0 +1,34 @@
+{
+  "client": {
+    "client_sent": 3,
+    "err": "status 503",
+    "exit_unix_ms": 1790258065907
+  },
+  "client_wall_s": 1.7304247,
+  "envoy": {
+    "upstream_cx_connect_fail": 0,
+    "upstream_cx_total": 1,
+    "upstream_rq_per_try_timeout": 0,
+    "upstream_rq_retry": 6,
+    "upstream_rq_retry_limit_exceeded": 3,
+    "upstream_rq_retry_success": 0,
+    "upstream_rq_timeout": 0,
+    "upstream_rq_total": 9
+  },
+  "id": "03-loop3-envoy5xx2",
+  "mid": {
+    "count": 9,
+    "times": [
+      1790258065676,
+      1790258065684,
+      1790258065722,
+      1790258065738,
+      1790258065762,
+      1790258065817,
+      1790258065830,
+      1790258065853,
+      1790258065896
+    ]
+  },
+  "run": 2
+}
