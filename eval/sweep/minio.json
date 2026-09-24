@@ -1,0 +1,3036 @@
+{
+  "findings": [
+    {
+      "anchor": "cmd/batch-handlers.go:1907",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/batch-handlers.go:1907",
+          "func": "cmd.BatchJobPool).cleanupReports"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.BatchJobPool).cleanupReports",
+        "cmd.batchJobInfo).loadByPath",
+        "cmd.readConfig",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/batch-handlers.go:1948",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/batch-handlers.go:1948",
+          "func": "cmd.BatchJobPool).resume"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.BatchJobPool).resume",
+        "cmd.BatchJobRequest).load",
+        "cmd.readConfig",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/batch-handlers.go:1984",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "cmd/batch-expire.go:335",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "cmd/batch-handlers.go:1984",
+          "func": "cmd.BatchJobPool).AddWorker"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.BatchJobPool).AddWorker",
+        "cmd.BatchJobExpire).Start",
+        "cmd.BatchJobExpire).Notify"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/batch-handlers.go:1984",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "cmd/batch-handlers.go:125",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "cmd/batch-handlers.go:1984",
+          "func": "cmd.BatchJobPool).AddWorker"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?github.com/minio/minio/cmd.BatchJobRetry.Attempts(config attempts; seen 3)",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/batch-handlers.go:409",
+          "func": "cmd.BatchJobReplicateV1).StartFromSource"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.BatchJobPool).AddWorker",
+        "cmd.BatchJobReplicateV1).StartFromSource",
+        "cmd.BatchJobReplicateV1).Notify",
+        "cmd.notifyEndpoint"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/batch-handlers.go:1984",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "cmd/batch-handlers.go:125",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "cmd/batch-handlers.go:1984",
+          "func": "cmd.BatchJobPool).AddWorker"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?github.com/minio/minio/cmd.BatchJobRetry.Attempts(config attempts; seen 3)",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/batch-handlers.go:1161",
+          "func": "cmd.BatchJobReplicateV1).Start"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.BatchJobPool).AddWorker",
+        "cmd.BatchJobReplicateV1).Start",
+        "cmd.BatchJobReplicateV1).Notify",
+        "cmd.notifyEndpoint"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/batch-handlers.go:1984",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "cmd/batch-handlers.go:125",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "cmd/batch-handlers.go:1984",
+          "func": "cmd.BatchJobPool).AddWorker"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.BatchJobPool).AddWorker",
+        "cmd.BatchJobKeyRotateV1).Start",
+        "cmd.BatchJobKeyRotateV1).Notify",
+        "cmd.notifyEndpoint"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/batch-handlers.go:1984",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "cmd/batch-handlers.go:1984",
+          "func": "cmd.BatchJobPool).AddWorker"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.BatchJobPool).AddWorker",
+        "cmd.BatchJobExpire).Start",
+        "cmd.batchJobInfo).loadOrInit",
+        "cmd.batchJobInfo).load",
+        "cmd.batchJobInfo).loadByPath",
+        "cmd.readConfig",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/batch-rotate.go:385",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/rest/client.go:325",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?*retryAttempts",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/batch-rotate.go:385",
+          "func": "cmd.BatchJobKeyRotateV1).Start$2"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/erasure-encode.go:78",
+          "func": "cmd.Erasure).Encode"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.BatchJobKeyRotateV1).Start$2",
+        "cmd.BatchJobKeyRotateV1).KeyRotate",
+        "cmd.erasureServerPools).CopyObject",
+        "cmd.erasureSets).CopyObject",
+        "cmd.erasureObjects).putObject",
+        "cmd.Erasure).Encode",
+        "cmd.multiWriter).Write",
+        "cmd.wholeBitrotWriter).Write",
+        "cmd.storageRESTClient).AppendFile",
+        "cmd.storageRESTClient).call",
+        "rest.Client).CallWithHTTPMethod"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 166 candidates at cmd/erasure-encode.go:44",
+        "via interface/func value: 2 candidates at cmd/bitrot-whole.go:36",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/bucket-lifecycle.go:336",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/bucket-lifecycle.go:336",
+          "func": "cmd.expiryState).Worker"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.expiryState).Worker",
+        "cmd.erasureServerPools).DeleteObject",
+        "cmd.erasureSets).DeleteObject",
+        "cmd.erasureObjects).DeleteObject",
+        "cmd.objectAPIHandlers).PutObjectRetentionHandler$1",
+        "cmd.enforceRetentionBypassForPut",
+        "cmd.isPutRetentionAllowed",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 5 candidates at cmd/erasure-object.go:1997",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/bucket-lifecycle.go:336",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/bucket-lifecycle.go:336",
+          "func": "cmd.expiryState).Worker"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(serverPools)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/erasure-server-pool.go:1193",
+          "func": "cmd.erasureServerPools).DeleteObject"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.expiryState).Worker",
+        "cmd.erasureServerPools).DeleteObject",
+        "cmd.erasureSets).DeleteObject",
+        "cmd.erasureObjects).DeleteObject",
+        "cmd.objectAPIHandlers).PutObjectRetentionHandler$1",
+        "cmd.enforceRetentionBypassForPut",
+        "cmd.isPutRetentionAllowed",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 5 candidates at cmd/erasure-object.go:1997",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/bucket-metadata-sys.go:566",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/bucket-metadata-sys.go:566",
+          "func": "cmd.BucketMetadataSys).refreshBucketsMetadataLoop"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.BucketMetadataSys).refreshBucketsMetadataLoop",
+        "cmd.loadBucketMetadata",
+        "cmd.loadBucketMetadataParse",
+        "cmd.readBucketMetadata",
+        "cmd.readConfig",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/bucket-metadata-sys.go:566",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/bucket-metadata-sys.go:566",
+          "func": "cmd.BucketMetadataSys).refreshBucketsMetadataLoop"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(slice t0[:])",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/bucket-metadata.go:383",
+          "func": "cmd.BucketMetadata).getAllLegacyConfigs"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.BucketMetadataSys).refreshBucketsMetadataLoop",
+        "cmd.loadBucketMetadata",
+        "cmd.loadBucketMetadataParse",
+        "cmd.BucketMetadata).getAllLegacyConfigs",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/bucket-replication.go:3187",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/bucket-replication.go:3187",
+          "func": "cmd.ReplicationPool).startResyncRoutine"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.ReplicationPool).startResyncRoutine",
+        "cmd.ReplicationPool).loadResync",
+        "cmd.loadBucketResyncMetadata",
+        "cmd.readConfig",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/bucket-replication.go:3688",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/rest/client.go:325",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/bucket-replication.go:3688",
+          "func": "cmd.ReplicationPool).processMRF"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(cloneDrives(t3))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/bucket-replication.go:3623",
+          "func": "cmd.ReplicationPool).loadMRF"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.ReplicationPool).processMRF",
+        "cmd.ReplicationPool).queueMRFHeal",
+        "cmd.ReplicationPool).loadMRF",
+        "cmd.storageRESTClient).ReadFileStream",
+        "cmd.storageRESTClient).callGet",
+        "rest.Client).CallWithHTTPMethod"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/bucket-replication.go:3662",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/data-scanner.go:178",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/data-scanner.go:178",
+          "func": "cmd.runDataScanner"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.runDataScanner",
+        "cmd.readBackgroundHealInfo",
+        "cmd.readConfig",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/data-scanner.go:178",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/rest/client.go:325",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/data-scanner.go:178",
+          "func": "cmd.runDataScanner"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/erasure-encode.go:78",
+          "func": "cmd.Erasure).Encode"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.runDataScanner",
+        "cmd.saveConfig",
+        "cmd.saveConfigWithOpts",
+        "cmd.erasureObjects).PutObject",
+        "cmd.erasureObjects).putObject",
+        "cmd.Erasure).Encode",
+        "cmd.multiWriter).Write",
+        "cmd.wholeBitrotWriter).Write",
+        "cmd.storageRESTClient).AppendFile",
+        "cmd.storageRESTClient).call",
+        "rest.Client).CallWithHTTPMethod"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at cmd/config-common.go:79",
+        "via interface/func value: 166 candidates at cmd/erasure-encode.go:44",
+        "via interface/func value: 2 candidates at cmd/bitrot-whole.go:36",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/erasure-encode.go:78",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/rest/client.go:325",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/erasure-encode.go:78",
+          "func": "cmd.Erasure).Encode"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.Erasure).Encode",
+        "cmd.multiWriter).Write",
+        "cmd.wholeBitrotWriter).Write",
+        "cmd.storageRESTClient).AppendFile",
+        "cmd.storageRESTClient).call",
+        "rest.Client).CallWithHTTPMethod"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 166 candidates at cmd/erasure-encode.go:44",
+        "via interface/func value: 2 candidates at cmd/bitrot-whole.go:36",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/erasure-server-pool-decom.go:900",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/rest/client.go:325",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "3",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/erasure-server-pool-decom.go:900",
+          "func": "cmd.erasureServerPools).decommissionPool$2"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/erasure-encode.go:78",
+          "func": "cmd.Erasure).Encode"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.erasureServerPools).decommissionPool$2",
+        "cmd.erasureServerPools).decommissionObject",
+        "cmd.erasureServerPools).PutObjectPart",
+        "cmd.erasureSets).PutObjectPart",
+        "cmd.erasureObjects).PutObjectPart",
+        "cmd.Erasure).Encode",
+        "cmd.multiWriter).Write",
+        "cmd.wholeBitrotWriter).Write",
+        "cmd.storageRESTClient).AppendFile",
+        "cmd.storageRESTClient).call",
+        "rest.Client).CallWithHTTPMethod"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 166 candidates at cmd/erasure-encode.go:44",
+        "via interface/func value: 2 candidates at cmd/bitrot-whole.go:36",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/erasure-server-pool-decom.go:900",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/rest/client.go:325",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "3",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/erasure-server-pool-decom.go:900",
+          "func": "cmd.erasureServerPools).decommissionPool$2"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(serverPools)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/erasure-server-pool.go:1837",
+          "func": "cmd.erasureServerPools).PutObjectPart"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/erasure-encode.go:78",
+          "func": "cmd.Erasure).Encode"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.erasureServerPools).decommissionPool$2",
+        "cmd.erasureServerPools).decommissionObject",
+        "cmd.erasureServerPools).PutObjectPart",
+        "cmd.erasureSets).PutObjectPart",
+        "cmd.erasureObjects).PutObjectPart",
+        "cmd.Erasure).Encode",
+        "cmd.multiWriter).Write",
+        "cmd.wholeBitrotWriter).Write",
+        "cmd.storageRESTClient).AppendFile",
+        "cmd.storageRESTClient).call",
+        "rest.Client).CallWithHTTPMethod"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 166 candidates at cmd/erasure-encode.go:44",
+        "via interface/func value: 2 candidates at cmd/bitrot-whole.go:36",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/erasure-server-pool-rebalance.go:399",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/erasure-server-pool-rebalance.go:399",
+          "func": "cmd.erasureServerPools).rebalanceBuckets$1"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.erasureServerPools).rebalanceBuckets$1",
+        "cmd.erasureServerPools).saveRebalanceStats",
+        "cmd.rebalanceMeta).loadWithOpts",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/erasure-server-pool-rebalance.go:694",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/rest/client.go:325",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "3",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/erasure-server-pool-rebalance.go:694",
+          "func": "cmd.erasureServerPools).rebalanceBucket$2"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/erasure-encode.go:78",
+          "func": "cmd.Erasure).Encode"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.erasureServerPools).rebalanceBucket$2",
+        "cmd.erasureServerPools).rebalanceObject",
+        "cmd.erasureServerPools).PutObjectPart",
+        "cmd.erasureSets).PutObjectPart",
+        "cmd.erasureObjects).PutObjectPart",
+        "cmd.Erasure).Encode",
+        "cmd.multiWriter).Write",
+        "cmd.wholeBitrotWriter).Write",
+        "cmd.storageRESTClient).AppendFile",
+        "cmd.storageRESTClient).call",
+        "rest.Client).CallWithHTTPMethod"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 166 candidates at cmd/erasure-encode.go:44",
+        "via interface/func value: 2 candidates at cmd/bitrot-whole.go:36",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/erasure-server-pool-rebalance.go:694",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/rest/client.go:325",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "3",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/erasure-server-pool-rebalance.go:694",
+          "func": "cmd.erasureServerPools).rebalanceBucket$2"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(serverPools)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/erasure-server-pool.go:1837",
+          "func": "cmd.erasureServerPools).PutObjectPart"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/erasure-encode.go:78",
+          "func": "cmd.Erasure).Encode"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.erasureServerPools).rebalanceBucket$2",
+        "cmd.erasureServerPools).rebalanceObject",
+        "cmd.erasureServerPools).PutObjectPart",
+        "cmd.erasureSets).PutObjectPart",
+        "cmd.erasureObjects).PutObjectPart",
+        "cmd.Erasure).Encode",
+        "cmd.multiWriter).Write",
+        "cmd.wholeBitrotWriter).Write",
+        "cmd.storageRESTClient).AppendFile",
+        "cmd.storageRESTClient).call",
+        "rest.Client).CallWithHTTPMethod"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 166 candidates at cmd/erasure-encode.go:44",
+        "via interface/func value: 2 candidates at cmd/bitrot-whole.go:36",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/erasure-server-pool.go:1837",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/rest/client.go:325",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(serverPools)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/erasure-server-pool.go:1837",
+          "func": "cmd.erasureServerPools).PutObjectPart"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/erasure-encode.go:78",
+          "func": "cmd.Erasure).Encode"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.erasureServerPools).PutObjectPart",
+        "cmd.erasureSets).PutObjectPart",
+        "cmd.erasureObjects).PutObjectPart",
+        "cmd.Erasure).Encode",
+        "cmd.multiWriter).Write",
+        "cmd.wholeBitrotWriter).Write",
+        "cmd.storageRESTClient).AppendFile",
+        "cmd.storageRESTClient).call",
+        "rest.Client).CallWithHTTPMethod"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 166 candidates at cmd/erasure-encode.go:44",
+        "via interface/func value: 2 candidates at cmd/bitrot-whole.go:36",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/iam-object-store.go:155",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/iam-object-store.go:155",
+          "func": "cmd.IAMObjectStore).loadPolicyDocWithRetry"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.IAMObjectStore).loadPolicyDocWithRetry",
+        "cmd.IAMObjectStore).loadIAMConfigBytesWithMetadata",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/iam-object-store.go:380",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/iam-object-store.go:380",
+          "func": "cmd.IAMObjectStore).loadMappedPolicyWithRetry"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.IAMObjectStore).loadMappedPolicyWithRetry",
+        "cmd.IAMObjectStore).loadIAMConfig",
+        "cmd.IAMObjectStore).loadIAMConfigBytesWithMetadata",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/iam-store.go:2144",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/iam-store.go:2144",
+          "func": "cmd.IAMStoreSys).getParentUsers"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.IAMStoreSys).getParentUsers",
+        "cmd.getTokenSigningKey",
+        "cmd.siteReplicatorCred).Get",
+        "cmd.IAMObjectStore).loadSecretKey",
+        "cmd.IAMObjectStore).loadIAMConfig",
+        "cmd.IAMObjectStore).loadIAMConfigBytesWithMetadata",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/site-replication.go:6266",
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/iam.go:259",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/identity/openid/jwt.go:273",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/iam.go:259",
+          "func": "cmd.IAMSys).Init"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.IAMSys).Init",
+        "openid.LookupConfig",
+        "openid.parseDiscoveryDoc"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/iam.go:259",
+      "outbound": "net/http (*Client).Get",
+      "outbound_at": "internal/config/identity/openid/jwt.go:89",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/iam.go:259",
+          "func": "cmd.IAMSys).Init"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.IAMSys).Init",
+        "openid.LookupConfig",
+        "openid.Config).PopulatePublicKey"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/iam.go:259",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/identity/plugin/config.go:145",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/iam.go:259",
+          "func": "cmd.IAMSys).Init"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.IAMSys).Init",
+        "plugin.LookupConfig",
+        "plugin.Args).Validate"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/iam.go:259",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/opa/config.go:78",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/iam.go:259",
+          "func": "cmd.IAMSys).Init"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.IAMSys).Init",
+        "opa.LookupConfig",
+        "opa.Args).Validate"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/iam.go:259",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:83",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/iam.go:259",
+          "func": "cmd.IAMSys).Init"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.IAMSys).Init",
+        "plugin.LookupConfig",
+        "plugin.Args).Validate"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/iam.go:390",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/iam.go:390",
+          "func": "cmd.IAMSys).Init"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.IAMSys).Init",
+        "cmd.saveIAMFormat",
+        "cmd.IAMStoreSys).loadIAMConfig",
+        "cmd.IAMObjectStore).loadIAMConfig",
+        "cmd.IAMObjectStore).loadIAMConfigBytesWithMetadata",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at ?",
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/iam.go:410",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/iam.go:410",
+          "func": "cmd.IAMSys).Init"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.IAMSys).Init",
+        "cmd.IAMSys).Load",
+        "cmd.IAMStoreSys).LoadIAMCache",
+        "cmd.IAMObjectStore).loadAllFromObjStore",
+        "cmd.IAMObjectStore).loadGroup",
+        "cmd.IAMObjectStore).loadIAMConfig",
+        "cmd.IAMObjectStore).loadIAMConfigBytesWithMetadata",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/iam.go:470",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/identity/openid/provider/keycloak.go:100",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/iam.go:470",
+          "func": "cmd.IAMSys).periodicRoutines"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.IAMSys).periodicRoutines",
+        "cmd.IAMSys).purgeExpiredCredentialsForExternalSSO",
+        "openid.Config).LookupUser",
+        "provider.KeycloakProvider).LookupUser"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/iam.go:470",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/identity/openid/provider/keycloak.go:68",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/iam.go:470",
+          "func": "cmd.IAMSys).periodicRoutines"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.IAMSys).periodicRoutines",
+        "cmd.IAMSys).purgeExpiredCredentialsForExternalSSO",
+        "openid.Config).LookupUser",
+        "provider.KeycloakProvider).LoginWithClientID"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/iam.go:470",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/iam.go:470",
+          "func": "cmd.IAMSys).periodicRoutines"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.IAMSys).periodicRoutines",
+        "cmd.IAMSys).Load",
+        "cmd.IAMStoreSys).LoadIAMCache",
+        "cmd.IAMObjectStore).loadAllFromObjStore",
+        "cmd.IAMObjectStore).loadGroup",
+        "cmd.IAMObjectStore).loadIAMConfig",
+        "cmd.IAMObjectStore).loadIAMConfigBytesWithMetadata",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/iam.go:470",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/iam.go:470",
+          "func": "cmd.IAMSys).periodicRoutines"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/iam-store.go:2144",
+          "func": "cmd.IAMStoreSys).getParentUsers"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.IAMSys).periodicRoutines",
+        "cmd.IAMSys).purgeExpiredCredentialsForExternalSSO",
+        "cmd.IAMStoreSys).GetAllParentUsers",
+        "cmd.IAMStoreSys).getParentUsers",
+        "cmd.getTokenSigningKey",
+        "cmd.siteReplicatorCred).Get",
+        "cmd.IAMObjectStore).loadSecretKey",
+        "cmd.IAMObjectStore).loadIAMConfig",
+        "cmd.IAMObjectStore).loadIAMConfigBytesWithMetadata",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/site-replication.go:6266",
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/iam.go:470",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/iam.go:470",
+          "func": "cmd.IAMSys).periodicRoutines"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len((*IAMStoreSys).GetSTSAndServiceAccounts(t1))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/iam.go:1515",
+          "func": "cmd.IAMSys).updateGroupMembershipsForLDAP"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.IAMSys).periodicRoutines",
+        "cmd.IAMSys).updateGroupMembershipsForLDAP",
+        "cmd.getTokenSigningKey",
+        "cmd.siteReplicatorCred).Get",
+        "cmd.IAMObjectStore).loadSecretKey",
+        "cmd.IAMObjectStore).loadIAMConfig",
+        "cmd.IAMObjectStore).loadIAMConfigBytesWithMetadata",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/site-replication.go:6266",
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/metacache-set.go:428",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/rest/client.go:325",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/metacache-set.go:428",
+          "func": "cmd.erasureObjects).streamMetadataParts"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(t39())",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/metacache-set.go:444",
+          "func": "cmd.erasureObjects).streamMetadataParts"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.erasureObjects).streamMetadataParts",
+        "cmd.storageRESTClient).ReadVersion",
+        "cmd.storageRESTClient).callGet",
+        "rest.Client).CallWithHTTPMethod"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/metacache-set.go:451",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/metacache-set.go:506",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/rest/client.go:325",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/metacache-set.go:506",
+          "func": "cmd.erasureObjects).streamMetadataParts"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(t176())",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/metacache-set.go:521",
+          "func": "cmd.erasureObjects).streamMetadataParts"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.erasureObjects).streamMetadataParts",
+        "cmd.storageRESTClient).ReadVersion",
+        "cmd.storageRESTClient).callGet",
+        "rest.Client).CallWithHTTPMethod"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/metacache-set.go:528",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/os_windows.go:60",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/rest/client.go:325",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/os_windows.go:60",
+          "func": "cmd.readDirFn"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/os_windows.go:60",
+          "func": "cmd.readDirFn"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.readDirFn",
+        "cmd.erasureObjects).cleanupStaleUploadsOnDisk$1",
+        "cmd.readDirFn",
+        "cmd.erasureObjects).cleanupStaleUploadsOnDisk$1$1",
+        "cmd.storageRESTClient).ReadVersion",
+        "cmd.storageRESTClient).callGet",
+        "rest.Client).CallWithHTTPMethod"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at cmd/os_windows.go:108",
+        "via interface/func value: 7 candidates at cmd/os_windows.go:108",
+        "via interface/func value: 2 candidates at cmd/erasure-multipart.go:187",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/os_windows.go:60",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/rest/client.go:325",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/os_windows.go:60",
+          "func": "cmd.readDirFn"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.readDirFn",
+        "cmd.erasureObjects).cleanupStaleUploadsOnDisk$1$1",
+        "cmd.storageRESTClient).ReadVersion",
+        "cmd.storageRESTClient).callGet",
+        "rest.Client).CallWithHTTPMethod"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at cmd/os_windows.go:108",
+        "via interface/func value: 2 candidates at cmd/erasure-multipart.go:187",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/s3-zip-handlers.go:321",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/s3-zip-handlers.go:321",
+          "func": "cmd.getFilesListFromZIPObject"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.getFilesListFromZIPObject",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/server-main.go:592",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/server-main.go:592",
+          "func": "cmd.initServerConfig"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.initServerConfig",
+        "cmd.initConfigSubsystem",
+        "cmd.ConfigSys).Init",
+        "cmd.initConfig",
+        "cmd.readConfigWithoutMigrate",
+        "cmd.readConfig",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication-utils.go:86",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/site-replication-utils.go:86",
+          "func": "cmd.siteResyncMetrics).init"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.siteResyncMetrics).init",
+        "cmd.siteResyncMetrics).load",
+        "cmd.loadSiteResyncMetadata",
+        "cmd.readConfig",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:236",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/site-replication.go:236",
+          "func": "cmd.SiteReplicationSys).Init"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.SiteReplicationSys).Init",
+        "cmd.SiteReplicationSys).loadFromDisk",
+        "cmd.readConfig",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:4520",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/site-replication.go:4520",
+          "func": "cmd.SiteReplicationSys).healBucketILMExpiry"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.SiteReplicationSys).healBucketILMExpiry",
+        "cmd.BucketMetadataSys).Update",
+        "cmd.BucketMetadataSys).updateAndParse",
+        "cmd.loadBucketMetadataParse",
+        "cmd.readBucketMetadata",
+        "cmd.readConfig",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:4520",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/site-replication.go:4520",
+          "func": "cmd.SiteReplicationSys).healBucketILMExpiry"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(slice t0[:])",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/bucket-metadata.go:383",
+          "func": "cmd.BucketMetadata).getAllLegacyConfigs"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.SiteReplicationSys).healBucketILMExpiry",
+        "cmd.BucketMetadataSys).Update",
+        "cmd.BucketMetadataSys).updateAndParse",
+        "cmd.loadBucketMetadataParse",
+        "cmd.BucketMetadata).getAllLegacyConfigs",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:4596",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/site-replication.go:4596",
+          "func": "cmd.SiteReplicationSys).healTagMetadata"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.SiteReplicationSys).healTagMetadata",
+        "cmd.BucketMetadataSys).Update",
+        "cmd.BucketMetadataSys).updateAndParse",
+        "cmd.loadBucketMetadataParse",
+        "cmd.readBucketMetadata",
+        "cmd.readConfig",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:4596",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/site-replication.go:4596",
+          "func": "cmd.SiteReplicationSys).healTagMetadata"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(slice t0[:])",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/bucket-metadata.go:383",
+          "func": "cmd.BucketMetadata).getAllLegacyConfigs"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.SiteReplicationSys).healTagMetadata",
+        "cmd.BucketMetadataSys).Update",
+        "cmd.BucketMetadataSys).updateAndParse",
+        "cmd.loadBucketMetadataParse",
+        "cmd.BucketMetadata).getAllLegacyConfigs",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:4660",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/site-replication.go:4660",
+          "func": "cmd.SiteReplicationSys).healBucketPolicies"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.SiteReplicationSys).healBucketPolicies",
+        "cmd.BucketMetadataSys).Update",
+        "cmd.BucketMetadataSys).updateAndParse",
+        "cmd.loadBucketMetadataParse",
+        "cmd.readBucketMetadata",
+        "cmd.readConfig",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:4660",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/site-replication.go:4660",
+          "func": "cmd.SiteReplicationSys).healBucketPolicies"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(slice t0[:])",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/bucket-metadata.go:383",
+          "func": "cmd.BucketMetadata).getAllLegacyConfigs"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.SiteReplicationSys).healBucketPolicies",
+        "cmd.BucketMetadataSys).Update",
+        "cmd.BucketMetadataSys).updateAndParse",
+        "cmd.loadBucketMetadataParse",
+        "cmd.BucketMetadata).getAllLegacyConfigs",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:4735",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/site-replication.go:4735",
+          "func": "cmd.SiteReplicationSys).healBucketQuotaConfig"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.SiteReplicationSys).healBucketQuotaConfig",
+        "cmd.BucketMetadataSys).Update",
+        "cmd.BucketMetadataSys).updateAndParse",
+        "cmd.loadBucketMetadataParse",
+        "cmd.readBucketMetadata",
+        "cmd.readConfig",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:4735",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/site-replication.go:4735",
+          "func": "cmd.SiteReplicationSys).healBucketQuotaConfig"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(slice t0[:])",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/bucket-metadata.go:383",
+          "func": "cmd.BucketMetadata).getAllLegacyConfigs"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.SiteReplicationSys).healBucketQuotaConfig",
+        "cmd.BucketMetadataSys).Update",
+        "cmd.BucketMetadataSys).updateAndParse",
+        "cmd.loadBucketMetadataParse",
+        "cmd.BucketMetadata).getAllLegacyConfigs",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:4810",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/site-replication.go:4810",
+          "func": "cmd.SiteReplicationSys).healVersioningMetadata"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.SiteReplicationSys).healVersioningMetadata",
+        "cmd.BucketMetadataSys).Update",
+        "cmd.BucketMetadataSys).updateAndParse",
+        "cmd.loadBucketMetadataParse",
+        "cmd.readBucketMetadata",
+        "cmd.readConfig",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:4810",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/site-replication.go:4810",
+          "func": "cmd.SiteReplicationSys).healVersioningMetadata"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(slice t0[:])",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/bucket-metadata.go:383",
+          "func": "cmd.BucketMetadata).getAllLegacyConfigs"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.SiteReplicationSys).healVersioningMetadata",
+        "cmd.BucketMetadataSys).Update",
+        "cmd.BucketMetadataSys).updateAndParse",
+        "cmd.loadBucketMetadataParse",
+        "cmd.BucketMetadata).getAllLegacyConfigs",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:4885",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/site-replication.go:4885",
+          "func": "cmd.SiteReplicationSys).healSSEMetadata"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.SiteReplicationSys).healSSEMetadata",
+        "cmd.BucketMetadataSys).Update",
+        "cmd.BucketMetadataSys).updateAndParse",
+        "cmd.loadBucketMetadataParse",
+        "cmd.readBucketMetadata",
+        "cmd.readConfig",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:4885",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/site-replication.go:4885",
+          "func": "cmd.SiteReplicationSys).healSSEMetadata"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(slice t0[:])",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/bucket-metadata.go:383",
+          "func": "cmd.BucketMetadata).getAllLegacyConfigs"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.SiteReplicationSys).healSSEMetadata",
+        "cmd.BucketMetadataSys).Update",
+        "cmd.BucketMetadataSys).updateAndParse",
+        "cmd.loadBucketMetadataParse",
+        "cmd.BucketMetadata).getAllLegacyConfigs",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:4960",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/site-replication.go:4960",
+          "func": "cmd.SiteReplicationSys).healOLockConfigMetadata"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.SiteReplicationSys).healOLockConfigMetadata",
+        "cmd.BucketMetadataSys).Update",
+        "cmd.BucketMetadataSys).updateAndParse",
+        "cmd.loadBucketMetadataParse",
+        "cmd.readBucketMetadata",
+        "cmd.readConfig",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:4960",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/site-replication.go:4960",
+          "func": "cmd.SiteReplicationSys).healOLockConfigMetadata"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(slice t0[:])",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/bucket-metadata.go:383",
+          "func": "cmd.BucketMetadata).getAllLegacyConfigs"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "cmd.SiteReplicationSys).healOLockConfigMetadata",
+        "cmd.BucketMetadataSys).Update",
+        "cmd.BucketMetadataSys).updateAndParse",
+        "cmd.loadBucketMetadataParse",
+        "cmd.BucketMetadata).getAllLegacyConfigs",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:5485",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/site-replication.go:5485",
+          "func": "cmd.SiteReplicationSys).healUsers"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.SiteReplicationSys).healUsers",
+        "cmd.IAMSys).GetUserInfo",
+        "cmd.IAMStoreSys).GetUserInfo",
+        "cmd.IAMObjectStore).loadMappedPolicy",
+        "cmd.IAMObjectStore).loadMappedPolicyInternal",
+        "cmd.IAMObjectStore).loadIAMConfig",
+        "cmd.IAMObjectStore).loadIAMConfigBytesWithMetadata",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/iam-store.go:1751",
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:5485",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/site-replication.go:5485",
+          "func": "cmd.SiteReplicationSys).healUsers"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/iam-object-store.go:380",
+          "func": "cmd.IAMObjectStore).loadMappedPolicyWithRetry"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.SiteReplicationSys).healUsers",
+        "cmd.IAMSys).GetUserInfo",
+        "cmd.IAMStoreSys).LoadUser",
+        "cmd.IAMStoreSys).LoadUser$1",
+        "cmd.IAMObjectStore).loadMappedPolicyWithRetry",
+        "cmd.IAMObjectStore).loadIAMConfig",
+        "cmd.IAMObjectStore).loadIAMConfigBytesWithMetadata",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/iam-store.go:2922",
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:5485",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/site-replication.go:5485",
+          "func": "cmd.SiteReplicationSys).healUsers"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/iam-object-store.go:155",
+          "func": "cmd.IAMObjectStore).loadPolicyDocWithRetry"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.SiteReplicationSys).healUsers",
+        "cmd.IAMSys).GetUserInfo",
+        "cmd.IAMStoreSys).LoadUser",
+        "cmd.IAMStoreSys).LoadUser$1",
+        "cmd.IAMObjectStore).loadPolicyDocWithRetry",
+        "cmd.IAMObjectStore).loadIAMConfigBytesWithMetadata",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/iam-store.go:2954",
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/tier.go:540",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/tier.go:540",
+          "func": "cmd.TierConfigMgr).refreshTierConfig"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.TierConfigMgr).refreshTierConfig",
+        "cmd.TierConfigMgr).Reload",
+        "cmd.loadTierConfig",
+        "cmd.readConfig",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/untar.go:175",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/untar.go:175",
+          "func": "cmd.untar"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.untar",
+        "cmd.objectAPIHandlers).PutObjectExtractHandler$1",
+        "cmd.isPutActionAllowed",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/logger/target/http/http.go:350",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/logger/target/http/http.go:261",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/logger/target/http/http.go:350",
+          "func": "http.Target).startQueueProcessor"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/logger/target/http/http.go:420",
+          "func": "http.Target).startQueueProcessor"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "http.Target).startQueueProcessor",
+        "http.Target).send"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/store/store.go:146",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/event/target/webhook.go:196",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "internal/store/store.go:146",
+          "func": "store.sendItems$1"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "store.sendItems$1",
+        "target.WebhookTarget).SendFromStore",
+        "target.WebhookTarget).send"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 12 candidates at internal/store/store.go:146",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/store/store.go:146",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/logger/target/http/http.go:261",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "internal/store/store.go:146",
+          "func": "store.sendItems$1"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "store.sendItems$1",
+        "http.Target).SendFromStore",
+        "http.Target).send"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 12 candidates at internal/store/store.go:146",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/batch-expire.go:451",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?*retryAttempts",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/batch-expire.go:451",
+          "func": "cmd.batchObjsForDelete$1"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(serverPools)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/erasure-server-pool.go:1193",
+          "func": "cmd.erasureServerPools).DeleteObject"
+        }
+      ],
+      "attempts": "unknown, depends on *retryAttempts*len(serverPools)",
+      "attempts_n": 1,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "cmd.batchObjsForDelete$1",
+        "cmd.erasureServerPools).DeleteObject",
+        "cmd.erasureSets).DeleteObject",
+        "cmd.erasureObjects).DeleteObject",
+        "cmd.objectAPIHandlers).PutObjectRetentionHandler$1",
+        "cmd.enforceRetentionBypassForPut",
+        "cmd.isPutRetentionAllowed",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 5 candidates at cmd/erasure-object.go:1997",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/site-replication.go:4162",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/config/policy/plugin/config.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(Targets)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/site-replication.go:4162",
+          "func": "cmd.SiteReplicationSys).updateTargetEndpoints"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(slice t0[:])",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/bucket-metadata.go:383",
+          "func": "cmd.BucketMetadata).getAllLegacyConfigs"
+        }
+      ],
+      "attempts": "unknown, depends on len(Targets)*len(slice t0[:])",
+      "attempts_n": 1,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "cmd.SiteReplicationSys).updateTargetEndpoints",
+        "cmd.BucketMetadataSys).Update",
+        "cmd.BucketMetadataSys).updateAndParse",
+        "cmd.loadBucketMetadataParse",
+        "cmd.BucketMetadata).getAllLegacyConfigs",
+        "cmd.readConfigWithMetadata",
+        "cmd.erasureServerPools).GetObjectNInfo",
+        "cmd.objectAPIHandlers).getObjectHandler$1",
+        "cmd.authorizeRequest",
+        "cmd.IAMSys).IsAllowed",
+        "plugin.AuthZPlugin).IsAllowed"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at cmd/config-common.go:33",
+        "via interface/func value: 8 candidates at cmd/erasure-server-pool.go:968",
+        "code layers are counted as retrying every error"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 93.9265144,
+    "functions": 12143,
+    "load_errors": 0,
+    "loops": 3583,
+    "packages": 84,
+    "retry_regions": 137,
+    "sys_mem_mb": 8234,
+    "vta_edges": 2497595
+  }
+}

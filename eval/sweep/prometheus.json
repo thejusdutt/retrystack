@@ -1,0 +1,214 @@
+{
+  "findings": [
+    {
+      "anchor": "cmd/prometheus/main.go:1406",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "storage/remote/client.go:407",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/prometheus/main.go:1406",
+          "func": "prometheus.main$23"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "prometheus.main$23",
+        "prometheus.reloadConfig",
+        "prometheus.main$8",
+        "rules.Manager).Update",
+        "rules.Manager).LoadGroups",
+        "rules.ruleDependencyController).AnalyseRules",
+        "rules.buildDependencyMap",
+        "parser.Inspect",
+        "parser.Walk",
+        "parser.inspector).Visit",
+        "promql.Engine).populateSeries$1",
+        "remote.querier).Select",
+        "remote.Client).Read",
+        "remote.Client).ReadMultiple",
+        "remote.Client).executeReadRequest"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at cmd/prometheus/main.go:1745",
+        "via interface/func value: 3 candidates at promql/parser/ast.go:352",
+        "via interface/func value: 10 candidates at promql/parser/ast.go:385",
+        "via interface/func value: 6 candidates at promql/engine.go:1123",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "documentation/examples/custom-sd/adapter-usage/main.go:164",
+      "outbound": "net/http.Get",
+      "outbound_at": "documentation/examples/custom-sd/adapter-usage/main.go:165",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "documentation/examples/custom-sd/adapter-usage/main.go:164",
+          "func": "adapter-usage.discovery).Run"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "adapter-usage.discovery).Run"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "documentation/examples/custom-sd/adapter-usage/main.go:164",
+      "outbound": "net/http.Get",
+      "outbound_at": "documentation/examples/custom-sd/adapter-usage/main.go:201",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "documentation/examples/custom-sd/adapter-usage/main.go:164",
+          "func": "adapter-usage.discovery).Run"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "adapter-usage.discovery).Run"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "storage/remote/queue_manager.go:1843",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "storage/remote/client.go:294",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "storage/remote/queue_manager.go:1843",
+          "loop": "storage/remote/queue_manager.go:2052",
+          "func": "remote.QueueManager).sendWriteRequestWithBackoff"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "remote.shards).sendSamplesWithBackoff",
+        "remote.QueueManager).sendWriteRequestWithBackoff (retry wrapper)",
+        "remote.shards).sendSamplesWithBackoff$2",
+        "remote.Client).Store"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "storage/remote/queue_manager.go:1966",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "storage/remote/client.go:294",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "storage/remote/queue_manager.go:1966",
+          "loop": "storage/remote/queue_manager.go:2052",
+          "func": "remote.QueueManager).sendWriteRequestWithBackoff"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "remote.shards).sendV2SamplesWithBackoff",
+        "remote.QueueManager).sendWriteRequestWithBackoff (retry wrapper)",
+        "remote.shards).sendV2SamplesWithBackoff$2",
+        "remote.Client).Store"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "storage/remote/queue_manager.go:635",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "storage/remote/client.go:294",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "storage/remote/queue_manager.go:635",
+          "loop": "storage/remote/queue_manager.go:2052",
+          "func": "remote.QueueManager).sendWriteRequestWithBackoff"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "remote.QueueManager).sendMetadataWithBackoff",
+        "remote.QueueManager).sendWriteRequestWithBackoff (retry wrapper)",
+        "remote.QueueManager).sendMetadataWithBackoff$1",
+        "remote.Client).Store"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 229.2642934,
+    "functions": 9074,
+    "load_errors": 0,
+    "loops": 2792,
+    "packages": 113,
+    "retry_regions": 40,
+    "sys_mem_mb": 16368,
+    "vta_edges": 4627690
+  }
+}

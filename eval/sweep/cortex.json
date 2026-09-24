@@ -1,0 +1,204 @@
+{
+  "findings": [
+    {
+      "anchor": "integration/e2e/service.go:324",
+      "outbound": "net/http (*Client).Get",
+      "outbound_at": "integration/e2e/util.go:90",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "integration/e2e/service.go:324",
+          "func": "e2e.ConcreteService).WaitReady"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "e2e.ConcreteService).WaitReady",
+        "e2e.ConcreteService).Ready",
+        "e2e.HTTPReadinessProbe).Ready",
+        "e2e.GetRequest"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at integration/e2e/service.go:277",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "pkg/querier/worker/frontend_processor.go:67",
+      "outbound": "grpc (*ClientConn).NewStream",
+      "outbound_at": "pkg/frontend/v1/frontendv1pb/frontend.pb.go:497",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "pkg/querier/worker/frontend_processor.go:67",
+          "func": "worker.frontendProcessor).processQueriesOnSingleStream"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "worker.frontendProcessor).processQueriesOnSingleStream",
+        "frontendv1pb.frontendClient).Process"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "pkg/querier/worker/scheduler_processor.go:102",
+      "outbound": "grpc (*ClientConn).NewStream",
+      "outbound_at": "pkg/scheduler/schedulerpb/scheduler.pb.go:861",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "pkg/querier/worker/scheduler_processor.go:102",
+          "func": "worker.schedulerProcessor).processQueriesOnSingleStream"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "worker.schedulerProcessor).processQueriesOnSingleStream",
+        "schedulerpb.schedulerForQuerierClient).QuerierLoop"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "pkg/ring/lifecycler.go:582",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "pkg/alertmanager/alertmanagerpb/alertmanager.pb.go:401",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "pkg/ring/lifecycler.go:582",
+          "func": "ring.Lifecycler).loop"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "ring.Lifecycler).loop",
+        "ring.DoBatch$1",
+        "alertmanager.Distributor).doQuorum$1",
+        "alertmanager.Distributor).doRequest",
+        "alertmanager.alertmanagerClient).HandleRequest",
+        "alertmanagerpb.alertmanagerClient).HandleRequest"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 23 candidates at pkg/ring/lifecycler.go:645",
+        "via interface/func value: 2 candidates at pkg/ring/batch.go:129",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "pkg/ring/lifecycler.go:582",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "pkg/alertmanager/alertmanagerpb/alertmanager.pb.go:410",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "pkg/ring/lifecycler.go:582",
+          "func": "ring.Lifecycler).loop"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "ring.Lifecycler).loop",
+        "ring.DoBatch$1",
+        "alertmanager.MultitenantAlertmanager).ReplicateStateForUser$1",
+        "alertmanager.alertmanagerClient).UpdateState",
+        "alertmanagerpb.alertmanagerClient).UpdateState"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 23 candidates at pkg/ring/lifecycler.go:645",
+        "via interface/func value: 2 candidates at pkg/ring/batch.go:129",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "pkg/testexporter/correctness/delete_series.go:114",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "pkg/testexporter/correctness/delete_series.go:237",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "pkg/testexporter/correctness/delete_series.go:114",
+          "func": "correctness.DeleteSeriesTest).sendDeleteRequestLoop"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "correctness.DeleteSeriesTest).sendDeleteRequestLoop",
+        "correctness.DeleteSeriesTest).sendDeleteRequest"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 127.9005613,
+    "functions": 7266,
+    "load_errors": 1,
+    "loops": 1687,
+    "packages": 131,
+    "retry_regions": 44,
+    "sys_mem_mb": 9495,
+    "vta_edges": 2812117
+  }
+}
