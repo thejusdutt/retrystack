@@ -4,7 +4,7 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$1"; shift
-RS="$HERE/../../bin/frozen/retrystack-heldout-70fb55a.exe"
+RS="$HERE/../../bin/frozen/retrystack-heldout-58bd9ea.exe"
 OUT="$HERE/sweep"
 mkdir -p "$ROOT" "$OUT"
 export GOPROXY=https://proxy.golang.org,direct

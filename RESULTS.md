@@ -51,7 +51,7 @@ See "T1d in detail" at the end. Short version: **pre-registered set 3/3 nesting-
 
 ## Tier 2: Docker harness, code × Envoy, predicted vs measured
 
-`harness/`: real Go clients and services, real `hashicorp/go-retryablehttp` v0.7.8, real Envoy 1.35.13. Every retry count is a literal in the scenario's code or `envoy.yaml`. The tool's predictions were committed (`a7c0c95`) **before** the first harness run. `harness/check_predictions.sh` re-derives them with the final binary: 23 files, 0 differ in anchor/outbound/attempts. Each scenario ran twice; both runs agreed everywhere.
+`harness/`: real Go clients and services, real `hashicorp/go-retryablehttp` v0.7.8, real Envoy 1.35.13. Every retry count is a literal in the scenario's code or `envoy.yaml`. The tool's predictions were committed (`453d8ec`) **before** the first harness run. `harness/check_predictions.sh` re-derives them with the final binary: 23 files, 0 differ in anchor/outbound/attempts. Each scenario ran twice; both runs agreed everywhere.
 
 | scenario | edge | predicted | measured (2 runs) | outcome |
 |---|---|---|---|---|
@@ -130,7 +130,7 @@ Whole-program SSA + VTA is the expensive part. Big monorepos go past 8 GB.
 
 ## T1d in detail: precision on repos the tool was never tuned on
 
-Rubric: `eval/rubric.md`, committed (`01a7698`) before the sweep ran. Labels: `eval/labels_pre.csv`, `eval/labels_explore.csv`, written by `eval/apply_labels.py`, each with a note that says what the code does. I labelled by reading the source at the cloned commit. One labeller (me), no second opinion, and I wrote the tool. Treat the numbers with that in mind.
+Rubric: `eval/rubric.md`, committed (`2b46fee`) before the sweep ran. Labels: `eval/labels_pre.csv`, `eval/labels_explore.csv`, written by `eval/apply_labels.py`, each with a note that says what the code does. I labelled by reading the source at the cloned commit. One labeller (me), no second opinion, and I wrote the tool. Treat the numbers with that in mind.
 
 ### Runs
 
@@ -202,7 +202,7 @@ After T1d was committed, the code and this write-up got a hostile review from a 
 
 ### After the Round-4 fixes (post-hoc, seen data)
 
-Fixes F1-F3 and F2b. Predicted flips were committed before each run (`eval/postfix_predictions.md`). Frozen binary `bin/frozen/retrystack-f2b.exe` (`ce798dc`), same 6 repos. Output: `eval/sweep-postfix/`, scored by `eval/postfix_compare.py` into `eval/postfix_results.txt`. A row counts as still reported only when a nested finding with the same anchor, outbound site and set of layers is in the output.
+Fixes F1-F3 and F2b. Predicted flips were committed before each run (`eval/postfix_predictions.md`). Frozen binary `bin/frozen/retrystack-f2b.exe` (`4da1acc`), same 6 repos. Output: `eval/sweep-postfix/`, scored by `eval/postfix_compare.py` into `eval/postfix_results.txt`. A row counts as still reported only when a nested finding with the same anchor, outbound site and set of layers is in the output.
 
 | set | rows still reported | nesting-correct |
 |---|---|---|
@@ -211,7 +211,7 @@ Fixes F1-F3 and F2b. Predicted flips were committed before each run (`eval/postf
 
 Against the predictions:
 
-- **Held:** the 6 consul `RECONCILE` Y rows came back after F2b (the first run, `54eb1c1`, lost them). F1 removed 13, 19, 20. F2 removed the `Encode` layer from 8, 9, 14, 21, 22, 32.
+- **Held:** the 6 consul `RECONCILE` Y rows came back after F2b (the first run, `41520db`, lost them). F1 removed 13, 19, 20. F2 removed the `Encode` layer from 8, 9, 14, 21, 22, 32.
 - **Not quite as predicted:** I said 9 and 22 would stay as N with the `Encode` layer gone. They do, but their layer set changed, so the scorer counts them as gone. With them the exploratory number is 9 of 19. Rows 8 and 21 turned into the same finding as 9 and 22.
 - **Not predicted, all N:** the consul `loadServices` layer is gone from 23, 24, 27, 33. The minio IAM inner loops are gone from 6 and 7. The `FindNextFile` loop (10) and the logger queue (28) are gone completely. I found causes by reading the code, not by turning each fix off. `loadServices` and `FindNextFile` look like F2: the outbound call runs after the tested call. The logger loop receives its entry in a `select`, so that's F1.
 - **Not really fixed:** the 6 `goto` rows (5, 12, 26, 31, 34, 37) don't show up as 3-layer findings any more. But the `:211` loop is now reported as a finding of its own, `leader.go:211` × AWS retryer, 9 of them, all N (see below). The false positive is still there in a different shape.
@@ -229,13 +229,13 @@ With them, the post-fix labelled set is 27 Y of 46. Don't read that as precision
 
 Every Y row still has an `unbounded` outer layer. The fixes don't change what the multiplication was tested on.
 
-Cost at `ce798dc`: consul 22.3 GB peak and 253 s, minio 8.6 GB and 71 s. Both are still over the 8 GB budget.
+Cost at `4da1acc`: consul 22.3 GB peak and 253 s, minio 8.6 GB and 71 s. Both are still over the 8 GB budget.
 
 T1a at the same binary: `create_image.go:314` still has both goclaw layers (`MaxRetries` wrapper and `codex_native_image.go:41` ×3). The goclaw checkout used for the sweep isn't the T1a commit, so this is a smoke check, not a re-run of T1a.
 
 ## Held-out sweep (repos never seen, labels by two independent labellers)
 
-Rubric, repo rule and every change to the procedure were committed before the results: `eval/heldout/rubric.md`. Frozen source `70fb55a` (with retry-go and backoff support), run on Linux in `golang:1.26` because cgo packages don't load on the Windows host. Repos: the most-starred Go repos whose `go.mod` requires go-retryablehttp, retry-go or backoff (GitHub code search sample, 787 repos), excluding everything used before.
+Rubric, repo rule and every change to the procedure were committed before the results: `eval/heldout/rubric.md`. Frozen source `58bd9ea` (with retry-go and backoff support), run on Linux in `golang:1.26` because cgo packages don't load on the Windows host. Repos: the most-starred Go repos whose `go.mod` requires go-retryablehttp, retry-go or backoff (GitHub code search sample, 787 repos), excluding everything used before.
 
 | repo | result | peak | time | nested findings |
 |---|---|---|---|---|

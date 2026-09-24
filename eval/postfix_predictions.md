@@ -23,7 +23,7 @@ F3 is a soundness fix; it may add findings, which are not labelled.
 
 ## Revision after the first post-fix run (written before the second run)
 
-The first run with F1-F3 (`54eb1c1`, output kept in `eval/sweep-postfix-54eb1c1/`) did not match these predictions. It dropped 29 of 40 exploratory rows, including all 6 consul `RECONCILE` true positives. Cause: F2 only looked at the region's *first* tested call. In `leaderLoop` that's `barrier.Error()`, and `establishLeadership` runs after it, so F2 decided the loop doesn't re-run it. That was wrong: its failure also loops back.
+The first run with F1-F3 (`41520db`, output kept in `eval/sweep-postfix-41520db/`) did not match these predictions. It dropped 29 of 40 exploratory rows, including all 6 consul `RECONCILE` true positives. Cause: F2 only looked at the region's *first* tested call. In `leaderLoop` that's `barrier.Error()`, and `establishLeadership` runs after it, so F2 decided the loop doesn't re-run it. That was wrong: its failure also loops back.
 
 F2b: a region keeps every call whose error loops back to the header, and a site is wrapped when it runs before any of them. Fixture `TwoChecksBothRetried`.
 

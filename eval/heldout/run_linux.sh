@@ -3,7 +3,7 @@
 # scan each repo with the frozen Linux binary. Output goes to /out/sweep.
 # usage (from the repo root, see run_docker.sh): run_linux.sh <owner/repo>...
 set -uo pipefail
-RS=/rs/retrystack-heldout-70fb55a-linux
+RS=/rs/retrystack-heldout-58bd9ea-linux
 OUT=/out/sweep
 mkdir -p /work "$OUT"
 export GOPROXY=https://proxy.golang.org,direct GOTOOLCHAIN=auto
