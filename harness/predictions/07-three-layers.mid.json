@@ -1,0 +1,36 @@
+{
+  "findings": [
+    {
+      "anchor": "scenarios/07-three-layers/mid/main.go:27",
+      "outbound": "go-retryablehttp (*Client).Post",
+      "outbound_at": "scenarios/07-three-layers/mid/main.go:27",
+      "host": "http://leaf:8080",
+      "layers": [
+        {
+          "kind": "library",
+          "attempts": "5",
+          "backoff": true,
+          "jitter": false,
+          "source": "library-default unless set",
+          "where": "scenarios/07-three-layers/mid/main.go:27",
+          "func": "go-retryablehttp"
+        }
+      ],
+      "attempts": "5",
+      "attempts_n": 5,
+      "bounded": true,
+      "path": [
+        "mid.handle"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 14.492322,
+    "functions": 4,
+    "load_errors": 0,
+    "loops": 0,
+    "packages": 1,
+    "retry_regions": 0,
+    "sys_mem_mb": 673
+  }
+}

@@ -19,13 +19,13 @@ type Region struct {
 	Tested *ssa.Call // the call whose error sends control back to the loop header
 	// Wrapper is set when the retried call is a call of a func-typed parameter
 	// (a retry helper like RetryDo(ctx, cfg, fn)).
-	Wrapper    *ssa.Parameter
-	boundBinds []boundSpec
-	Backoff    bool
-	Jitter     bool
+	Wrapper     *ssa.Parameter
+	boundBinds  []boundSpec
+	Backoff     bool
+	Jitter      bool
 	ObservesCtx bool
-	PerTry     time.Duration
-	Deadline   time.Duration // a context.WithTimeout/Deadline in the same function, if constant
+	PerTry      time.Duration
+	Deadline    time.Duration // a context.WithTimeout/Deadline in the same function, if constant
 }
 
 // boundSpec is one loop exit test on a counter: count = f(bound value).

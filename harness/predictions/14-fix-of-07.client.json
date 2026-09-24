@@ -1,0 +1,44 @@
+{
+  "findings": [
+    {
+      "anchor": "scenarios/14-fix-of-07/client/main.go:16",
+      "outbound": "net/http.Post",
+      "outbound_at": "scenarios/14-fix-of-07/client/main.go:16",
+      "host": "http://envoy:10000",
+      "layers": [
+        {
+          "kind": "envoy",
+          "attempts": "3",
+          "retry_on": "5xx",
+          "timeout": 60000000000,
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "envoy.yaml listener :10000 cluster mid",
+          "func": "envoy route"
+        }
+      ],
+      "attempts_by_class": {
+        "5xx-503": "3",
+        "5xx-other": "3",
+        "connect": "3",
+        "timeout": "1"
+      },
+      "attempts": "3",
+      "attempts_n": 3,
+      "bounded": true,
+      "path": [
+        "client.do"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 5.8250530000000005,
+    "functions": 3,
+    "load_errors": 0,
+    "loops": 0,
+    "packages": 1,
+    "retry_regions": 0,
+    "sys_mem_mb": 649
+  }
+}

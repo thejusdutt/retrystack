@@ -1,0 +1,23 @@
+{
+  "id": "12b-mesh-timeout",
+  "envoy": {
+    "retry_on": "5xx",
+    "num_retries": 2,
+    "per_try": "2s"
+  },
+  "envoy_timeout": "3s",
+  "mid": [
+    "counter",
+    "slow"
+  ],
+  "mid_slow_ms": 2500,
+  "edges": [
+    {
+      "edge": "client->mid",
+      "measure": "mid",
+      "cls": "timeout",
+      "scan": "client"
+    }
+  ],
+  "has_envoy": true
+}

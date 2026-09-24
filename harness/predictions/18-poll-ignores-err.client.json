@@ -1,0 +1,26 @@
+{
+  "findings": [
+    {
+      "anchor": "scenarios/18-poll-ignores-err/client/main.go:18",
+      "outbound": "net/http.Get",
+      "outbound_at": "scenarios/18-poll-ignores-err/client/main.go:18",
+      "host": "http://mid:8080",
+      "layers": null,
+      "attempts": "1",
+      "attempts_n": 1,
+      "bounded": true,
+      "path": [
+        "client.run"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 6.5008013,
+    "functions": 3,
+    "load_errors": 0,
+    "loops": 1,
+    "packages": 1,
+    "retry_regions": 0,
+    "sys_mem_mb": 702
+  }
+}

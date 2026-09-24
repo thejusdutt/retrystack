@@ -1,0 +1,44 @@
+{
+  "findings": [
+    {
+      "anchor": "scenarios/17-reconnect/client/main.go:18",
+      "outbound": "net/http.Get",
+      "outbound_at": "scenarios/17-reconnect/client/main.go:18",
+      "host": "http://mid:8080",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "scenarios/17-reconnect/client/main.go:18",
+          "func": "client.run"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "client.run"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 3.9791366,
+    "functions": 3,
+    "load_errors": 0,
+    "loops": 1,
+    "packages": 1,
+    "retry_regions": 1,
+    "sys_mem_mb": 701
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "13-fix-of-03",
+  "envoy": null,
+  "envoy_plain": true,
+  "mid": [
+    "counter",
+    "503"
+  ],
+  "edges": [
+    {
+      "edge": "client->mid",
+      "measure": "mid",
+      "cls": "5xx-503",
+      "scan": "client"
+    }
+  ],
+  "has_envoy": true
+}

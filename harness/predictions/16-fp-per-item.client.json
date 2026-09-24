@@ -1,0 +1,25 @@
+{
+  "findings": [
+    {
+      "anchor": "scenarios/16-fp-per-item/client/main.go:18",
+      "outbound": "net/http.Get",
+      "outbound_at": "scenarios/16-fp-per-item/client/main.go:18",
+      "layers": null,
+      "attempts": "1",
+      "attempts_n": 1,
+      "bounded": true,
+      "path": [
+        "client.run"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 5.3312069,
+    "functions": 3,
+    "load_errors": 0,
+    "loops": 1,
+    "packages": 1,
+    "retry_regions": 0,
+    "sys_mem_mb": 697
+  }
+}

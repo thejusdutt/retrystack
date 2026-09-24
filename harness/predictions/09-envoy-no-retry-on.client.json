@@ -1,0 +1,92 @@
+{
+  "findings": [
+    {
+      "anchor": "scenarios/09-envoy-no-retry-on/client/main.go:30",
+      "outbound": "net/http.Post",
+      "outbound_at": "scenarios/09-envoy-no-retry-on/client/main.go:17",
+      "host": "http://envoy:10000",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "scenarios/09-envoy-no-retry-on/client/main.go:30",
+          "func": "client.call"
+        },
+        {
+          "kind": "envoy",
+          "attempts": "1",
+          "retry_on": "(empty retry_on: no retries)",
+          "timeout": 15000000000,
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "envoy.yaml listener :10000 cluster mid",
+          "func": "envoy route"
+        }
+      ],
+      "attempts_by_class": {
+        "5xx-503": "3",
+        "5xx-other": "3",
+        "connect": "3",
+        "timeout": "3"
+      },
+      "attempts": "3",
+      "attempts_n": 3,
+      "bounded": true,
+      "path": [
+        "client.call",
+        "client.do"
+      ],
+      "flags": [
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "scenarios/09-envoy-no-retry-on/client/main.go:17",
+      "outbound": "net/http.Post",
+      "outbound_at": "scenarios/09-envoy-no-retry-on/client/main.go:17",
+      "host": "http://envoy:10000",
+      "layers": [
+        {
+          "kind": "envoy",
+          "attempts": "1",
+          "retry_on": "(empty retry_on: no retries)",
+          "timeout": 15000000000,
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "envoy.yaml listener :10000 cluster mid",
+          "func": "envoy route"
+        }
+      ],
+      "attempts_by_class": {
+        "5xx-503": "1",
+        "5xx-other": "1",
+        "connect": "1",
+        "timeout": "1"
+      },
+      "attempts": "1",
+      "attempts_n": 1,
+      "bounded": true,
+      "path": [
+        "client.do"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 9.5920905,
+    "functions": 4,
+    "load_errors": 0,
+    "loops": 1,
+    "packages": 1,
+    "retry_regions": 1,
+    "sys_mem_mb": 673
+  }
+}

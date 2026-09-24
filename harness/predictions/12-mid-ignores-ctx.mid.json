@@ -1,0 +1,57 @@
+{
+  "findings": [
+    {
+      "anchor": "scenarios/12-mid-ignores-ctx/mid/main.go:30",
+      "outbound": "net/http.Post",
+      "outbound_at": "scenarios/12-mid-ignores-ctx/mid/main.go:15",
+      "host": "http://leaf:8080",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "scenarios/12-mid-ignores-ctx/mid/main.go:30",
+          "func": "mid.handle"
+        }
+      ],
+      "attempts": "3",
+      "attempts_n": 3,
+      "bounded": true,
+      "path": [
+        "mid.handle",
+        "mid.callLeaf"
+      ],
+      "flags": [
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "scenarios/12-mid-ignores-ctx/mid/main.go:15",
+      "outbound": "net/http.Post",
+      "outbound_at": "scenarios/12-mid-ignores-ctx/mid/main.go:15",
+      "host": "http://leaf:8080",
+      "layers": null,
+      "attempts": "1",
+      "attempts_n": 1,
+      "bounded": true,
+      "path": [
+        "mid.callLeaf"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 6.3255884,
+    "functions": 4,
+    "load_errors": 0,
+    "loops": 1,
+    "packages": 1,
+    "retry_regions": 1,
+    "sys_mem_mb": 664
+  }
+}

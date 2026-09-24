@@ -1,0 +1,6 @@
+{
+  "id": "16-fp-per-item",
+  "docker": false,
+  "expect": "no-finding",
+  "has_envoy": false
+}

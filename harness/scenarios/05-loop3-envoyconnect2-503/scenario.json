@@ -1,0 +1,20 @@
+{
+  "id": "05-loop3-envoyconnect2-503",
+  "envoy": {
+    "retry_on": "connect-failure",
+    "num_retries": 2
+  },
+  "mid": [
+    "counter",
+    "503"
+  ],
+  "edges": [
+    {
+      "edge": "client->mid",
+      "measure": "mid",
+      "cls": "5xx-503",
+      "scan": "client"
+    }
+  ],
+  "has_envoy": true
+}

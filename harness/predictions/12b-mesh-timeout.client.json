@@ -1,0 +1,48 @@
+{
+  "findings": [
+    {
+      "anchor": "scenarios/12b-mesh-timeout/client/main.go:16",
+      "outbound": "net/http.Post",
+      "outbound_at": "scenarios/12b-mesh-timeout/client/main.go:16",
+      "host": "http://envoy:10000",
+      "layers": [
+        {
+          "kind": "envoy",
+          "attempts": "3",
+          "retry_on": "5xx",
+          "per_try_timeout": 2000000000,
+          "timeout": 3000000000,
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "envoy.yaml listener :10000 cluster mid",
+          "func": "envoy route"
+        }
+      ],
+      "attempts_by_class": {
+        "5xx-503": "3",
+        "5xx-other": "3",
+        "connect": "3",
+        "timeout": "3"
+      },
+      "attempts": "3",
+      "attempts_n": 3,
+      "bounded": true,
+      "path": [
+        "client.do"
+      ],
+      "flags": [
+        "mesh-retries-exceed-route-timeout"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 6.4494259,
+    "functions": 3,
+    "load_errors": 0,
+    "loops": 0,
+    "packages": 1,
+    "retry_regions": 0,
+    "sys_mem_mb": 710
+  }
+}

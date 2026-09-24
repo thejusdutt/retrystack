@@ -30,30 +30,31 @@ type Options struct {
 
 // Analyzer holds the program and indexes.
 type Analyzer struct {
-	opts        Options
-	prog        *ssa.Program
-	fset        *token.FileSet
-	cg          *callgraph.Graph
-	modPkgs     map[*ssa.Package]bool
-	root        string
-	fieldStores map[string][]ssa.Value
-	fieldNames  map[string]string
-	structs     map[string]*types.Struct
-	regions     map[*ssa.Function][]*Region
-	memo        map[*ssa.Function][]summary
-	memoDepth   map[*ssa.Function]int
-	inProgress  map[*ssa.Function]bool
-	LoadErrors  []string
-	Stats       Stats
+	opts         Options
+	prog         *ssa.Program
+	fset         *token.FileSet
+	cg           *callgraph.Graph
+	modPkgs      map[*ssa.Package]bool
+	root         string
+	fieldStores  map[string][]ssa.Value
+	fieldNames   map[string]string
+	globalStores map[*ssa.Global][]ssa.Value
+	structs      map[string]*types.Struct
+	regions      map[*ssa.Function][]*Region
+	memo         map[*ssa.Function][]summary
+	memoDepth    map[*ssa.Function]int
+	inProgress   map[*ssa.Function]bool
+	LoadErrors   []string
+	Stats        Stats
 }
 
 // Stats are counts for the report header.
 type Stats struct {
-	Packages      int
-	Functions     int
-	Loops         int
-	Regions       int
-	ReachableFns  int
+	Packages     int
+	Functions    int
+	Loops        int
+	Regions      int
+	ReachableFns int
 }
 
 // summary is one way a function reaches the network: the retry layers met on
@@ -80,7 +81,7 @@ func Load(opts Options) (*Analyzer, error) {
 	if err != nil {
 		return nil, err
 	}
-	an := &Analyzer{opts: opts, fieldStores: map[string][]ssa.Value{}, fieldNames: map[string]string{},
+	an := &Analyzer{opts: opts, fieldStores: map[string][]ssa.Value{}, fieldNames: map[string]string{}, globalStores: map[*ssa.Global][]ssa.Value{},
 		structs: map[string]*types.Struct{}, regions: map[*ssa.Function][]*Region{},
 		memo: map[*ssa.Function][]summary{}, memoDepth: map[*ssa.Function]int{}, inProgress: map[*ssa.Function]bool{}, modPkgs: map[*ssa.Package]bool{}}
 	packages.Visit(pkgs, nil, func(p *packages.Package) {
@@ -141,6 +142,10 @@ func (an *Analyzer) indexFields(fns map[*ssa.Function]bool) {
 			for _, in := range b.Instrs {
 				st, ok := in.(*ssa.Store)
 				if !ok {
+					continue
+				}
+				if g, ok := st.Addr.(*ssa.Global); ok {
+					an.globalStores[g] = append(an.globalStores[g], st.Val)
 					continue
 				}
 				fa, ok := st.Addr.(*ssa.FieldAddr)
@@ -391,8 +396,8 @@ func (an *Analyzer) summarize(fn *ssa.Function, depth int) []summary {
 			}
 			if label, ok := outboundLabel(g); ok {
 				s := summary{outbound: label, at: an.pos(site.Pos()), path: []string{fnName(fn)}}
-				s.host, s.hostOK = hostOf(site, g)
-				if l, ok := an.libraryLayer(g, an.pos(site.Pos())); ok {
+				s.host, s.hostOK = an.hostOf(site, g)
+				if l, ok := an.libraryLayer(site, g, an.pos(site.Pos())); ok {
 					s.layers = []model.Layer{l}
 				}
 				add(prefix(outer, s))
@@ -507,19 +512,25 @@ func (an *Analyzer) Findings() []*CodeFinding {
 		uniq[fn] = true
 		ss := an.summarize(fn, 0)
 		for _, s := range ss {
-			if len(s.layers) == 0 {
-				continue
-			}
-			// Only anchor at the function that owns the outermost layer.
-			first := s.layers[0]
-			if first.Kind == model.LayerLibrary {
-				continue // a bare library call is not a finding by itself
-			}
-			if !strings.HasPrefix(s.path[0], fnName(fn)) || !an.ownsLayer(fn, first) {
-				continue
+			anchor := s.at
+			if len(s.layers) == 0 || s.layers[0].Kind == model.LayerLibrary {
+				// No code retry layer: anchor at the outbound call itself, and
+				// only in the function that makes it. Mesh routes or a retrying
+				// library can still stack on it; the CLI hides it unless -all
+				// or it ends up with two retrying layers.
+				if len(s.path) != 1 {
+					continue
+				}
+			} else {
+				// Only anchor at the function that owns the outermost layer.
+				first := s.layers[0]
+				if !strings.HasPrefix(s.path[0], fnName(fn)) || !an.ownsLayer(fn, first) {
+					continue
+				}
+				anchor = first.Where
 			}
 			f := &CodeFinding{HostOK: s.hostOK}
-			f.Anchor = first.Where
+			f.Anchor = anchor
 			f.Outbound = s.outbound
 			f.OutboundAt = s.at
 			f.Host = s.host

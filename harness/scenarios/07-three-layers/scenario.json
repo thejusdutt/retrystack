@@ -1,0 +1,28 @@
+{
+  "id": "07-three-layers",
+  "envoy": {
+    "retry_on": "5xx",
+    "num_retries": 2
+  },
+  "envoy_timeout": "60s",
+  "mid": [
+    "code",
+    null
+  ],
+  "leaf": "500",
+  "edges": [
+    {
+      "edge": "client->mid",
+      "measure": "mid_inbound",
+      "cls": "5xx-other",
+      "scan": "client"
+    },
+    {
+      "edge": "mid->leaf",
+      "measure": "leaf_per_mid",
+      "cls": "5xx-other",
+      "scan": "mid"
+    }
+  ],
+  "has_envoy": true
+}

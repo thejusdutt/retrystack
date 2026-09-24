@@ -21,10 +21,10 @@ import (
 
 // Route says which config governs calls to a URL prefix.
 type Route struct {
-	URL   string `yaml:"url"`   // e.g. http://envoy:10000 ; matched as a prefix
-	Envoy string `yaml:"envoy"` // envoy static bootstrap/route config file
-	Istio string `yaml:"istio"` // file with VirtualService(s)
-	Host  string `yaml:"host"`  // Istio destination host, e.g. mid or mid.default.svc.cluster.local
+	URL   string      `yaml:"url"`   // e.g. http://envoy:10000 ; matched as a prefix
+	Envoy string      `yaml:"envoy"` // envoy static bootstrap/route config file
+	Istio string      `yaml:"istio"` // file with VirtualService(s)
+	Host  string      `yaml:"host"`  // Istio destination host, e.g. mid or mid.default.svc.cluster.local
 	Layer model.Layer `yaml:"-"`
 }
 

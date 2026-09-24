@@ -1,0 +1,56 @@
+{
+  "findings": [
+    {
+      "anchor": "scenarios/11-time-bounded/client/main.go:37",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "scenarios/11-time-bounded/client/main.go:21",
+      "host": "http://mid:8080",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "time-bounded(2s)",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "scenarios/11-time-bounded/client/main.go:37",
+          "func": "client.call"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "client.call",
+        "client.doCtx"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "scenarios/11-time-bounded/client/main.go:21",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "scenarios/11-time-bounded/client/main.go:21",
+      "host": "http://mid:8080",
+      "layers": null,
+      "attempts": "1",
+      "attempts_n": 1,
+      "bounded": true,
+      "path": [
+        "client.doCtx"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 9.2694813,
+    "functions": 4,
+    "load_errors": 0,
+    "loops": 1,
+    "packages": 1,
+    "retry_regions": 1,
+    "sys_mem_mb": 656
+  }
+}

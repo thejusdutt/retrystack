@@ -1,0 +1,3 @@
+routes:
+  - url: http://envoy:10000
+    envoy: envoy.yaml

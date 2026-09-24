@@ -45,11 +45,11 @@ func regionsOf(an *Analyzer, name string) []*Region {
 func TestBounds(t *testing.T) {
 	an := fixture(t)
 	cases := map[string]string{
-		"Retry3Lt":        "3",
-		"Retry4Le":        "4",
-		"RetryAfterCall3": "3",
-		"FieldBound3":     "3",
-		"TimeBounded2s":   "time-bounded(2s)",
+		"Retry3Lt":           "3",
+		"Retry4Le":           "4",
+		"RetryAfterCall3":    "3",
+		"FieldBound3":        "3",
+		"TimeBounded2s":      "time-bounded(2s)",
 		"ReconnectUnbounded": "unbounded",
 	}
 	for name, want := range cases {
@@ -134,6 +134,9 @@ func TestContextAndBackoffTraits(t *testing.T) {
 func TestGoAndPreLoopCallsNotStacked(t *testing.T) {
 	an := fixture(t)
 	for _, f := range an.Findings() {
+		if len(f.Layers) == 0 {
+			continue // a plain outbound call with no retry layer is fine
+		}
 		if strings.HasPrefix(f.Path[0], "fix.GoStmtNotFollowed") {
 			t.Errorf("GoStmtNotFollowed produced a finding through a go statement: %v", f.Path)
 		}

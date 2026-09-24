@@ -1,0 +1,19 @@
+{
+  "id": "10-envoy-default-num-retries",
+  "envoy": {
+    "retry_on": "5xx"
+  },
+  "mid": [
+    "counter",
+    "503"
+  ],
+  "edges": [
+    {
+      "edge": "client->mid",
+      "measure": "mid",
+      "cls": "5xx-503",
+      "scan": "client"
+    }
+  ],
+  "has_envoy": true
+}

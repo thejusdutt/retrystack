@@ -1,0 +1,103 @@
+{
+  "findings": [
+    {
+      "anchor": "scenarios/08-wrapper3-inner2/client/main.go:54",
+      "outbound": "net/http.Post",
+      "outbound_at": "scenarios/08-wrapper3-inner2/client/main.go:17",
+      "host": "http://mid:8080",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "scenarios/08-wrapper3-inner2/client/main.go:54",
+          "loop": "scenarios/08-wrapper3-inner2/client/main.go:31",
+          "func": "client.retryDo"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "2",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "scenarios/08-wrapper3-inner2/client/main.go:43",
+          "func": "client.fetch"
+        }
+      ],
+      "attempts": "6",
+      "attempts_n": 6,
+      "bounded": true,
+      "path": [
+        "client.main",
+        "client.retryDo (retry wrapper)",
+        "client.main$1",
+        "client.fetch",
+        "client.do"
+      ],
+      "flags": [
+        "nested-retries",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "scenarios/08-wrapper3-inner2/client/main.go:43",
+      "outbound": "net/http.Post",
+      "outbound_at": "scenarios/08-wrapper3-inner2/client/main.go:17",
+      "host": "http://mid:8080",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "2",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "scenarios/08-wrapper3-inner2/client/main.go:43",
+          "func": "client.fetch"
+        }
+      ],
+      "attempts": "2",
+      "attempts_n": 2,
+      "bounded": true,
+      "path": [
+        "client.fetch",
+        "client.do"
+      ],
+      "flags": [
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "scenarios/08-wrapper3-inner2/client/main.go:17",
+      "outbound": "net/http.Post",
+      "outbound_at": "scenarios/08-wrapper3-inner2/client/main.go:17",
+      "host": "http://mid:8080",
+      "layers": null,
+      "attempts": "1",
+      "attempts_n": 1,
+      "bounded": true,
+      "path": [
+        "client.do"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 11.8030201,
+    "functions": 6,
+    "load_errors": 0,
+    "loops": 2,
+    "packages": 1,
+    "retry_regions": 2,
+    "sys_mem_mb": 673
+  }
+}

@@ -1,0 +1,8 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata: {name: mid}
+spec:
+  hosts: [mid]
+  http:
+  - route: [{destination: {host: mid}}]
+    retries: {attempts: 2, retryOn: "connect-failure"}

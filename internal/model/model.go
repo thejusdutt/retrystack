@@ -29,9 +29,9 @@ type Attempts struct {
 	Note       string        // e.g. "conditional-on-context"
 }
 
-func One() Attempts             { return Attempts{Kind: Exact, N: 1} }
-func N(n int) Attempts          { return Attempts{Kind: Exact, N: n} }
-func Unb() Attempts             { return Attempts{Kind: Unbounded} }
+func One() Attempts               { return Attempts{Kind: Exact, N: 1} }
+func N(n int) Attempts            { return Attempts{Kind: Exact, N: n} }
+func Unb() Attempts               { return Attempts{Kind: Unbounded} }
 func TB(d time.Duration) Attempts { return Attempts{Kind: TimeBounded, Deadline: d} }
 
 // Upper returns the number used for thresholds. Unknown counts as its largest
@@ -188,8 +188,8 @@ type Layer struct {
 	Backoff    bool           `json:"backoff"`
 	Jitter     bool           `json:"jitter"`
 	IgnoresCtx bool           `json:"ignores_context,omitempty"`
-	Source     string         `json:"source"` // declared | library-default | mesh-default (assumed)
-	Where      string         `json:"where"`  // file:line or config resource
+	Source     string         `json:"source"`         // declared | library-default | mesh-default (assumed)
+	Where      string         `json:"where"`          // file:line or config resource
 	Loop       string         `json:"loop,omitempty"` // wrapper layer: where its retry loop is
 	Func       string         `json:"func,omitempty"`
 }
@@ -204,20 +204,20 @@ func (l Layer) Retries(c Class) bool {
 
 // Finding is one outermost retry region paired with one outbound call site.
 type Finding struct {
-	Anchor     string            `json:"anchor"`   // where the outermost layer is
-	Outbound   string            `json:"outbound"` // the call that hits the network
-	OutboundAt string            `json:"outbound_at"`
-	Host       string            `json:"host,omitempty"`
-	HostUnres  bool              `json:"host_unresolved,omitempty"`
-	Layers     []Layer           `json:"layers"` // outermost first
-	Product    map[Class]string  `json:"attempts_by_class,omitempty"`
-	Total      string            `json:"attempts"` // max over classes
-	TotalN     int               `json:"attempts_n"`
-	Bounded    bool              `json:"bounded"`
-	Unresolved bool              `json:"unresolved,omitempty"`
-	Path       []string          `json:"path"`
-	Flags      []string          `json:"flags,omitempty"`
-	Assume     []string          `json:"assumptions,omitempty"`
+	Anchor     string           `json:"anchor"`   // where the outermost layer is
+	Outbound   string           `json:"outbound"` // the call that hits the network
+	OutboundAt string           `json:"outbound_at"`
+	Host       string           `json:"host,omitempty"`
+	HostUnres  bool             `json:"host_unresolved,omitempty"`
+	Layers     []Layer          `json:"layers"` // outermost first
+	Product    map[Class]string `json:"attempts_by_class,omitempty"`
+	Total      string           `json:"attempts"` // max over classes
+	TotalN     int              `json:"attempts_n"`
+	Bounded    bool             `json:"bounded"`
+	Unresolved bool             `json:"unresolved,omitempty"`
+	Path       []string         `json:"path"`
+	Flags      []string         `json:"flags,omitempty"`
+	Assume     []string         `json:"assumptions,omitempty"`
 	product    map[Class]Attempts
 }
 

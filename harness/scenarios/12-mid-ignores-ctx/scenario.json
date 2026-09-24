@@ -1,0 +1,19 @@
+{
+  "id": "12-mid-ignores-ctx",
+  "mid": [
+    "code",
+    null
+  ],
+  "leaf": "slow",
+  "leaf_slow_ms": 1000,
+  "settle_s": 4,
+  "edges": [
+    {
+      "edge": "mid->leaf",
+      "measure": "leaf_after_client_exit",
+      "cls": "timeout",
+      "scan": "mid"
+    }
+  ],
+  "has_envoy": false
+}

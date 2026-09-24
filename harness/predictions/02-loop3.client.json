@@ -1,0 +1,57 @@
+{
+  "findings": [
+    {
+      "anchor": "scenarios/02-loop3/client/main.go:30",
+      "outbound": "net/http.Post",
+      "outbound_at": "scenarios/02-loop3/client/main.go:17",
+      "host": "http://mid:8080",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "scenarios/02-loop3/client/main.go:30",
+          "func": "client.call"
+        }
+      ],
+      "attempts": "3",
+      "attempts_n": 3,
+      "bounded": true,
+      "path": [
+        "client.call",
+        "client.do"
+      ],
+      "flags": [
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "scenarios/02-loop3/client/main.go:17",
+      "outbound": "net/http.Post",
+      "outbound_at": "scenarios/02-loop3/client/main.go:17",
+      "host": "http://mid:8080",
+      "layers": null,
+      "attempts": "1",
+      "attempts_n": 1,
+      "bounded": true,
+      "path": [
+        "client.do"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 4.1161241,
+    "functions": 4,
+    "load_errors": 0,
+    "loops": 1,
+    "packages": 1,
+    "retry_regions": 1,
+    "sys_mem_mb": 685
+  }
+}

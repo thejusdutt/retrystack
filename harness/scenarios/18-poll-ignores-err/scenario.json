@@ -1,0 +1,6 @@
+{
+  "id": "18-poll-ignores-err",
+  "docker": false,
+  "expect": "no-finding",
+  "has_envoy": false
+}

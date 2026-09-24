@@ -1,0 +1,26 @@
+{
+  "findings": [
+    {
+      "anchor": "scenarios/01-baseline/client/main.go:16",
+      "outbound": "net/http.Post",
+      "outbound_at": "scenarios/01-baseline/client/main.go:16",
+      "host": "http://mid:8080",
+      "layers": null,
+      "attempts": "1",
+      "attempts_n": 1,
+      "bounded": true,
+      "path": [
+        "client.do"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 5.1087205,
+    "functions": 3,
+    "load_errors": 0,
+    "loops": 0,
+    "packages": 1,
+    "retry_regions": 0,
+    "sys_mem_mb": 693
+  }
+}

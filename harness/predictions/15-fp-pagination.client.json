@@ -1,0 +1,25 @@
+{
+  "findings": [
+    {
+      "anchor": "scenarios/15-fp-pagination/client/main.go:19",
+      "outbound": "net/http.Get",
+      "outbound_at": "scenarios/15-fp-pagination/client/main.go:19",
+      "layers": null,
+      "attempts": "1",
+      "attempts_n": 1,
+      "bounded": true,
+      "path": [
+        "client.run"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 5.0013039,
+    "functions": 3,
+    "load_errors": 0,
+    "loops": 1,
+    "packages": 1,
+    "retry_regions": 0,
+    "sys_mem_mb": 701
+  }
+}

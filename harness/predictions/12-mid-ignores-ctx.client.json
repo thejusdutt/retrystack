@@ -1,0 +1,26 @@
+{
+  "findings": [
+    {
+      "anchor": "scenarios/12-mid-ignores-ctx/client/main.go:21",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "scenarios/12-mid-ignores-ctx/client/main.go:21",
+      "host": "http://mid:8080",
+      "layers": null,
+      "attempts": "1",
+      "attempts_n": 1,
+      "bounded": true,
+      "path": [
+        "client.main"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 5.7717368,
+    "functions": 2,
+    "load_errors": 0,
+    "loops": 0,
+    "packages": 1,
+    "retry_regions": 0,
+    "sys_mem_mb": 665
+  }
+}

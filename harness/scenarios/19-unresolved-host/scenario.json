@@ -1,0 +1,23 @@
+{
+  "id": "19-unresolved-host",
+  "client_env": {
+    "MID_URL": "http://envoy:10000/work"
+  },
+  "envoy": {
+    "retry_on": "5xx",
+    "num_retries": 2
+  },
+  "mid": [
+    "counter",
+    "503"
+  ],
+  "edges": [
+    {
+      "edge": "client->mid",
+      "measure": "mid",
+      "cls": "5xx-503",
+      "scan": "client"
+    }
+  ],
+  "has_envoy": true
+}

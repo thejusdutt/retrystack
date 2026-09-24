@@ -1,0 +1,20 @@
+{
+  "id": "04-loop3-envoy5xx2-refused",
+  "envoy": {
+    "retry_on": "5xx",
+    "num_retries": 2
+  },
+  "mid": [
+    "refuse",
+    null
+  ],
+  "edges": [
+    {
+      "edge": "client->mid",
+      "measure": "envoy_connect_fail",
+      "cls": "connect",
+      "scan": "client"
+    }
+  ],
+  "has_envoy": true
+}
