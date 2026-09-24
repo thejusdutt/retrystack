@@ -1,0 +1,108 @@
+{
+  "findings": [
+    {
+      "anchor": "internal/daemon/worker/session_info.go:29",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/gen/controller/servers/services/server_coordination_service_grpc.pb.go:111",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/daemon/worker/session_info.go:29",
+          "func": "worker.Worker).startSessionInfoTicking"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "worker.Worker).startSessionInfoTicking",
+        "worker.Worker).sendSessionInfo",
+        "services.serverCoordinationServiceClient).SessionInfo"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/daemon/worker/session_info.go:29",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/gen/controller/servers/services/session_service_grpc.pb.go:113",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/daemon/worker/session_info.go:29",
+          "func": "worker.Worker).startSessionInfoTicking"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "worker.Worker).startSessionInfoTicking",
+        "worker.Worker).sendSessionInfo",
+        "worker.Worker).cleanupConnections",
+        "session.manager).RequestCloseConnections",
+        "session.closeConnections",
+        "session.closeConnection",
+        "services.sessionServiceClient).CloseConnection"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/daemon/worker/statistics.go:28",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "internal/gen/controller/servers/services/server_coordination_service_grpc.pb.go:91",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/daemon/worker/statistics.go:28",
+          "func": "worker.Worker).startStatisticsTicking"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "worker.Worker).startStatisticsTicking",
+        "worker.Worker).sendStatistic",
+        "services.serverCoordinationServiceClient).Statistics"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 73.236545313,
+    "functions": 25793,
+    "load_errors": 0,
+    "loops": 1643,
+    "packages": 275,
+    "retry_regions": 32,
+    "sys_mem_mb": 4702,
+    "vta_edges": 537802
+  }
+}

@@ -7,3 +7,7 @@ ory/keto f50b489 exit=0 wall=39s
 GoogleCloudPlatform/golang-samples b661b04 exit=0 wall=44s
 purpleidea/mgmt eabde3b exit=0 wall=60s
 marmotedu/iam 16c723d exit=0 wall=24s
+openbao/openbao efbbd7b exit=0 wall=64s
+hashicorp/boundary edfad89 exit=0 wall=74s
+roboll/helmfile 50636ce exit=0 wall=17s
+ory/oathkeeper ab46001 exit=0 wall=57s
