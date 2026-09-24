@@ -326,11 +326,19 @@ func (an *Analyzer) loopsAround(fn *ssa.Function, site ssa.Instruction) []*Regio
 	return out
 }
 
-// runsBeforeTested reports whether site is the region's tested call or runs
-// before it in the same iteration. A call after the tested call is not re-run
-// when the tested call fails, so the loop is not a retry layer for it.
+// runsBeforeTested reports whether site is one of the region's retried calls
+// or runs before one in the same iteration. A call after every retried call is
+// not re-run when one of them fails, so the loop is not a retry layer for it.
 func runsBeforeTested(site ssa.Instruction, r *Region) bool {
-	t := r.Tested
+	for _, t := range r.Retried {
+		if runsBefore(site, t, r.Loop) {
+			return true
+		}
+	}
+	return false
+}
+
+func runsBefore(site ssa.Instruction, t *ssa.Call, l *Loop) bool {
 	if site == ssa.Instruction(t) {
 		return true
 	}
@@ -351,7 +359,7 @@ func runsBeforeTested(site ssa.Instruction, r *Region) bool {
 	for len(stack) > 0 {
 		x := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]
-		if seen[x] || !r.Loop.Has(x) || x == r.Loop.Header {
+		if seen[x] || !l.Has(x) || x == l.Header {
 			continue
 		}
 		seen[x] = true

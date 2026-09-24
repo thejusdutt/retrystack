@@ -1,0 +1,5 @@
+post-fix per repo (findings, nested, MB, s): {'caddy': (2, 1, 4121, 48), 'thanos': (9, 2, 7044, 53), 'tempo': (17, 10, 11473, 91), 'traefik': (3, 1, 14678, 102), 'minio': (43, 13, 7762, 49), 'consul': (56, 27, 24476, 249)}
+pre: 3 of 3 rows still reported, 3 Y -> post-hoc precision 3/3
+  gone (row, label): []
+explore: 11 of 40 rows still reported, 3 Y -> post-hoc precision 3/11
+  gone (row, label): [(4, 'Y'), (5, 'N'), (6, 'N'), (7, 'N'), (8, 'N'), (9, 'N'), (10, 'N'), (11, 'Y'), (12, 'N'), (13, 'N'), (14, 'N'), (19, 'N'), (20, 'N'), (21, 'N'), (22, 'N'), (23, 'N'), (24, 'N'), (25, 'Y'), (26, 'N'), (27, 'N'), (28, 'N'), (30, 'Y'), (31, 'N'), (32, 'N'), (33, 'N'), (34, 'N'), (36, 'Y'), (37, 'N'), (39, 'Y')]

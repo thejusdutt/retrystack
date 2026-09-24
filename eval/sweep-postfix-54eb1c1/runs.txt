@@ -1,0 +1,7 @@
+caddy exit=0 wall=49s
+thanos exit=0 wall=53s
+tempo exit=0 wall=92s
+traefik exit=0 wall=104s
+minio exit=0 wall=50s
+consul exit=0 wall=252s
+goclaw exit=0 wall=43s

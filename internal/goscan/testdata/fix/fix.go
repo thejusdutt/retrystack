@@ -358,3 +358,18 @@ func doOp(op func() error) error { return retryDo(3, op) }
 func WrapperThroughParam3() error {
 	return doOp(func() error { _, err := http.Get(url + "/param"); return err })
 }
+
+// TwoChecksBothRetried: both failures loop back, so the Get after the first
+// check is still re-run by the loop (consul's leaderLoop shape).
+func TwoChecksBothRetried() error {
+	for i := 0; i < 4; i++ {
+		if err := ping(); err != nil {
+			continue
+		}
+		if _, err := http.Get(url + "/second"); err != nil {
+			continue
+		}
+		return nil
+	}
+	return nil
+}

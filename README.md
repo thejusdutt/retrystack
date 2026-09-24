@@ -2,7 +2,9 @@
 
 Finds retry layers that stack on the same outbound call: a hand-rolled loop, a retry helper, a retrying HTTP library, the Envoy/Istio sidecar. It multiplies them into a worst-case attempt count per call, before an incident.
 
-It's a static tool for Go code plus Envoy static config and Istio VirtualServices. The number it prints is an **upper bound**, not an estimate.
+It's a static tool for Go code plus Envoy static config and Istio VirtualServices. The number it prints is meant as an **upper bound over the layers it detects**, not an estimate. It isn't an upper bound for the call: retry libraries it doesn't know (see "What doesn't work") add attempts it can't see.
+
+With `-value max_retries=2` (the value from the issue; without it the tool prints `worst case 3 with seen defaults, depends on max_retries [unresolved]`):
 
 ```
 internal/tools/create_image.go:314  worst case 6 attempt(s) per call
@@ -77,10 +79,10 @@ Flags on findings: `nested-retries`, `unbounded`, `no-backoff`, `retry-ignores-c
 Full numbers and caveats: **RESULTS.md**.
 
 - **Real bug, dynamic:** goclaw #254 reproduced with goclaw's own code: 6 backend hits pre-fix, 2 post-fix (`eval/t1b`).
-- **Real bug, static:** retrystack finds that stack with correct file:line for both layers and prints 6 with `max_retries=2` (`eval/t1a`). It finds loki's `poolDo` failover with bound `len(addrs)` over the gRPC stubs (`eval/t1c`).
+- **Real bug, static:** retrystack finds that stack with correct file:line for both layers and prints 6 with `max_retries=2` (`eval/t1a`). It finds loki's `poolDo` failover with bound `len(addrs)` over the gRPC stubs (`eval/t1c`). loki was a development target: the failover rule was added to catch it, so T1c is not an independent test.
 - **Harness (real Envoy, real libraries, predictions committed before measuring):** 17 measured edges, 15 exact, 2 over-predictions (both flagged), **0 upper-bound violations, 0 misses**; 4/4 false-positive controls.
 - **Against existing tools on the same inputs:** meshscan flags 6 of 10 VirtualServices with no numbers and misses the 3-layer case; `istioctl analyze` reports nothing; the best single-layer count is below the measured count on 8 of 17 edges; thunderstruck has no Go detectors.
-- **Precision on unseen repos (T1d), hand-labelled:** 3/3 nested findings correct on the two repos inside the budget, but only **9/40 (22.5%)** on the large repos. Most false positives are event/worker loops that log an error and carry on, which the retry test mistakes for a retry.
+- **Precision on unseen repos (T1d), hand-labelled:** 3/3 nested findings correct on the two repos inside the budget (2 distinct stacks), but only **9/40 (22.5%)** on the large repos, and those 9 are 3 distinct retry loops. Every correct finding has an `unbounded` outer layer, so the multiplication itself was never checked on unseen code. The largest group of false positives (11 of 31) is event/worker loops that log an error and carry on.
 
 ## What doesn't work
 
@@ -98,7 +100,7 @@ Full numbers and caveats: **RESULTS.md**.
 
 Recorded in `research/debate.md` ("Implementation checkpoint"):
 
-- Failover loops (success leaves the loop, a different target each try) count as retries. Needed for loki.
+- Failover loops (success leaves the loop, a different target each try) count as retries. Added for loki, which makes loki a tuning target.
 - Counters with offsets; guarded exits ignored.
 - Fallbacks where VTA saw no types: promoted-method wrappers, callback parameters traced through call sites, CHA for empty interface calls. All marked in the output.
 - For the CI threshold, an unknown count uses its largest seen default rather than 1. It's more useful and still flagged `unresolved`.

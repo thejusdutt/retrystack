@@ -17,6 +17,10 @@ type Region struct {
 	Fn     *ssa.Function
 	Loop   *Loop
 	Tested *ssa.Call // the call whose error sends control back to the loop header
+	// Retried lists every call in the loop whose error sends control back to
+	// the header (Tested is the first). A call site is re-run by this loop
+	// when it runs before any of them.
+	Retried []*ssa.Call
 	// Wrapper is set when the retried call is a call of a func-typed parameter
 	// (a retry helper like RetryDo(ctx, cfg, fn)).
 	Wrapper     *ssa.Parameter
@@ -58,6 +62,7 @@ func (an *Analyzer) findRegions(fn *ssa.Function) []*Region {
 }
 
 func (an *Analyzer) classify(fn *ssa.Function, l *Loop, inner map[*ssa.BasicBlock]bool) *Region {
+	var r *Region
 	for _, b := range fn.Blocks {
 		if !l.Has(b) || inner[b] || len(b.Instrs) == 0 {
 			continue
@@ -85,7 +90,11 @@ func (an *Analyzer) classify(fn *ssa.Function, l *Loop, inner map[*ssa.BasicBloc
 		if !failover && an.variesPerIteration(call, l) {
 			continue
 		}
-		r := &Region{Fn: fn, Loop: l, Tested: call, Failover: failover && an.variesPerIteration(call, l)}
+		if r != nil {
+			r.Retried = append(r.Retried, call)
+			continue
+		}
+		r = &Region{Fn: fn, Loop: l, Tested: call, Retried: []*ssa.Call{call}, Failover: failover && an.variesPerIteration(call, l)}
 		if p, ok := call.Call.Value.(*ssa.Parameter); ok && !call.Call.IsInvoke() {
 			if _, isSig := p.Type().Underlying().(*types.Signature); isSig {
 				r.Wrapper = p
@@ -93,9 +102,8 @@ func (an *Analyzer) classify(fn *ssa.Function, l *Loop, inner map[*ssa.BasicBloc
 		}
 		r.boundBinds = counterBounds(l, call)
 		an.loopTraits(r)
-		return r
 	}
-	return nil
+	return r
 }
 
 // errNilTest matches `err != nil` / `err == nil` where err is the error result

@@ -222,4 +222,9 @@ func TestRound4Fixes(t *testing.T) {
 	if f.TotalN != 3 || len(f.Layers) != 1 || f.Layers[0].Kind != model.LayerCodeWrapper {
 		t.Errorf("WrapperThroughParam3: %s, layers %+v", f.Total, f.Layers)
 	}
+	f = findingAt(t, an, "TwoChecksBothRetried", "")
+	f.Compute()
+	if f.TotalN != 4 {
+		t.Errorf("TwoChecksBothRetried: %s, want 4", f.Total)
+	}
 }

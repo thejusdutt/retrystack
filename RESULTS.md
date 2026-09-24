@@ -39,7 +39,7 @@ It also surfaced a layer the issue mentions only in passing ("× pool failover m
 
 ### T1c: loki #24051
 
-At loki `9e2f79fa` (`eval/t1c/`): `pkg/indexgateway/client.go:466`, `GatewayClient.poolDoWithMaxRetries`, found as a **failover** region with bound `unknown, depends on len(addrs)`, wrapping `grpc (*ClientConn).Invoke`. It reports one finding per generated RPC stub (7). The guarded `maxRetries >= 0 && errCount > maxRetries` exit is correctly *not* used as a bound, because loki passes −1 on six of seven RPCs. **Pass**, against the expectation written before the run.
+At loki `9e2f79fa` (`eval/t1c/`): `pkg/indexgateway/client.go:466`, `GatewayClient.poolDoWithMaxRetries`, found as a **failover** region with bound `unknown, depends on len(addrs)`, wrapping `grpc (*ClientConn).Invoke`. It reports one finding per generated RPC stub (7). The guarded `maxRetries >= 0 && errCount > maxRetries` exit is correctly *not* used as a bound, because loki passes −1 on six of seven RPCs. **Pass**, against the expectation written before the run. But the failover rule was added while implementing, *because* loki's loop wasn't found without it (research/debate.md, implementation checkpoint). So T1c is a development target, not a test.
 
 Cost: 75-100 s, **11.4 GB** peak (`runtime.MemStats.Sys`), which is over the 8 GB budget I set for the sweep. One load error (see T1d notes).
 
@@ -149,7 +149,7 @@ Final binary, one repo at a time, `GOMAXPROCS` unset (so pinned to 1). Output: `
 | cortex (replacement) | 131 | 128 s | 9.5 GB | 1 | 6 | 0 | no |
 | thanos (replacement) | 129 | 158 s | 6.9 GB | 0 | 5 | 2 | yes |
 
-Deviation from the rubric: it said to replace failed repos from the list in order. Six of seven non-loki repos went over the 8 GB budget, so replacements would have run out on the first three. I ran all three replacements anyway and split the labelling into two sets instead of dropping repos:
+Deviation from the rubric: it said to replace failed repos from the list in order. Five of the seven non-loki repos went over the 8 GB budget and a sixth (etcd) didn't load properly, so replacements would have run out on the first three. I ran all three replacements anyway and split the labelling into two sets instead of dropping repos:
 
 - **pre-registered**: nested findings from repos that stayed inside the budget (caddy, thanos). 3 findings, all labelled.
 - **exploratory**: nested findings from the over-budget repos. 65 findings, 40 sampled by `sha256(repo + anchor + outbound_at)` as the rubric says (`eval/select.py`).
@@ -171,7 +171,7 @@ What the true positives are:
 - thanos reloader: `Watch` re-applies after an error, around `RetryWithLog`.
 - tempo `backendworker.running` → `callSchedulerWithBackoff` → `Next`: unbounded outer loop around an inner backoff loop (`backoff-retries` default 0 = unlimited).
 - minio `streamMetadataParts`: a retry loop around a per-disk failover.
-- consul `leaderLoop` `RECONCILE`: re-runs `establishLeadership` every 5 s on failure, and that reaches the AWS PCA client with the SDK's standard retryer (3). 5 findings, one per AWS call.
+- consul `leaderLoop` `RECONCILE`: re-runs `establishLeadership` every 5 s on failure, and that reaches the AWS PCA client with the SDK's standard retryer (3). 6 findings, one per AWS call.
 
 ### Why the exploratory set is so bad
 
@@ -185,6 +185,8 @@ What the true positives are:
 | call-graph artefact | 5 | minio `GetObjectNInfo` → `getObjectHandler$1` through an 8-candidate func value. The HTTP handler closure is never called from there. The edge *is* listed under `assumes:`, but the finding still prints. |
 | outer loop re-runs different work | 4 | tempo `processJobs` fetches a new job each time; it never re-sends the failed `UpdateJob`. |
 | iteration / pagination | 2 | `FindNextFile` loop on Windows, traefik ECS paginator. |
+
+Rows are not independent. The 9 exploratory Y rows are 3 distinct retry loops (consul `RECONCILE`, tempo `running`, whose two branches at `:198`/`:215` I count as one, and minio `streamMetadataParts`). The false positives repeat the same way: 6 rows from the `goto` cycle, 6 from `Encode`. And every Y row, in both sets, has an `unbounded` outer layer, so "bound-correct" there is close to trivial and the multiplication was not tested on unseen code.
 
 The pre-registered set is 3 findings. That's too few to claim a precision number for the tool; the exploratory number (22.5%) is the more honest estimate on large repos.
 
