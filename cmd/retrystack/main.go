@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"runtime"
+	"runtime/debug"
 	"sort"
 	"strconv"
 	"strings"
@@ -59,10 +60,15 @@ func run(args []string, stdout, stderr io.Writer) int {
 	all := fs.Bool("all", false, "also list single-layer findings")
 	dumpRegions := fs.Bool("regions", false, "list every retry region found, then exit")
 	debugFn := fs.String("debug-func", "", "print call summaries for functions whose name contains this, then exit")
+	showVersion := fs.Bool("version", false, "print the version and exit")
 	values := valuesFlag{}
 	fs.Var(values, "value", "config value for an unresolved count, key=N (repeatable), e.g. max_retries=2")
 	if err := fs.Parse(args); err != nil {
 		return 2
+	}
+	if *showVersion {
+		fmt.Fprintln(stdout, "retrystack", version())
+		return 0
 	}
 	patterns := fs.Args()
 	start := time.Now()
@@ -241,4 +247,27 @@ func printRegions(w io.Writer, an *goscan.Analyzer) {
 		fmt.Fprintf(w, "%s\t%s\t%s\t%s\n", r.pos, r.kind, r.bound, r.fn)
 	}
 	fmt.Fprintf(w, "%d regions\n", len(rows))
+}
+
+// version is set at release build time with -ldflags "-X main.buildVersion=...";
+// otherwise it comes from the module version (go install ...@vX) or the VCS revision.
+var buildVersion string
+
+func version() string {
+	if buildVersion != "" {
+		return buildVersion
+	}
+	bi, ok := debug.ReadBuildInfo()
+	if !ok {
+		return "unknown"
+	}
+	if v := bi.Main.Version; v != "" && v != "(devel)" {
+		return v
+	}
+	for _, s := range bi.Settings {
+		if s.Key == "vcs.revision" && len(s.Value) >= 7 {
+			return "devel " + s.Value[:7]
+		}
+	}
+	return "devel"
 }
