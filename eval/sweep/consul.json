@@ -1,0 +1,1922 @@
+{
+  "findings": [
+    {
+      "anchor": "agent/agent.go:933",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "proto/private/pbpeering/peering_grpc.pb.go:126",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "agent/agent.go:933",
+          "func": "agent.Agent).Start$4"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "agent.Agent).Start$4",
+        "agent.Agent).AutoReloadConfig",
+        "agent.Agent).reloadConfig",
+        "agent.Agent).reloadConfigInternal",
+        "agent.Agent).loadServices",
+        "agent.Agent).addServiceLocked",
+        "agent.ServiceManager).AddService",
+        "agent.serviceConfigWatch).register",
+        "agent.serviceDefaultsFromCache$1",
+        "cache.Cache).Get",
+        "cache.Cache).getWithIndex",
+        "cache.newGetOptions$1",
+        "cache-types.TrustBundles).Fetch",
+        "pbpeering.peeringServiceClient).TrustBundleListByService"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at agent/service_manager.go:143",
+        "via interface/func value: 25 candidates at agent/cache/cache.go:349",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/agent.go:933",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "proto/private/pbpeering/peering_grpc.pb.go:126",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "agent/agent.go:933",
+          "func": "agent.Agent).Start$4"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(ReadDir())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "agent/agent.go:3845",
+          "func": "agent.Agent).loadServices"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "agent.Agent).Start$4",
+        "agent.Agent).AutoReloadConfig",
+        "agent.Agent).reloadConfig",
+        "agent.Agent).reloadConfigInternal",
+        "agent.Agent).loadServices",
+        "agent.Agent).addServiceLocked",
+        "agent.ServiceManager).AddService",
+        "agent.serviceConfigWatch).register",
+        "agent.serviceDefaultsFromCache$1",
+        "cache.Cache).Get",
+        "cache.Cache).getWithIndex",
+        "cache.newGetOptions$1",
+        "cache-types.TrustBundles).Fetch",
+        "pbpeering.peeringServiceClient).TrustBundleListByService"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at agent/service_manager.go:143",
+        "via interface/func value: 25 candidates at agent/cache/cache.go:349",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/agent.go:933",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "proto/private/pbpeering/peering_grpc.pb.go:136",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "agent/agent.go:933",
+          "func": "agent.Agent).Start$4"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "agent.Agent).Start$4",
+        "agent.Agent).AutoReloadConfig",
+        "agent.Agent).reloadConfig",
+        "agent.Agent).reloadConfigInternal",
+        "agent.Agent).loadServices",
+        "agent.Agent).addServiceLocked",
+        "agent.ServiceManager).AddService",
+        "agent.serviceConfigWatch).register",
+        "agent.serviceDefaultsFromCache$1",
+        "cache.Cache).Get",
+        "cache.Cache).getWithIndex",
+        "cache.newGetOptions$1",
+        "cache-types.TrustBundle).Fetch",
+        "pbpeering.peeringServiceClient).TrustBundleRead"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at agent/service_manager.go:143",
+        "via interface/func value: 25 candidates at agent/cache/cache.go:349",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/agent.go:933",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "proto/private/pbpeering/peering_grpc.pb.go:136",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "agent/agent.go:933",
+          "func": "agent.Agent).Start$4"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(ReadDir())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "agent/agent.go:3845",
+          "func": "agent.Agent).loadServices"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "agent.Agent).Start$4",
+        "agent.Agent).AutoReloadConfig",
+        "agent.Agent).reloadConfig",
+        "agent.Agent).reloadConfigInternal",
+        "agent.Agent).loadServices",
+        "agent.Agent).addServiceLocked",
+        "agent.ServiceManager).AddService",
+        "agent.serviceConfigWatch).register",
+        "agent.serviceDefaultsFromCache$1",
+        "cache.Cache).Get",
+        "cache.Cache).getWithIndex",
+        "cache.newGetOptions$1",
+        "cache-types.TrustBundle).Fetch",
+        "pbpeering.peeringServiceClient).TrustBundleRead"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at agent/service_manager.go:143",
+        "via interface/func value: 25 candidates at agent/cache/cache.go:349",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/agent.go:933",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "proto/private/pbpeering/peering_grpc.pb.go:96",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "agent/agent.go:933",
+          "func": "agent.Agent).Start$4"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "agent.Agent).Start$4",
+        "agent.Agent).AutoReloadConfig",
+        "agent.Agent).reloadConfig",
+        "agent.Agent).reloadConfigInternal",
+        "agent.Agent).loadServices",
+        "agent.Agent).addServiceLocked",
+        "agent.ServiceManager).AddService",
+        "agent.serviceConfigWatch).register",
+        "agent.serviceDefaultsFromCache$1",
+        "cache.Cache).Get",
+        "cache.Cache).getWithIndex",
+        "cache.newGetOptions$1",
+        "cache-types.Peerings).Fetch",
+        "pbpeering.peeringServiceClient).PeeringList"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at agent/service_manager.go:143",
+        "via interface/func value: 25 candidates at agent/cache/cache.go:349",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/agent.go:933",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "proto/private/pbpeering/peering_grpc.pb.go:96",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "agent/agent.go:933",
+          "func": "agent.Agent).Start$4"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(ReadDir())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "agent/agent.go:3845",
+          "func": "agent.Agent).loadServices"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "agent.Agent).Start$4",
+        "agent.Agent).AutoReloadConfig",
+        "agent.Agent).reloadConfig",
+        "agent.Agent).reloadConfigInternal",
+        "agent.Agent).loadServices",
+        "agent.Agent).addServiceLocked",
+        "agent.ServiceManager).AddService",
+        "agent.serviceConfigWatch).register",
+        "agent.serviceDefaultsFromCache$1",
+        "cache.Cache).Get",
+        "cache.Cache).getWithIndex",
+        "cache.newGetOptions$1",
+        "cache-types.Peerings).Fetch",
+        "pbpeering.peeringServiceClient).PeeringList"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at agent/service_manager.go:143",
+        "via interface/func value: 25 candidates at agent/cache/cache.go:349",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/cache/watch.go:104",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "proto/private/pbpeering/peering_grpc.pb.go:126",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "agent/cache/watch.go:104",
+          "func": "cache.Cache).notifyBlockingQuery"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cache.Cache).notifyBlockingQuery",
+        "cache.Cache).getWithIndex",
+        "cache.newGetOptions$1",
+        "cache-types.TrustBundles).Fetch",
+        "pbpeering.peeringServiceClient).TrustBundleListByService"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 25 candidates at agent/cache/cache.go:349",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/cache/watch.go:104",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "proto/private/pbpeering/peering_grpc.pb.go:136",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "agent/cache/watch.go:104",
+          "func": "cache.Cache).notifyBlockingQuery"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cache.Cache).notifyBlockingQuery",
+        "cache.Cache).getWithIndex",
+        "cache.newGetOptions$1",
+        "cache-types.TrustBundle).Fetch",
+        "pbpeering.peeringServiceClient).TrustBundleRead"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 25 candidates at agent/cache/cache.go:349",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/cache/watch.go:104",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "proto/private/pbpeering/peering_grpc.pb.go:96",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "agent/cache/watch.go:104",
+          "func": "cache.Cache).notifyBlockingQuery"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cache.Cache).notifyBlockingQuery",
+        "cache.Cache).getWithIndex",
+        "cache.newGetOptions$1",
+        "cache-types.Peerings).Fetch",
+        "pbpeering.peeringServiceClient).PeeringList"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 25 candidates at agent/cache/cache.go:349",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/cache/watch.go:165",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "proto/private/pbpeering/peering_grpc.pb.go:126",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "agent/cache/watch.go:165",
+          "func": "cache.Cache).notifyPollingQuery"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cache.Cache).notifyPollingQuery",
+        "cache.Cache).getWithIndex",
+        "cache.newGetOptions$1",
+        "cache-types.TrustBundles).Fetch",
+        "pbpeering.peeringServiceClient).TrustBundleListByService"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 25 candidates at agent/cache/cache.go:349",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/cache/watch.go:165",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "proto/private/pbpeering/peering_grpc.pb.go:136",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "agent/cache/watch.go:165",
+          "func": "cache.Cache).notifyPollingQuery"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cache.Cache).notifyPollingQuery",
+        "cache.Cache).getWithIndex",
+        "cache.newGetOptions$1",
+        "cache-types.TrustBundle).Fetch",
+        "pbpeering.peeringServiceClient).TrustBundleRead"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 25 candidates at agent/cache/cache.go:349",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/cache/watch.go:165",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "proto/private/pbpeering/peering_grpc.pb.go:96",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "agent/cache/watch.go:165",
+          "func": "cache.Cache).notifyPollingQuery"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cache.Cache).notifyPollingQuery",
+        "cache.Cache).getWithIndex",
+        "cache.newGetOptions$1",
+        "cache-types.Peerings).Fetch",
+        "pbpeering.peeringServiceClient).PeeringList"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 25 candidates at agent/cache/cache.go:349",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/connect/ca/provider_vault.go:245",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "agent/connect/ca/provider_vault_auth_azure.go:125",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "agent/connect/ca/provider_vault.go:245",
+          "func": "ca.VaultProvider).renewToken"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "ca.VaultProvider).renewToken",
+        "ca.vaultLogin",
+        "ca.VaultAuthClient).Login",
+        "ca.AzureLoginDataGen",
+        "ca.getMetadataInfo"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at agent/connect/ca/provider_vault.go:1016",
+        "via interface/func value: 6 candidates at agent/connect/ca/provider_vault_auth.go:61",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "aws-sdk-go-v2 acmpca.DescribeCertificateAuthority",
+      "outbound_at": "agent/connect/ca/provider_aws.go:177",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "agent/connect/ca/provider_aws.go:177",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).primaryInitialize",
+        "ca.AWSProvider).GenerateCAChain",
+        "ca.AWSProvider).ensureCA"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:526",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "aws-sdk-go-v2 acmpca.DescribeCertificateAuthority",
+      "outbound_at": "agent/connect/ca/provider_aws.go:177",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:211",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "agent/connect/ca/provider_aws.go:177",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).primaryInitialize",
+        "ca.AWSProvider).GenerateCAChain",
+        "ca.AWSProvider).ensureCA"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:526",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "aws-sdk-go-v2 acmpca.ImportCertificateAuthorityCertificate",
+      "outbound_at": "agent/connect/ca/provider_aws.go:239",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "agent/connect/ca/provider_aws.go:239",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).primaryInitialize",
+        "ca.AWSProvider).GenerateCAChain",
+        "ca.AWSProvider).ensureCA"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:526",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "aws-sdk-go-v2 acmpca.ImportCertificateAuthorityCertificate",
+      "outbound_at": "agent/connect/ca/provider_aws.go:239",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:211",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "agent/connect/ca/provider_aws.go:239",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).primaryInitialize",
+        "ca.AWSProvider).GenerateCAChain",
+        "ca.AWSProvider).ensureCA"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:526",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "aws-sdk-go-v2 acmpca.CreateCertificateAuthority",
+      "outbound_at": "agent/connect/ca/provider_aws.go:314",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "agent/connect/ca/provider_aws.go:314",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).primaryInitialize",
+        "ca.AWSProvider).GenerateCAChain",
+        "ca.AWSProvider).ensureCA",
+        "ca.AWSProvider).createPCA"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:526",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "aws-sdk-go-v2 acmpca.CreateCertificateAuthority",
+      "outbound_at": "agent/connect/ca/provider_aws.go:314",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:211",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "agent/connect/ca/provider_aws.go:314",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).primaryInitialize",
+        "ca.AWSProvider).GenerateCAChain",
+        "ca.AWSProvider).ensureCA",
+        "ca.AWSProvider).createPCA"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:526",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "aws-sdk-go-v2 acmpca.DescribeCertificateAuthority",
+      "outbound_at": "agent/connect/ca/provider_aws.go:326",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "agent/connect/ca/provider_aws.go:326",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).primaryInitialize",
+        "ca.AWSProvider).GenerateCAChain",
+        "ca.AWSProvider).ensureCA",
+        "ca.AWSProvider).createPCA",
+        "ca.AWSProvider).pollLoop",
+        "ca.AWSProvider).createPCA$1"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:526",
+        "via interface/func value: 2 candidates at agent/connect/ca/provider_aws.go:443",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "aws-sdk-go-v2 acmpca.DescribeCertificateAuthority",
+      "outbound_at": "agent/connect/ca/provider_aws.go:326",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:211",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "agent/connect/ca/provider_aws.go:326",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).primaryInitialize",
+        "ca.AWSProvider).GenerateCAChain",
+        "ca.AWSProvider).ensureCA",
+        "ca.AWSProvider).createPCA",
+        "ca.AWSProvider).pollLoop",
+        "ca.AWSProvider).createPCA$1"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:526",
+        "via interface/func value: 2 candidates at agent/connect/ca/provider_aws.go:443",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "aws-sdk-go-v2 acmpca.GetCertificateAuthorityCsr",
+      "outbound_at": "agent/connect/ca/provider_aws.go:352",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "agent/connect/ca/provider_aws.go:352",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).primaryInitialize",
+        "ca.AWSProvider).GenerateCAChain",
+        "ca.AWSProvider).ensureCA",
+        "ca.AWSProvider).getCACSR"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:526",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "aws-sdk-go-v2 acmpca.GetCertificateAuthorityCsr",
+      "outbound_at": "agent/connect/ca/provider_aws.go:352",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:211",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "agent/connect/ca/provider_aws.go:352",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).primaryInitialize",
+        "ca.AWSProvider).GenerateCAChain",
+        "ca.AWSProvider).ensureCA",
+        "ca.AWSProvider).getCACSR"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:526",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "aws-sdk-go-v2 acmpca.GetCertificateAuthorityCertificate",
+      "outbound_at": "agent/connect/ca/provider_aws.go:369",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "agent/connect/ca/provider_aws.go:369",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).primaryInitialize",
+        "ca.AWSProvider).GenerateCAChain",
+        "ca.AWSProvider).ensureCA",
+        "ca.AWSProvider).loadCACerts"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:526",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "aws-sdk-go-v2 acmpca.GetCertificateAuthorityCertificate",
+      "outbound_at": "agent/connect/ca/provider_aws.go:369",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:211",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "agent/connect/ca/provider_aws.go:369",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).primaryInitialize",
+        "ca.AWSProvider).GenerateCAChain",
+        "ca.AWSProvider).ensureCA",
+        "ca.AWSProvider).loadCACerts"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:526",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "aws-sdk-go-v2 acmpca.IssueCertificate",
+      "outbound_at": "agent/connect/ca/provider_aws.go:473",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "agent/connect/ca/provider_aws.go:473",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).primaryInitialize",
+        "ca.AWSProvider).GenerateCAChain",
+        "ca.AWSProvider).ensureCA",
+        "ca.AWSProvider).signCSR"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:526",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "aws-sdk-go-v2 acmpca.IssueCertificate",
+      "outbound_at": "agent/connect/ca/provider_aws.go:473",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:211",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "agent/connect/ca/provider_aws.go:473",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).primaryInitialize",
+        "ca.AWSProvider).GenerateCAChain",
+        "ca.AWSProvider).ensureCA",
+        "ca.AWSProvider).signCSR"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:526",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "aws-sdk-go-v2 acmpca.GetCertificate",
+      "outbound_at": "agent/connect/ca/provider_aws.go:493",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "agent/connect/ca/provider_aws.go:493",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).primaryInitialize",
+        "ca.AWSProvider).GenerateCAChain",
+        "ca.AWSProvider).ensureCA",
+        "ca.AWSProvider).createPCA",
+        "ca.AWSProvider).pollLoop",
+        "ca.AWSProvider).signCSR$1"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:526",
+        "via interface/func value: 2 candidates at agent/connect/ca/provider_aws.go:443",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "aws-sdk-go-v2 acmpca.GetCertificate",
+      "outbound_at": "agent/connect/ca/provider_aws.go:493",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:211",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "agent/connect/ca/provider_aws.go:493",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).primaryInitialize",
+        "ca.AWSProvider).GenerateCAChain",
+        "ca.AWSProvider).ensureCA",
+        "ca.AWSProvider).createPCA",
+        "ca.AWSProvider).pollLoop",
+        "ca.AWSProvider).signCSR$1"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:526",
+        "via interface/func value: 2 candidates at agent/connect/ca/provider_aws.go:443",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "aws-sdk-go-v2 acmpca.ImportCertificateAuthorityCertificate",
+      "outbound_at": "agent/connect/ca/provider_aws.go:540",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "agent/connect/ca/provider_aws.go:540",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).secondaryInitialize",
+        "consul.CAManager).secondaryInitializeIntermediateCA",
+        "consul.CAManager).secondaryRequestNewSigningCert",
+        "ca.AWSProvider).SetIntermediate"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:1112",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "aws-sdk-go-v2 acmpca.ImportCertificateAuthorityCertificate",
+      "outbound_at": "agent/connect/ca/provider_aws.go:540",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:211",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "agent/connect/ca/provider_aws.go:540",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).secondaryInitialize",
+        "consul.CAManager).secondaryInitializeIntermediateCA",
+        "consul.CAManager).secondaryRequestNewSigningCert",
+        "ca.AWSProvider).SetIntermediate"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:1112",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "agent/connect/ca/provider_vault_auth_azure.go:125",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).primaryInitialize",
+        "ca.VaultProvider).Configure",
+        "ca.vaultLogin",
+        "ca.VaultAuthClient).Login",
+        "ca.AzureLoginDataGen",
+        "ca.getMetadataInfo"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:504",
+        "via interface/func value: 2 candidates at agent/connect/ca/provider_vault.go:1016",
+        "via interface/func value: 6 candidates at agent/connect/ca/provider_vault_auth.go:61",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "agent/consul/leader.go:162",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "agent/connect/ca/provider_vault_auth_azure.go:125",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:162",
+          "func": "consul.Server).leaderLoop"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "agent/consul/leader.go:211",
+          "func": "consul.Server).leaderLoop"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "consul.Server).leaderLoop",
+        "consul.Server).establishLeadership",
+        "consul.Server).startConnectLeader",
+        "consul.CAManager).Start",
+        "consul.CAManager).Initialize",
+        "consul.CAManager).primaryInitialize",
+        "ca.VaultProvider).Configure",
+        "ca.vaultLogin",
+        "ca.VaultAuthClient).Login",
+        "ca.AzureLoginDataGen",
+        "ca.getMetadataInfo"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 3 candidates at agent/consul/leader_connect_ca.go:504",
+        "via interface/func value: 2 candidates at agent/connect/ca/provider_vault.go:1016",
+        "via interface/func value: 6 candidates at agent/connect/ca/provider_vault_auth.go:61",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "command/agent/agent.go:253",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "proto/private/pbpeering/peering_grpc.pb.go:126",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "command/agent/agent.go:253",
+          "func": "agent.cmd).run"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "agent.cmd).run",
+        "agent.Agent).ReloadConfig",
+        "agent.Agent).reloadConfig",
+        "agent.Agent).reloadConfigInternal",
+        "agent.Agent).loadServices",
+        "agent.Agent).addServiceLocked",
+        "agent.ServiceManager).AddService",
+        "agent.serviceConfigWatch).register",
+        "agent.serviceDefaultsFromCache$1",
+        "cache.Cache).Get",
+        "cache.Cache).getWithIndex",
+        "cache.newGetOptions$1",
+        "cache-types.TrustBundles).Fetch",
+        "pbpeering.peeringServiceClient).TrustBundleListByService"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at agent/service_manager.go:143",
+        "via interface/func value: 25 candidates at agent/cache/cache.go:349",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "command/agent/agent.go:253",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "proto/private/pbpeering/peering_grpc.pb.go:126",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "command/agent/agent.go:253",
+          "func": "agent.cmd).run"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(ReadDir())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "agent/agent.go:3845",
+          "func": "agent.Agent).loadServices"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "agent.cmd).run",
+        "agent.Agent).ReloadConfig",
+        "agent.Agent).reloadConfig",
+        "agent.Agent).reloadConfigInternal",
+        "agent.Agent).loadServices",
+        "agent.Agent).addServiceLocked",
+        "agent.ServiceManager).AddService",
+        "agent.serviceConfigWatch).register",
+        "agent.serviceDefaultsFromCache$1",
+        "cache.Cache).Get",
+        "cache.Cache).getWithIndex",
+        "cache.newGetOptions$1",
+        "cache-types.TrustBundles).Fetch",
+        "pbpeering.peeringServiceClient).TrustBundleListByService"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at agent/service_manager.go:143",
+        "via interface/func value: 25 candidates at agent/cache/cache.go:349",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "command/agent/agent.go:253",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "proto/private/pbpeering/peering_grpc.pb.go:136",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "command/agent/agent.go:253",
+          "func": "agent.cmd).run"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "agent.cmd).run",
+        "agent.Agent).ReloadConfig",
+        "agent.Agent).reloadConfig",
+        "agent.Agent).reloadConfigInternal",
+        "agent.Agent).loadServices",
+        "agent.Agent).addServiceLocked",
+        "agent.ServiceManager).AddService",
+        "agent.serviceConfigWatch).register",
+        "agent.serviceDefaultsFromCache$1",
+        "cache.Cache).Get",
+        "cache.Cache).getWithIndex",
+        "cache.newGetOptions$1",
+        "cache-types.TrustBundle).Fetch",
+        "pbpeering.peeringServiceClient).TrustBundleRead"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at agent/service_manager.go:143",
+        "via interface/func value: 25 candidates at agent/cache/cache.go:349",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "command/agent/agent.go:253",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "proto/private/pbpeering/peering_grpc.pb.go:136",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "command/agent/agent.go:253",
+          "func": "agent.cmd).run"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(ReadDir())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "agent/agent.go:3845",
+          "func": "agent.Agent).loadServices"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "agent.cmd).run",
+        "agent.Agent).ReloadConfig",
+        "agent.Agent).reloadConfig",
+        "agent.Agent).reloadConfigInternal",
+        "agent.Agent).loadServices",
+        "agent.Agent).addServiceLocked",
+        "agent.ServiceManager).AddService",
+        "agent.serviceConfigWatch).register",
+        "agent.serviceDefaultsFromCache$1",
+        "cache.Cache).Get",
+        "cache.Cache).getWithIndex",
+        "cache.newGetOptions$1",
+        "cache-types.TrustBundle).Fetch",
+        "pbpeering.peeringServiceClient).TrustBundleRead"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at agent/service_manager.go:143",
+        "via interface/func value: 25 candidates at agent/cache/cache.go:349",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "command/agent/agent.go:253",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "proto/private/pbpeering/peering_grpc.pb.go:96",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "command/agent/agent.go:253",
+          "func": "agent.cmd).run"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "agent.cmd).run",
+        "agent.Agent).ReloadConfig",
+        "agent.Agent).reloadConfig",
+        "agent.Agent).reloadConfigInternal",
+        "agent.Agent).loadServices",
+        "agent.Agent).addServiceLocked",
+        "agent.ServiceManager).AddService",
+        "agent.serviceConfigWatch).register",
+        "agent.serviceDefaultsFromCache$1",
+        "cache.Cache).Get",
+        "cache.Cache).getWithIndex",
+        "cache.newGetOptions$1",
+        "cache-types.Peerings).Fetch",
+        "pbpeering.peeringServiceClient).PeeringList"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at agent/service_manager.go:143",
+        "via interface/func value: 25 candidates at agent/cache/cache.go:349",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "command/agent/agent.go:253",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "proto/private/pbpeering/peering_grpc.pb.go:96",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "command/agent/agent.go:253",
+          "func": "agent.cmd).run"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(ReadDir())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "agent/agent.go:3845",
+          "func": "agent.Agent).loadServices"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "agent.cmd).run",
+        "agent.Agent).ReloadConfig",
+        "agent.Agent).reloadConfig",
+        "agent.Agent).reloadConfigInternal",
+        "agent.Agent).loadServices",
+        "agent.Agent).addServiceLocked",
+        "agent.ServiceManager).AddService",
+        "agent.serviceConfigWatch).register",
+        "agent.serviceDefaultsFromCache$1",
+        "cache.Cache).Get",
+        "cache.Cache).getWithIndex",
+        "cache.newGetOptions$1",
+        "cache-types.Peerings).Fetch",
+        "pbpeering.peeringServiceClient).PeeringList"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at agent/service_manager.go:143",
+        "via interface/func value: 25 candidates at agent/cache/cache.go:349",
+        "code layers are counted as retrying every error"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 426.3748771,
+    "functions": 32694,
+    "load_errors": 0,
+    "loops": 3325,
+    "packages": 355,
+    "retry_regions": 85,
+    "sys_mem_mb": 18629
+  }
+}

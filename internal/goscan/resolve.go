@@ -36,14 +36,9 @@ func (v ival) merge(o ival) ival {
 	for k := range o.consts {
 		out.consts[k] = true
 	}
-	out.ref = v.ref
-	if out.ref == "" {
-		out.ref = o.ref
-	}
-	out.configKey = v.configKey
-	if out.configKey == "" {
-		out.configKey = o.configKey
-	}
+	// Pick names independent of merge order: the smaller non-empty one.
+	out.ref = pickName(v.ref, o.ref)
+	out.configKey = pickName(v.configKey, o.configKey)
 	return out
 }
 
@@ -461,10 +456,29 @@ func varName(v ssa.Value) string {
 		}
 	case *ssa.Parameter:
 		return x.Name()
+	case *ssa.Extract:
+		if c, ok := x.Tuple.(*ssa.Call); ok {
+			if f := c.Call.StaticCallee(); f != nil {
+				return f.Name() + "()"
+			}
+			if c.Call.IsInvoke() {
+				return c.Call.Method.Name() + "()"
+			}
+		}
 	case *ssa.Field:
 		if st := structOf(x.X.Type()); st != nil {
 			return st.Field(x.Field).Name()
 		}
 	}
 	return short(v)
+}
+
+func pickName(a, b string) string {
+	if a == "" {
+		return b
+	}
+	if b == "" || a < b {
+		return a
+	}
+	return b
 }

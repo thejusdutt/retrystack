@@ -57,6 +57,7 @@ type Stats struct {
 	Functions    int
 	Loops        int
 	Regions      int
+	VTAEdges     int
 	ReachableFns int
 }
 
@@ -69,6 +70,7 @@ type summary struct {
 	host     string
 	hostOK   bool
 	path     []string
+	approx   []string // over-approximated call edges on this path
 }
 
 // Load parses, type-checks and builds SSA and the VTA call graph.
@@ -92,7 +94,7 @@ func Load(opts Options) (*Analyzer, error) {
 			an.LoadErrors = append(an.LoadErrors, e.Error())
 		}
 	})
-	prog, ssaPkgs := ssautil.AllPackages(pkgs, ssa.InstantiateGenerics)
+	prog, ssaPkgs := ssautil.AllPackages(pkgs, ssa.InstantiateGenerics|ssa.BuildSerially)
 	prog.Build()
 	an.prog, an.fset = prog, prog.Fset
 	root, _ := filepath.Abs(opts.Dir)
@@ -112,8 +114,11 @@ func Load(opts Options) (*Analyzer, error) {
 	fns := ssautil.AllFunctions(prog)
 	an.cha = cha.CallGraph(prog)
 	an.cg = vta.CallGraph(fns, an.cha)
+	for _, n := range an.cg.Nodes {
+		an.Stats.VTAEdges += len(n.Out)
+	}
 	an.indexFields(fns)
-	for fn := range fns {
+	for _, fn := range sortedFuncs(fns) {
 		if !an.inModule(fn) || len(fn.Blocks) == 0 {
 			continue
 		}
@@ -156,7 +161,7 @@ func (an *Analyzer) inModule(fn *ssa.Function) bool {
 
 // indexFields records every store to a struct field, program-wide.
 func (an *Analyzer) indexFields(fns map[*ssa.Function]bool) {
-	for fn := range fns {
+	for _, fn := range sortedFuncs(fns) {
 		for _, b := range fn.Blocks {
 			for _, in := range b.Instrs {
 				st, ok := in.(*ssa.Store)
@@ -345,21 +350,30 @@ func (an *Analyzer) summarize(fn *ssa.Function, depth int) []summary {
 	defer delete(an.inProgress, fn)
 
 	var out []summary
-	seen := map[string]bool{}
+	seen := map[string]int{}
 	add := func(s summary) {
 		k := s.at
 		for _, l := range s.layers {
 			k += "|" + l.Where + l.Attempts.String()
 		}
-		if seen[k] || len(out) >= maxSummaries {
+		if i, ok := seen[k]; ok {
+			// Same stack reached another way: keep a canonical witness path
+			// (shortest, then smallest) so output does not depend on order.
+			if pathLess(s.path, out[i].path) {
+				out[i].path, out[i].approx = s.path, s.approx
+			}
 			return
 		}
-		seen[k] = true
+		if len(out) >= maxSummaries {
+			return
+		}
+		seen[k] = len(out)
 		out = append(out, s)
 	}
 	// Group VTA edges by call site. A function VTA thinks unreachable has no
 	// node; the per-instruction fallbacks below still apply.
 	sites := map[ssa.CallInstruction][]*ssa.Function{}
+	how := map[ssa.CallInstruction]string{} // how a site's callees were found, when not plain VTA
 	var order []ssa.CallInstruction
 	var outEdges []*callgraph.Edge
 	if node := an.cg.Nodes[fn]; node != nil {
@@ -395,6 +409,7 @@ func (an *Analyzer) summarize(fn *ssa.Function, depth int) []summary {
 			if p, ok := c.Call.Value.(*ssa.Parameter); ok && !c.Call.IsInvoke() {
 				if fs := an.paramFuncs(p, 0, map[*ssa.Parameter]bool{}); len(fs) > 0 {
 					sites[c] = fs
+					how[c] = "callback traced through call sites"
 					order = append(order, c)
 				}
 				continue
@@ -410,12 +425,21 @@ func (an *Analyzer) summarize(fn *ssa.Function, depth int) []summary {
 				}
 				if fs := chaOut[c]; len(fs) > 0 && len(fs) <= 16 {
 					sites[c] = fs
+					how[c] = "CHA fallback (VTA saw no type)"
 					order = append(order, c)
 				}
 			}
 		}
 	}
-	sort.Slice(order, func(i, j int) bool { return order[i].Pos() < order[j].Pos() })
+	sort.SliceStable(order, func(i, j int) bool {
+		if order[i].Pos() != order[j].Pos() {
+			return order[i].Pos() < order[j].Pos()
+		}
+		return order[i].String() < order[j].String()
+	})
+	for _, site := range order {
+		sortFuncs(sites[site])
+	}
 
 	for _, site := range order {
 		switch site.(type) {
@@ -458,8 +482,19 @@ func (an *Analyzer) summarize(fn *ssa.Function, depth int) []summary {
 			if wr := an.wrapperRegion(fn); wr != nil && site.Common().Value == wr.Wrapper {
 				continue
 			}
+			note := ""
+			if n := len(sites[site]); how[site] != "" || n > 1 {
+				h := how[site]
+				if h == "" {
+					h = "interface/func value"
+				}
+				note = fmt.Sprintf("via %s: %d candidates at %s", h, n, an.pos(site.Pos()))
+			}
 			for _, s := range an.summarize(g, depth+1) {
 				s.path = append([]string{fnName(fn)}, s.path...)
+				if note != "" {
+					s.approx = append([]string{note}, s.approx...)
+				}
 				add(prefix(outer, s))
 			}
 		}
@@ -550,7 +585,7 @@ func (an *Analyzer) Findings() []*CodeFinding {
 			fns = append(fns, fn)
 		}
 	}
-	sort.Slice(fns, func(i, j int) bool { return fns[i].Pos() < fns[j].Pos() })
+	sortFuncs(fns)
 	uniq := map[*ssa.Function]bool{}
 	var all []*CodeFinding
 	for _, fn := range fns {
@@ -584,6 +619,7 @@ func (an *Analyzer) Findings() []*CodeFinding {
 			f.Host = s.host
 			f.Layers = append([]model.Layer(nil), s.layers...)
 			f.Path = s.path
+			f.Assume = append(f.Assume, s.approx...)
 			all = append(all, f)
 		}
 	}
@@ -704,5 +740,39 @@ func (an *Analyzer) paramFuncs(p *ssa.Parameter, depth int, seen map[*ssa.Parame
 			}
 		}
 	}
+	sortFuncs(out)
 	return out
+}
+
+// sortedFuncs returns the functions of a set in a stable order.
+func sortedFuncs(m map[*ssa.Function]bool) []*ssa.Function {
+	out := make([]*ssa.Function, 0, len(m))
+	for f := range m {
+		out = append(out, f)
+	}
+	sortFuncs(out)
+	return out
+}
+
+// sortFuncs orders functions by position, then by full name. Synthetic
+// functions share position 0, so the name decides.
+func sortFuncs(fs []*ssa.Function) {
+	sort.SliceStable(fs, func(i, j int) bool {
+		if fs[i].Pos() != fs[j].Pos() {
+			return fs[i].Pos() < fs[j].Pos()
+		}
+		return fs[i].String() < fs[j].String()
+	})
+}
+
+func pathLess(a, b []string) bool {
+	if len(a) != len(b) {
+		return len(a) < len(b)
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return a[i] < b[i]
+		}
+	}
+	return false
 }

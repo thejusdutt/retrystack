@@ -36,6 +36,12 @@ func (v valuesFlag) Set(s string) error {
 }
 
 func main() {
+	// Parallel loading and SSA building make the call graph, and so the
+	// findings, vary slightly between runs. One P keeps output identical run
+	// to run; set GOMAXPROCS yourself to trade that for speed.
+	if os.Getenv("GOMAXPROCS") == "" {
+		runtime.GOMAXPROCS(1)
+	}
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
@@ -104,6 +110,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	meta := map[string]any{
 		"packages": an.Stats.Packages, "functions": an.Stats.Functions, "loops": an.Stats.Loops,
 		"retry_regions": an.Stats.Regions, "load_errors": len(an.LoadErrors),
+		"vta_edges": an.Stats.VTAEdges,
 		"elapsed_s": time.Since(start).Seconds(), "sys_mem_mb": ms.Sys >> 20,
 	}
 	switch *format {

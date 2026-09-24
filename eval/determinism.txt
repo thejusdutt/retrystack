@@ -1,0 +1,7 @@
+goclaw 4d342a81, three runs of `retrystack -format json` (GOMAXPROCS unset, so the tool pins 1 P):
+  run 1: 119 findings, vta_edges 760148, 55s
+  run 2: 119 findings, vta_edges 760148, 46s
+  run 3: 119 findings, vta_edges 760145, 44s
+  findings JSON identical across runs: True
+Before pinning (default GOMAXPROCS, BuildSerially on): 125 / 109 / 119 findings in three runs. VTA's edge count also
+varies by 3 edges between runs (760145 vs 760148) even with one P; those edges did not change any finding.
