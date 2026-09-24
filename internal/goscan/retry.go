@@ -175,6 +175,13 @@ func (an *Analyzer) variesPerIteration(call *ssa.Call, l *Loop) bool {
 			if x.Op == token.ARROW {
 				return true
 			}
+		case *ssa.Select:
+			// `case v := <-ch:` inside a select is a receive like any other.
+			for _, st := range x.States {
+				if st.Dir == types.RecvOnly {
+					return true
+				}
+			}
 		case *ssa.Alloc:
 			// A per-iteration variable (Go 1.22 range var whose address is
 			// taken): what is stored into it decides.

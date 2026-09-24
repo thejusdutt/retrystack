@@ -319,3 +319,42 @@ func FailoverCapped3(addrs []string) error {
 	}
 	return last
 }
+
+// SelectWorkerNotRetry: a worker that takes jobs from a channel in a select
+// and logs failures. Each iteration is a new job, not a retry.
+func SelectWorkerNotRetry(ctx context.Context, jobs <-chan string) {
+	for {
+		select {
+		case j := <-jobs:
+			if _, err := http.Get(url + "/" + j); err != nil {
+				continue
+			}
+		case <-ctx.Done():
+			return
+		}
+	}
+}
+
+func parseLocal() error { return nil }
+
+// CallAfterTestedNotRetried: the loop retries parseLocal; the Post after it
+// returns on failure, so the loop is not a retry layer for the Post.
+func CallAfterTestedNotRetried() error {
+	for {
+		if err := parseLocal(); err != nil {
+			continue
+		}
+		if _, err := http.Post(url+"/after", "text/plain", nil); err != nil {
+			return err
+		}
+		return nil
+	}
+}
+
+// doOp passes its callback straight to the wrapper; the wrapper layer must
+// survive (3 attempts).
+func doOp(op func() error) error { return retryDo(3, op) }
+
+func WrapperThroughParam3() error {
+	return doOp(func() error { _, err := http.Get(url + "/param"); return err })
+}

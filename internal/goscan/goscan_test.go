@@ -206,3 +206,20 @@ func findingAt(t *testing.T, an *Analyzer, fn, _ string) *model.Finding {
 	t.Fatalf("no finding anchored in %s", fn)
 	return nil
 }
+
+func TestRound4Fixes(t *testing.T) {
+	an := fixture(t)
+	if rs := regionsOf(an, "SelectWorkerNotRetry"); len(rs) != 0 {
+		t.Errorf("SelectWorkerNotRetry: select receive should vary; got %d regions", len(rs))
+	}
+	for _, f := range an.Findings() {
+		if strings.HasPrefix(f.Path[0], "fix.CallAfterTestedNotRetried") && len(f.Layers) > 0 {
+			t.Errorf("CallAfterTestedNotRetried: Post got a layer from the loop: %+v", f.Layers)
+		}
+	}
+	f := findingAt(t, an, "doOp", "")
+	f.Compute()
+	if f.TotalN != 3 || len(f.Layers) != 1 || f.Layers[0].Kind != model.LayerCodeWrapper {
+		t.Errorf("WrapperThroughParam3: %s, layers %+v", f.Total, f.Layers)
+	}
+}

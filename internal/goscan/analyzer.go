@@ -313,16 +313,54 @@ func (an *Analyzer) layerFor(r *Region, bind map[*ssa.Parameter]ssa.Value, where
 	}
 }
 
-// loopsAround returns the retry regions of fn whose loop contains block b,
+// loopsAround returns the retry regions of fn whose loop re-runs site,
 // outermost first.
-func (an *Analyzer) loopsAround(fn *ssa.Function, b *ssa.BasicBlock) []*Region {
+func (an *Analyzer) loopsAround(fn *ssa.Function, site ssa.Instruction) []*Region {
+	b := site.Block()
 	var out []*Region
 	for _, r := range an.regions[fn] {
-		if r.Loop.Has(b) && r.Wrapper == nil {
+		if r.Loop.Has(b) && r.Wrapper == nil && runsBeforeTested(site, r) {
 			out = append(out, r)
 		}
 	}
 	return out
+}
+
+// runsBeforeTested reports whether site is the region's tested call or runs
+// before it in the same iteration. A call after the tested call is not re-run
+// when the tested call fails, so the loop is not a retry layer for it.
+func runsBeforeTested(site ssa.Instruction, r *Region) bool {
+	t := r.Tested
+	if site == ssa.Instruction(t) {
+		return true
+	}
+	b := site.Block()
+	if b == t.Block() {
+		for _, in := range b.Instrs {
+			if in == site {
+				return true
+			}
+			if in == ssa.Instruction(t) {
+				return false
+			}
+		}
+	}
+	// Does control go from site to the tested call without passing the header?
+	seen := map[*ssa.BasicBlock]bool{}
+	stack := append([]*ssa.BasicBlock(nil), b.Succs...)
+	for len(stack) > 0 {
+		x := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		if seen[x] || !r.Loop.Has(x) || x == r.Loop.Header {
+			continue
+		}
+		seen[x] = true
+		if x == t.Block() {
+			return true
+		}
+		stack = append(stack, x.Succs...)
+	}
+	return false
 }
 
 func (an *Analyzer) wrapperRegion(fn *ssa.Function) *Region {
@@ -446,7 +484,7 @@ func (an *Analyzer) summarize(fn *ssa.Function, depth int) []summary {
 		case *ssa.Go, *ssa.Defer:
 			continue // failure there does not come back to a loop here
 		}
-		around := an.loopsAround(fn, site.Block())
+		around := an.loopsAround(fn, site)
 		var outer []model.Layer
 		for _, r := range around {
 			outer = append(outer, an.layerFor(r, nil, an.pos(loopPos(r.Loop))))
@@ -517,8 +555,19 @@ func (an *Analyzer) wrapperCall(caller *ssa.Function, site ssa.CallInstruction, 
 	if idx < 0 || idx >= len(c.Args) {
 		return nil, false
 	}
-	target := funcOf(c.Args[idx])
-	if target == nil {
+	var targets []*ssa.Function
+	note := ""
+	if f := funcOf(c.Args[idx]); f != nil {
+		targets = []*ssa.Function{f}
+	} else if q, ok := c.Args[idx].(*ssa.Parameter); ok {
+		// The func is passed down from further up (doOp(op) → RetryDo(op)).
+		// Dropping the wrapper here would under-count, so trace it.
+		targets = an.paramFuncs(q, 0, map[*ssa.Parameter]bool{})
+		if len(targets) > 0 {
+			note = fmt.Sprintf("via callback traced through call sites: %d candidates at %s", len(targets), an.pos(site.Pos()))
+		}
+	}
+	if len(targets) == 0 {
 		return nil, false
 	}
 	bind := map[*ssa.Parameter]ssa.Value{}
@@ -531,10 +580,15 @@ func (an *Analyzer) wrapperCall(caller *ssa.Function, site ssa.CallInstruction, 
 	layer.Func = fnName(w)
 	layer.Loop = an.pos(loopPos(wr.Loop))
 	var out []summary
-	for _, s := range an.summarize(target, depth+1) {
-		s.path = append([]string{fnName(caller), fnName(w) + " (retry wrapper)"}, s.path...)
-		s.layers = append([]model.Layer{layer}, s.layers...)
-		out = append(out, s)
+	for _, target := range targets {
+		for _, s := range an.summarize(target, depth+1) {
+			s.path = append([]string{fnName(caller), fnName(w) + " (retry wrapper)"}, s.path...)
+			s.layers = append([]model.Layer{layer}, s.layers...)
+			if note != "" {
+				s.approx = append([]string{note}, s.approx...)
+			}
+			out = append(out, s)
+		}
 	}
 	return out, true
 }
