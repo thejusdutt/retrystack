@@ -51,4 +51,4 @@ No threshold is set in advance for "good". The numbers get reported as they are.
 
 ## Changes after writing this file (before any result)
 
-- 2026-09-24, before the first scan finished: the first run on dagger was spending its 10 minutes downloading modules. `run.sh` now runs `go mod download` first, untimed, so the budget measures the scan. The aborted run produced no output.
+- 2026-09-24, before the first scan finished: the first run on dagger was spending its 10 minutes downloading modules. `run.sh` now runs `go mod download` first, untimed, so the budget measures the scan. The aborted run produced no findings; its two lines in runs.txt (dagger stopped by hand at 131 s, kratos clone interrupted) were removed.
