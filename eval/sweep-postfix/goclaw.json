@@ -1,0 +1,5407 @@
+{
+  "findings": [
+    {
+      "anchor": "cmd/gateway_agents.go:403",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "cmd/gateway_agents.go:411",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "per_try_timeout": 2000000000,
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "cmd/gateway_agents.go:403",
+          "func": "cmd.registerVieNeuIfHealthyWith"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "cmd.registerVieNeuIfHealthyWith"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/audio/elevenlabs/client.go:48",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "discord.Channel).Send",
+        "audio.Manager).AutoApplyToText",
+        "audio.Manager).MaybeApply",
+        "elevenlabs.TTSProvider).Synthesize",
+        "elevenlabs.client).postJSON"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "via interface/func value: 6 candidates at internal/audio/manager_auto.go:111",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/audio/elevenlabs/client.go:48",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len((*Manager).orderedTTSChain(m))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/audio/manager.go:313",
+          "func": "audio.Manager).SynthesizeWithFallbackAdapted"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "discord.Channel).Send",
+        "audio.Manager).AutoApplyToText",
+        "audio.Manager).MaybeApply",
+        "audio.Manager).SynthesizeWithFallbackAdapted",
+        "elevenlabs.TTSProvider).Synthesize",
+        "elevenlabs.client).postJSON"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "via interface/func value: 6 candidates at internal/audio/manager.go:327",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/audio/gemini/client.go:50",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "discord.Channel).Send",
+        "audio.Manager).AutoApplyToText",
+        "audio.Manager).MaybeApply",
+        "gemini.Provider).Synthesize",
+        "gemini.Provider).requestAudio",
+        "gemini.client).post"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "via interface/func value: 6 candidates at internal/audio/manager_auto.go:111",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/audio/gemini/client.go:50",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len((*Manager).orderedTTSChain(m))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/audio/manager.go:313",
+          "func": "audio.Manager).SynthesizeWithFallbackAdapted"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "discord.Channel).Send",
+        "audio.Manager).AutoApplyToText",
+        "audio.Manager).MaybeApply",
+        "audio.Manager).SynthesizeWithFallbackAdapted",
+        "gemini.Provider).Synthesize",
+        "gemini.Provider).requestAudio",
+        "gemini.client).post"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "via interface/func value: 6 candidates at internal/audio/manager.go:327",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/audio/minimax/tts.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "discord.Channel).Send",
+        "audio.Manager).AutoApplyToText",
+        "audio.Manager).MaybeApply",
+        "minimax.Provider).Synthesize"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "via interface/func value: 6 candidates at internal/audio/manager_auto.go:111",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/audio/minimax/tts.go:206",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len((*Manager).orderedTTSChain(m))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/audio/manager.go:313",
+          "func": "audio.Manager).SynthesizeWithFallbackAdapted"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "discord.Channel).Send",
+        "audio.Manager).AutoApplyToText",
+        "audio.Manager).MaybeApply",
+        "audio.Manager).SynthesizeWithFallbackAdapted",
+        "minimax.Provider).Synthesize"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "via interface/func value: 6 candidates at internal/audio/manager.go:327",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/audio/openai/tts.go:105",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "discord.Channel).Send",
+        "audio.Manager).AutoApplyToText",
+        "audio.Manager).MaybeApply",
+        "openai.Provider).Synthesize"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "via interface/func value: 6 candidates at internal/audio/manager_auto.go:111",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/audio/openai/tts.go:105",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len((*Manager).orderedTTSChain(m))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/audio/manager.go:313",
+          "func": "audio.Manager).SynthesizeWithFallbackAdapted"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "discord.Channel).Send",
+        "audio.Manager).AutoApplyToText",
+        "audio.Manager).MaybeApply",
+        "audio.Manager).SynthesizeWithFallbackAdapted",
+        "openai.Provider).Synthesize"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "via interface/func value: 6 candidates at internal/audio/manager.go:327",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/audio/vieneu/client.go:42",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "2",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "internal/audio/vieneu/client.go:34",
+          "func": "vieneu.client).postJSON"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "discord.Channel).Send",
+        "audio.Manager).AutoApplyToText",
+        "audio.Manager).MaybeApply",
+        "vieneu.Provider).Synthesize",
+        "vieneu.client).postJSON"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "via interface/func value: 6 candidates at internal/audio/manager_auto.go:111",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/audio/vieneu/client.go:42",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len((*Manager).orderedTTSChain(m))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/audio/manager.go:313",
+          "func": "audio.Manager).SynthesizeWithFallbackAdapted"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "2",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "internal/audio/vieneu/client.go:34",
+          "func": "vieneu.client).postJSON"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "discord.Channel).Send",
+        "audio.Manager).AutoApplyToText",
+        "audio.Manager).MaybeApply",
+        "audio.Manager).SynthesizeWithFallbackAdapted",
+        "vieneu.Provider).Synthesize",
+        "vieneu.client).postJSON"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "via interface/func value: 6 candidates at internal/audio/manager.go:327",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/facebook/graph_api.go:221",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/facebook/graph_api.go:193",
+          "func": "facebook.GraphClient).doRequest"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "facebook.Channel).Send",
+        "facebook.GraphClient).ReplyToComment",
+        "facebook.GraphClient).doRequest"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/feishu/larkclient.go:147",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "feishu.Channel).Send",
+        "feishu.Channel).sendMarkdownCard",
+        "feishu.Channel).deliverMessage",
+        "feishu.LarkClient).ReplyMessage",
+        "feishu.LarkClient).doJSON",
+        "feishu.LarkClient).doJSONOnce"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/feishu/larkclient.go:241",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "feishu.Channel).Send",
+        "feishu.Channel).sendMediaAttachment",
+        "feishu.Channel).uploadFile",
+        "feishu.LarkClient).UploadFile",
+        "feishu.LarkClient).doMultipart"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/feishu/larkclient.go:65",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "feishu.Channel).Send",
+        "feishu.Channel).sendMediaAttachment",
+        "feishu.Channel).uploadFile",
+        "feishu.LarkClient).UploadFile",
+        "feishu.LarkClient).doMultipart",
+        "feishu.LarkClient).getToken"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/pancake/api_client.go:145",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "pancake.Channel).Send",
+        "pancake.Channel).sendInboxReply",
+        "pancake.Channel).handleMediaAttachments",
+        "pancake.Channel).uploadMediaFile",
+        "pancake.APIClient).UploadMedia"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/pancake/api_client.go:242",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "pancake.Channel).Send",
+        "pancake.Channel).sendCommentReply",
+        "pancake.APIClient).ReplyComment",
+        "pancake.APIClient).doRequest"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/zalo/bot/api.go:41",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "bot.Channel).Send",
+        "bot.Channel).sendPhoto",
+        "bot.Channel).callAPI",
+        "bot.Channel).callAPIWith"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/zalo/oa/api.go:185",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "oa.Channel).Send",
+        "oa.Channel).SendFile",
+        "oa.Channel).uploadFile",
+        "oa.Client).apiPostMultipart",
+        "oa.doRequest"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/zalo/oa/api.go:185",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "2",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/zalo/oa/send.go:188",
+          "func": "oa.Channel).post"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "oa.Channel).Send",
+        "oa.Channel).SendFile",
+        "oa.Channel).post",
+        "oa.Client).apiPost",
+        "oa.Client).do",
+        "oa.doRequest"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/zalo/personal/protocol/group_members.go:141",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "bot.Channel).Send",
+        "mentions.ParseMarkers",
+        "personal.Channel).parseOutboundMentions$1",
+        "personal.Channel).LookupGroupMember",
+        "protocol.FetchGroupMembers",
+        "protocol.fetchMemberProfiles",
+        "protocol.fetchProfilesBatch"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "via interface/func value: 3 candidates at internal/channels/mentions/parser.go:63",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/zalo/personal/protocol/group_members.go:56",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "bot.Channel).Send",
+        "mentions.ParseMarkers",
+        "personal.Channel).parseOutboundMentions$1",
+        "personal.Channel).LookupGroupMember",
+        "protocol.FetchGroupMembers",
+        "protocol.fetchGroupMemberIDs"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "via interface/func value: 3 candidates at internal/channels/mentions/parser.go:63",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/zalo/personal/protocol/send.go:341",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "personal.Channel).Send",
+        "personal.Channel).sendChunkedText",
+        "personal.Channel).sendChunkWithFallbacks",
+        "protocol.SendMessageWithOptions"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/zalo/personal/protocol/send_file.go:127",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "personal.Channel).Send",
+        "personal.Channel).sendMediaBestEffort",
+        "personal.Channel).sendFile",
+        "protocol.SendFile"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/zalo/personal/protocol/send_image.go:117",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "personal.Channel).Send",
+        "personal.Channel).sendMediaBestEffort",
+        "personal.Channel).sendImage",
+        "protocol.SendImage"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/zalo/personal/protocol/send_voice.go:75",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "personal.Channel).Send",
+        "personal.Channel).sendMediaBestEffort",
+        "personal.Channel).sendVoice",
+        "protocol.SendVoice"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/dispatch.go:30",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/memory/embeddings.go:197",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/dispatch.go:30",
+          "func": "channels.Manager).dispatchOutbound"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "channels.Manager).dispatchOutbound",
+        "whatsapp.Channel).Send",
+        "whatsapp.Channel).recordMessagePreview",
+        "pg.PGEpisodicStore).Create",
+        "memory.OpenAIEmbeddingProvider).Embed"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 10 candidates at internal/channels/dispatch.go:100",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/feishu/larkws.go:124",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/audio/elevenlabs/stt.go:121",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/channels/feishu/larkws.go:124",
+          "func": "feishu.WSClient).connectAndRun"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len((*Manager).resolveSTTChain(m, ctx))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/audio/manager_stt.go:24",
+          "func": "audio.Manager).Transcribe"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "feishu.WSClient).connectAndRun",
+        "feishu.WSClient).receiveLoop",
+        "feishu.WSClient).handleFrame",
+        "feishu.wsEventAdapter).HandleEvent",
+        "feishu.Channel).handleMessageEvent",
+        "audio.Manager).Transcribe",
+        "elevenlabs.STTProvider).Transcribe"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at internal/audio/manager_stt.go:31",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/feishu/larkws.go:124",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/feishu/larkclient.go:147",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/channels/feishu/larkws.go:124",
+          "func": "feishu.WSClient).connectAndRun"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "feishu.WSClient).connectAndRun",
+        "feishu.WSClient).receiveLoop",
+        "feishu.WSClient).handleFrame",
+        "feishu.wsEventAdapter).HandleEvent",
+        "feishu.Channel).handleMessageEvent",
+        "feishu.Channel).fetchReplyContext",
+        "feishu.LarkClient).GetMessage",
+        "feishu.LarkClient).doJSON",
+        "feishu.LarkClient).doJSONOnce"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/feishu/larkws.go:124",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/feishu/larkclient.go:173",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/channels/feishu/larkws.go:124",
+          "func": "feishu.WSClient).connectAndRun"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "feishu.WSClient).connectAndRun",
+        "feishu.WSClient).receiveLoop",
+        "feishu.WSClient).handleFrame",
+        "feishu.wsEventAdapter).HandleEvent",
+        "feishu.Channel).handleMessageEvent",
+        "feishu.Channel).resolveMediaFromMessage",
+        "feishu.Channel).downloadMessageResource",
+        "feishu.LarkClient).DownloadMessageResource",
+        "feishu.LarkClient).doDownload"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/feishu/larkws.go:124",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/feishu/larkclient.go:65",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/channels/feishu/larkws.go:124",
+          "func": "feishu.WSClient).connectAndRun"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "feishu.WSClient).connectAndRun",
+        "feishu.WSClient).receiveLoop",
+        "feishu.WSClient).handleFrame",
+        "feishu.wsEventAdapter).HandleEvent",
+        "feishu.Channel).handleMessageEvent",
+        "feishu.Channel).fetchReplyContext",
+        "feishu.LarkClient).GetMessage",
+        "feishu.LarkClient).doJSON",
+        "feishu.LarkClient).doJSONOnce",
+        "feishu.LarkClient).getToken"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/feishu/larkws.go:124",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/feishu/larkws.go:198",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/channels/feishu/larkws.go:124",
+          "func": "feishu.WSClient).connectAndRun"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "feishu.WSClient).connectAndRun",
+        "feishu.WSClient).getWSEndpoint"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/feishu/larkws.go:124",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/media/stt_client.go:127",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/channels/feishu/larkws.go:124",
+          "func": "feishu.WSClient).connectAndRun"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len((*Manager).resolveSTTChain(m, ctx))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/audio/manager_stt.go:24",
+          "func": "audio.Manager).Transcribe"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "unresolved": true,
+      "path": [
+        "feishu.WSClient).connectAndRun",
+        "feishu.WSClient).receiveLoop",
+        "feishu.WSClient).handleFrame",
+        "feishu.wsEventAdapter).HandleEvent",
+        "feishu.Channel).handleMessageEvent",
+        "audio.Manager).Transcribe",
+        "audio.legacyBridgeSTTProvider).Transcribe",
+        "media.TranscribeAudio"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at internal/audio/manager_stt.go:31",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/zalo/bot/poll.go:26",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/zalo/bot/api.go:41",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/channels/zalo/bot/poll.go:26",
+          "func": "bot.Channel).pollLoop"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "bot.Channel).pollLoop",
+        "bot.Channel).getUpdates",
+        "bot.Channel).callAPIWith"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/channels/zalo/oa/poll_loop.go:34",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/channels/zalo/oa/api.go:185",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "per_try_timeout": 45000000000,
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "internal/channels/zalo/oa/poll_loop.go:34",
+          "func": "oa.Channel).runPollLoop"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "oa.Channel).runPollLoop",
+        "oa.Channel).pollOnce",
+        "oa.Channel).listRecentChatRetryAuth",
+        "oa.Channel).listRecentChat",
+        "oa.Client).apiGet",
+        "oa.Client).do",
+        "oa.doRequest"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/store/pg/knowledge_graph_embedding.go:34",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/memory/embeddings.go:197",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/store/pg/knowledge_graph_embedding.go:34",
+          "func": "pg.PGKnowledgeGraphStore).BackfillKGEmbeddings"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "pg.PGKnowledgeGraphStore).BackfillKGEmbeddings",
+        "memory.OpenAIEmbeddingProvider).Embed"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/vault/enrich_classify.go:59",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/vault/enrich_classify.go:59",
+          "func": "vault.EnrichWorker).classifyLinks"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/vault/enrich_worker.go:510",
+          "func": "vault.EnrichWorker).chatWithRetry"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "vault.EnrichWorker).classifyLinks",
+        "vault.EnrichWorker).callClassifyWithRetry",
+        "vault.EnrichWorker).chatWithRetry",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 6 candidates at internal/vault/enrich_worker.go:518",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/vault/enrich_classify.go:59",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/anthropic.go:188",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/vault/enrich_classify.go:59",
+          "func": "vault.EnrichWorker).classifyLinks"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/vault/enrich_worker.go:510",
+          "func": "vault.EnrichWorker).chatWithRetry"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/anthropic.go:141",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.ChatResponse]"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "vault.EnrichWorker).classifyLinks",
+        "vault.EnrichWorker).callClassifyWithRetry",
+        "vault.EnrichWorker).chatWithRetry",
+        "providers.AnthropicProvider).Chat",
+        "providers.ChatResponse] (retry wrapper)",
+        "providers.AnthropicProvider).Chat$1",
+        "providers.AnthropicProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 6 candidates at internal/vault/enrich_worker.go:518",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/vault/enrich_classify.go:59",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/vault/enrich_classify.go:59",
+          "func": "vault.EnrichWorker).classifyLinks"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/vault/enrich_worker.go:510",
+          "func": "vault.EnrichWorker).chatWithRetry"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "vault.EnrichWorker).classifyLinks",
+        "vault.EnrichWorker).callClassifyWithRetry",
+        "vault.EnrichWorker).chatWithRetry",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "via interface/func value: 6 candidates at internal/vault/enrich_worker.go:518",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/create_video.go:170",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/tools/create_video_byteplus.go:115",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/create_video.go:170",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "300",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/create_video_byteplus.go:104",
+          "func": "tools.bytePlusVideoPollTask"
+        }
+      ],
+      "attempts": "300 with seen defaults, depends on max_retries",
+      "attempts_n": 300,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.CreateVideoTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.CreateVideoTool).callProvider$bound",
+        "tools.CreateVideoTool).callProvider",
+        "tools.callBytePlusVideoGen",
+        "tools.bytePlusVideoPollTask"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/create_video.go:170",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/tools/create_video_gemini.go:110",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/create_video.go:170",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "40",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/create_video_gemini.go:99",
+          "func": "tools.CreateVideoTool).callGeminiVideoGen"
+        }
+      ],
+      "attempts": "40 with seen defaults, depends on max_retries",
+      "attempts_n": 40,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.CreateVideoTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.CreateVideoTool).callProvider$bound",
+        "tools.CreateVideoTool).callProvider",
+        "tools.CreateVideoTool).callGeminiVideoGen"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/create_video.go:170",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/tools/create_video_minimax.go:111",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/create_video.go:170",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "40",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/create_video_minimax.go:100",
+          "func": "tools.callMinimaxVideoGen"
+        }
+      ],
+      "attempts": "40 with seen defaults, depends on max_retries",
+      "attempts_n": 40,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.CreateVideoTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.CreateVideoTool).callProvider$bound",
+        "tools.CreateVideoTool).callProvider",
+        "tools.callMinimaxVideoGen"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/create_video.go:170",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/tools/create_video_dashscope.go:137",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/create_video.go:170",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "30",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/create_video_dashscope.go:126",
+          "func": "tools.dashScopeVideoPollTask"
+        }
+      ],
+      "attempts": "30 with seen defaults, depends on max_retries",
+      "attempts_n": 30,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.CreateVideoTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.CreateVideoTool).callProvider$bound",
+        "tools.CreateVideoTool).callProvider",
+        "tools.callDashScopeVideoGen",
+        "tools.dashScopeVideoPollTask"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_audio.go:114",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/tools/gemini_file_api.go:118",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_audio.go:114",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "30",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/gemini_file_api.go:107",
+          "func": "tools.geminiFilePoll"
+        }
+      ],
+      "attempts": "30 with seen defaults, depends on max_retries",
+      "attempts_n": 30,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadAudioTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadAudioTool).callProvider$bound",
+        "tools.ReadAudioTool).callProvider",
+        "tools.geminiFileAPICall",
+        "tools.geminiFilePoll"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_video.go:114",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/tools/gemini_file_api.go:118",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_video.go:114",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "30",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/gemini_file_api.go:107",
+          "func": "tools.geminiFilePoll"
+        }
+      ],
+      "attempts": "30 with seen defaults, depends on max_retries",
+      "attempts_n": 30,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadVideoTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadVideoTool).callProvider$bound",
+        "tools.ReadVideoTool).callProvider",
+        "tools.geminiFileAPICall",
+        "tools.geminiFilePoll"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/eventbus/bus_impl.go:145",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/anthropic.go:188",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "internal/eventbus/bus_impl.go:145",
+          "func": "eventbus.busImpl).callWithRetry"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/anthropic.go:141",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.ChatResponse]"
+        }
+      ],
+      "attempts": "9",
+      "attempts_n": 9,
+      "bounded": true,
+      "path": [
+        "eventbus.busImpl).callWithRetry",
+        "eventbus.busImpl).safeCall",
+        "hooks.SubscribeDelegateEvents$1",
+        "hooks.stdDispatcher).Fire",
+        "hooks.stdDispatcher).runSync",
+        "hooks.stdDispatcher).runOne",
+        "handlers.PromptHandler).Execute",
+        "providers.AnthropicProvider).Chat",
+        "providers.ChatResponse] (retry wrapper)",
+        "providers.AnthropicProvider).Chat$1",
+        "providers.AnthropicProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 11 candidates at internal/eventbus/bus_impl.go:166",
+        "via interface/func value: 4 candidates at internal/hooks/dispatcher.go:394",
+        "via interface/func value: 6 candidates at internal/hooks/handlers/prompt.go:158",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/subagent_exec.go:244",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.SubagentConfig.MaxRetries(config maxRetries; seen 3)",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/subagent_exec.go:244",
+          "func": "tools.SubagentManager).executeTask"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "9 with seen defaults, depends on maxRetries",
+      "attempts_n": 9,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.SubagentManager).executeTask",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 6 candidates at internal/tools/subagent_exec.go:259",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/subagent_exec.go:244",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/anthropic.go:188",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.SubagentConfig.MaxRetries(config maxRetries; seen 3)",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/subagent_exec.go:244",
+          "func": "tools.SubagentManager).executeTask"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/anthropic.go:141",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.ChatResponse]"
+        }
+      ],
+      "attempts": "9 with seen defaults, depends on maxRetries",
+      "attempts_n": 9,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.SubagentManager).executeTask",
+        "providers.AnthropicProvider).Chat",
+        "providers.ChatResponse] (retry wrapper)",
+        "providers.AnthropicProvider).Chat$1",
+        "providers.AnthropicProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 6 candidates at internal/tools/subagent_exec.go:259",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/subagent_exec.go:244",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.SubagentConfig.MaxRetries(config maxRetries; seen 3)",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/subagent_exec.go:244",
+          "func": "tools.SubagentManager).executeTask"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "9 with seen defaults, depends on maxRetries",
+      "attempts_n": 9,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.SubagentManager).executeTask",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 6 candidates at internal/tools/subagent_exec.go:259",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/vault/enrich_worker.go:510",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/vault/enrich_worker.go:510",
+          "func": "vault.EnrichWorker).chatWithRetry"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "9",
+      "attempts_n": 9,
+      "bounded": true,
+      "path": [
+        "vault.EnrichWorker).chatWithRetry",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 6 candidates at internal/vault/enrich_worker.go:518",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/vault/enrich_worker.go:510",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/anthropic.go:188",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/vault/enrich_worker.go:510",
+          "func": "vault.EnrichWorker).chatWithRetry"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/anthropic.go:141",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.ChatResponse]"
+        }
+      ],
+      "attempts": "9",
+      "attempts_n": 9,
+      "bounded": true,
+      "path": [
+        "vault.EnrichWorker).chatWithRetry",
+        "providers.AnthropicProvider).Chat",
+        "providers.ChatResponse] (retry wrapper)",
+        "providers.AnthropicProvider).Chat$1",
+        "providers.AnthropicProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 6 candidates at internal/vault/enrich_worker.go:518",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/vault/enrich_worker.go:510",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/vault/enrich_worker.go:510",
+          "func": "vault.EnrichWorker).chatWithRetry"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "9",
+      "attempts_n": 9,
+      "bounded": true,
+      "path": [
+        "vault.EnrichWorker).chatWithRetry",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 6 candidates at internal/vault/enrich_worker.go:518",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/chatgpt_oauth_router.go:85",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:85",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len(orderedProviders())",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ChatGPTOAuthRouter).Chat",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).Chat$1",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:86",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/chatgpt_oauth_router.go:85",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/anthropic.go:188",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:85",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/anthropic.go:141",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.ChatResponse]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len(orderedProviders())",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ChatGPTOAuthRouter).Chat",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).Chat$1",
+        "providers.AnthropicProvider).Chat",
+        "providers.ChatResponse] (retry wrapper)",
+        "providers.AnthropicProvider).Chat$1",
+        "providers.AnthropicProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:86",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/chatgpt_oauth_router.go:85",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:85",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len(orderedProviders())",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ChatGPTOAuthRouter).Chat",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).Chat$1",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:86",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/chatgpt_oauth_router.go:91",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:91",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len(orderedProviders())",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ChatGPTOAuthRouter).ChatStream",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).ChatStream$1",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:92",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/chatgpt_oauth_router.go:91",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/anthropic.go:188",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:91",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/anthropic_stream.go:23",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len(orderedProviders())",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ChatGPTOAuthRouter).ChatStream",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).ChatStream$1",
+        "providers.AnthropicProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.AnthropicProvider).ChatStream$1",
+        "providers.AnthropicProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:92",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/chatgpt_oauth_router.go:91",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:91",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len(orderedProviders())",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ChatGPTOAuthRouter).ChatStream",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).ChatStream$1",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:92",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/chatgpt_oauth_router.go:91",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/openai_http.go:49",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:91",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/openai_chat.go:71",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len(orderedProviders())",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ChatGPTOAuthRouter).ChatStream",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).ChatStream$1",
+        "providers.OpenAIProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.OpenAIProvider).ChatStream$1",
+        "providers.OpenAIProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:92",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/chatgpt_oauth_router.go:91",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/openai_http.go:49",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:91",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/openai_chat.go:79",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len(orderedProviders())",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ChatGPTOAuthRouter).ChatStream",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).ChatStream$1",
+        "providers.OpenAIProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.OpenAIProvider).ChatStream$2",
+        "providers.OpenAIProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:92",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/chatgpt_oauth_router_image.go:37",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router_image.go:37",
+          "func": "providers.ChatGPTOAuthRouter).GenerateImage"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex_native_image.go:41",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len(orderedProviders())",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ChatGPTOAuthRouter).GenerateImage",
+        "providers.CodexProvider).GenerateImage",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).GenerateImage$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/chatgpt_oauth_router_image.go:37",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router_image.go:37",
+          "func": "providers.ChatGPTOAuthRouter).GenerateImage"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex_native_image.go:41",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len(orderedProviders())",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ChatGPTOAuthRouter).GenerateImage",
+        "providers.CodexProvider).GenerateImage",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).GenerateImage$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/model_fallback.go:60",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/model_fallback.go:60",
+          "loop": "internal/providers/model_fallback.go:91",
+          "func": "providers.ModelFallbackProvider).runOrdered"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:85",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len((*ModelFallbackProvider).orderedCandidates(p, t2))*len(orderedProviders())",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ModelFallbackProvider).Chat",
+        "providers.ModelFallbackProvider).runOrdered (retry wrapper)",
+        "providers.ModelFallbackProvider).Chat$1",
+        "providers.ChatGPTOAuthRouter).Chat",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).Chat$1",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/providers/model_fallback.go:63",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:86",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/model_fallback.go:60",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/model_fallback.go:60",
+          "loop": "internal/providers/model_fallback.go:91",
+          "func": "providers.ModelFallbackProvider).runOrdered"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ModelFallbackProvider).Chat",
+        "providers.ModelFallbackProvider).runOrdered (retry wrapper)",
+        "providers.ModelFallbackProvider).Chat$1",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/providers/model_fallback.go:63",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/model_fallback.go:60",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/anthropic.go:188",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/model_fallback.go:60",
+          "loop": "internal/providers/model_fallback.go:91",
+          "func": "providers.ModelFallbackProvider).runOrdered"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/anthropic.go:141",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.ChatResponse]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ModelFallbackProvider).Chat",
+        "providers.ModelFallbackProvider).runOrdered (retry wrapper)",
+        "providers.ModelFallbackProvider).Chat$1",
+        "providers.AnthropicProvider).Chat",
+        "providers.ChatResponse] (retry wrapper)",
+        "providers.AnthropicProvider).Chat$1",
+        "providers.AnthropicProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/providers/model_fallback.go:63",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/model_fallback.go:60",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/anthropic.go:188",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/model_fallback.go:60",
+          "loop": "internal/providers/model_fallback.go:91",
+          "func": "providers.ModelFallbackProvider).runOrdered"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:85",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/anthropic.go:141",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.ChatResponse]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len((*ModelFallbackProvider).orderedCandidates(p, t2))*len(orderedProviders())",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ModelFallbackProvider).Chat",
+        "providers.ModelFallbackProvider).runOrdered (retry wrapper)",
+        "providers.ModelFallbackProvider).Chat$1",
+        "providers.ChatGPTOAuthRouter).Chat",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).Chat$1",
+        "providers.AnthropicProvider).Chat",
+        "providers.ChatResponse] (retry wrapper)",
+        "providers.AnthropicProvider).Chat$1",
+        "providers.AnthropicProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/providers/model_fallback.go:63",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:86",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/model_fallback.go:60",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/model_fallback.go:60",
+          "loop": "internal/providers/model_fallback.go:91",
+          "func": "providers.ModelFallbackProvider).runOrdered"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:85",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len((*ModelFallbackProvider).orderedCandidates(p, t2))*len(orderedProviders())",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ModelFallbackProvider).Chat",
+        "providers.ModelFallbackProvider).runOrdered (retry wrapper)",
+        "providers.ModelFallbackProvider).Chat$1",
+        "providers.ChatGPTOAuthRouter).Chat",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).Chat$1",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/providers/model_fallback.go:63",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:86",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/model_fallback.go:60",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/model_fallback.go:60",
+          "loop": "internal/providers/model_fallback.go:91",
+          "func": "providers.ModelFallbackProvider).runOrdered"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ModelFallbackProvider).Chat",
+        "providers.ModelFallbackProvider).runOrdered (retry wrapper)",
+        "providers.ModelFallbackProvider).Chat$1",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/providers/model_fallback.go:63",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/model_fallback.go:68",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/model_fallback.go:68",
+          "loop": "internal/providers/model_fallback.go:91",
+          "func": "providers.ModelFallbackProvider).runOrdered"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:91",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len((*ModelFallbackProvider).orderedCandidates(p, t2))*len(orderedProviders())",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ModelFallbackProvider).ChatStream",
+        "providers.ModelFallbackProvider).runOrdered (retry wrapper)",
+        "providers.ModelFallbackProvider).ChatStream$1",
+        "providers.ChatGPTOAuthRouter).ChatStream",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).ChatStream$1",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/providers/model_fallback.go:72",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:92",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/model_fallback.go:68",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/model_fallback.go:68",
+          "loop": "internal/providers/model_fallback.go:91",
+          "func": "providers.ModelFallbackProvider).runOrdered"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ModelFallbackProvider).ChatStream",
+        "providers.ModelFallbackProvider).runOrdered (retry wrapper)",
+        "providers.ModelFallbackProvider).ChatStream$1",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/providers/model_fallback.go:72",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/model_fallback.go:68",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/anthropic.go:188",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/model_fallback.go:68",
+          "loop": "internal/providers/model_fallback.go:91",
+          "func": "providers.ModelFallbackProvider).runOrdered"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/anthropic_stream.go:23",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ModelFallbackProvider).ChatStream",
+        "providers.ModelFallbackProvider).runOrdered (retry wrapper)",
+        "providers.ModelFallbackProvider).ChatStream$1",
+        "providers.AnthropicProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.AnthropicProvider).ChatStream$1",
+        "providers.AnthropicProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/providers/model_fallback.go:72",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/model_fallback.go:68",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/anthropic.go:188",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/model_fallback.go:68",
+          "loop": "internal/providers/model_fallback.go:91",
+          "func": "providers.ModelFallbackProvider).runOrdered"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:91",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/anthropic_stream.go:23",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len((*ModelFallbackProvider).orderedCandidates(p, t2))*len(orderedProviders())",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ModelFallbackProvider).ChatStream",
+        "providers.ModelFallbackProvider).runOrdered (retry wrapper)",
+        "providers.ModelFallbackProvider).ChatStream$1",
+        "providers.ChatGPTOAuthRouter).ChatStream",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).ChatStream$1",
+        "providers.AnthropicProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.AnthropicProvider).ChatStream$1",
+        "providers.AnthropicProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/providers/model_fallback.go:72",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:92",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/model_fallback.go:68",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/model_fallback.go:68",
+          "loop": "internal/providers/model_fallback.go:91",
+          "func": "providers.ModelFallbackProvider).runOrdered"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:91",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len((*ModelFallbackProvider).orderedCandidates(p, t2))*len(orderedProviders())",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ModelFallbackProvider).ChatStream",
+        "providers.ModelFallbackProvider).runOrdered (retry wrapper)",
+        "providers.ModelFallbackProvider).ChatStream$1",
+        "providers.ChatGPTOAuthRouter).ChatStream",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).ChatStream$1",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/providers/model_fallback.go:72",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:92",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/model_fallback.go:68",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/model_fallback.go:68",
+          "loop": "internal/providers/model_fallback.go:91",
+          "func": "providers.ModelFallbackProvider).runOrdered"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ModelFallbackProvider).ChatStream",
+        "providers.ModelFallbackProvider).runOrdered (retry wrapper)",
+        "providers.ModelFallbackProvider).ChatStream$1",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/providers/model_fallback.go:72",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/model_fallback.go:68",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/openai_http.go:49",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/model_fallback.go:68",
+          "loop": "internal/providers/model_fallback.go:91",
+          "func": "providers.ModelFallbackProvider).runOrdered"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:91",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/openai_chat.go:71",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len((*ModelFallbackProvider).orderedCandidates(p, t2))*len(orderedProviders())",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ModelFallbackProvider).ChatStream",
+        "providers.ModelFallbackProvider).runOrdered (retry wrapper)",
+        "providers.ModelFallbackProvider).ChatStream$1",
+        "providers.ChatGPTOAuthRouter).ChatStream",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).ChatStream$1",
+        "providers.OpenAIProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.OpenAIProvider).ChatStream$1",
+        "providers.OpenAIProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/providers/model_fallback.go:72",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:92",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/model_fallback.go:68",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/openai_http.go:49",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/model_fallback.go:68",
+          "loop": "internal/providers/model_fallback.go:91",
+          "func": "providers.ModelFallbackProvider).runOrdered"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:91",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/openai_chat.go:79",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len((*ModelFallbackProvider).orderedCandidates(p, t2))*len(orderedProviders())",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ModelFallbackProvider).ChatStream",
+        "providers.ModelFallbackProvider).runOrdered (retry wrapper)",
+        "providers.ModelFallbackProvider).ChatStream$1",
+        "providers.ChatGPTOAuthRouter).ChatStream",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).ChatStream$1",
+        "providers.OpenAIProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.OpenAIProvider).ChatStream$2",
+        "providers.OpenAIProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/providers/model_fallback.go:72",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:92",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/model_fallback.go:68",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/openai_http.go:49",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/model_fallback.go:68",
+          "loop": "internal/providers/model_fallback.go:91",
+          "func": "providers.ModelFallbackProvider).runOrdered"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/openai_chat.go:71",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ModelFallbackProvider).ChatStream",
+        "providers.ModelFallbackProvider).runOrdered (retry wrapper)",
+        "providers.ModelFallbackProvider).ChatStream$1",
+        "providers.OpenAIProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.OpenAIProvider).ChatStream$1",
+        "providers.OpenAIProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/providers/model_fallback.go:72",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/providers/model_fallback.go:68",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/openai_http.go:49",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/model_fallback.go:68",
+          "loop": "internal/providers/model_fallback.go:91",
+          "func": "providers.ModelFallbackProvider).runOrdered"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/openai_chat.go:79",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len((*ModelFallbackProvider).orderedCandidates(p, t2))",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "providers.ModelFallbackProvider).ChatStream",
+        "providers.ModelFallbackProvider).runOrdered (retry wrapper)",
+        "providers.ModelFallbackProvider).ChatStream$1",
+        "providers.OpenAIProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.OpenAIProvider).ChatStream$2",
+        "providers.OpenAIProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/providers/model_fallback.go:72",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/store/pg/agents.go:69",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/embedding_openai.go:96",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len(pending)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/store/pg/agents.go:69",
+          "func": "pg.PGAgentStore).BackfillAgentEmbeddings"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/embedding_openai.go:83",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[[][]float32]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on len(pending)",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "pg.PGAgentStore).BackfillAgentEmbeddings",
+        "providers.OpenAIEmbeddingProvider).Embed",
+        "providers.OpenAIEmbeddingProvider).embedBatch",
+        "providers.RetryDo[[][]float32] (retry wrapper)",
+        "providers.OpenAIEmbeddingProvider).embedBatch$1"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via CHA fallback (VTA saw no type): 4 candidates at internal/store/pg/agents.go:75",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/create_image.go:297",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/create_image.go:297",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router_image.go:37",
+          "func": "providers.ChatGPTOAuthRouter).GenerateImage"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex_native_image.go:41",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.runImageGenChain",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.CreateImageTool).callProvider$bound",
+        "tools.CreateImageTool).callProvider",
+        "providers.ChatGPTOAuthRouter).GenerateImage",
+        "providers.CodexProvider).GenerateImage",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).GenerateImage$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at internal/tools/create_image.go:420",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/create_image.go:297",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/create_image.go:297",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex_native_image.go:41",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.runImageGenChain",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.CreateImageTool).callProvider$bound",
+        "tools.CreateImageTool).callProvider",
+        "providers.CodexProvider).GenerateImage",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).GenerateImage$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at internal/tools/create_image.go:420",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/create_image.go:297",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/create_image.go:297",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router_image.go:37",
+          "func": "providers.ChatGPTOAuthRouter).GenerateImage"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex_native_image.go:41",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.runImageGenChain",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.CreateImageTool).callProvider$bound",
+        "tools.CreateImageTool).callProvider",
+        "providers.ChatGPTOAuthRouter).GenerateImage",
+        "providers.CodexProvider).GenerateImage",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).GenerateImage$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at internal/tools/create_image.go:420",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/create_image.go:297",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/create_image.go:297",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex_native_image.go:41",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.runImageGenChain",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.CreateImageTool).callProvider$bound",
+        "tools.CreateImageTool).callProvider",
+        "providers.CodexProvider).GenerateImage",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).GenerateImage$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at internal/tools/create_image.go:420",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/create_image.go:314",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/create_image.go:314",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router_image.go:37",
+          "func": "providers.ChatGPTOAuthRouter).GenerateImage"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex_native_image.go:41",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.runImageGenChain",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.CreateImageTool).callProvider$bound",
+        "tools.CreateImageTool).callProvider",
+        "providers.ChatGPTOAuthRouter).GenerateImage",
+        "providers.CodexProvider).GenerateImage",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).GenerateImage$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at internal/tools/create_image.go:420",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/create_image.go:314",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/create_image.go:314",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex_native_image.go:41",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.runImageGenChain",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.CreateImageTool).callProvider$bound",
+        "tools.CreateImageTool).callProvider",
+        "providers.CodexProvider).GenerateImage",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).GenerateImage$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at internal/tools/create_image.go:420",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/create_image.go:314",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/create_image.go:314",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router_image.go:37",
+          "func": "providers.ChatGPTOAuthRouter).GenerateImage"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex_native_image.go:41",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.runImageGenChain",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.CreateImageTool).callProvider$bound",
+        "tools.CreateImageTool).callProvider",
+        "providers.ChatGPTOAuthRouter).GenerateImage",
+        "providers.CodexProvider).GenerateImage",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).GenerateImage$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at internal/tools/create_image.go:420",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/create_image.go:314",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/create_image.go:314",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex_native_image.go:41",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.runImageGenChain",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.CreateImageTool).callProvider$bound",
+        "tools.CreateImageTool).callProvider",
+        "providers.CodexProvider).GenerateImage",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).GenerateImage$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at internal/tools/create_image.go:420",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_audio.go:114",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_audio.go:114",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:85",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadAudioTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadAudioTool).callProvider$bound",
+        "tools.ReadAudioTool).callProvider",
+        "providers.ChatGPTOAuthRouter).Chat",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).Chat$1",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_audio_resolve.go:132",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:86",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_audio.go:114",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_audio.go:114",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadAudioTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadAudioTool).callProvider$bound",
+        "tools.ReadAudioTool).callProvider",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_audio_resolve.go:132",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_audio.go:114",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/anthropic.go:188",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_audio.go:114",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/anthropic.go:141",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.ChatResponse]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadAudioTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadAudioTool).callProvider$bound",
+        "tools.ReadAudioTool).callProvider",
+        "providers.AnthropicProvider).Chat",
+        "providers.ChatResponse] (retry wrapper)",
+        "providers.AnthropicProvider).Chat$1",
+        "providers.AnthropicProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_audio_resolve.go:132",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_audio.go:114",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/anthropic.go:188",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_audio.go:114",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:85",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/anthropic.go:141",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.ChatResponse]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadAudioTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadAudioTool).callProvider$bound",
+        "tools.ReadAudioTool).callProvider",
+        "providers.ChatGPTOAuthRouter).Chat",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).Chat$1",
+        "providers.AnthropicProvider).Chat",
+        "providers.ChatResponse] (retry wrapper)",
+        "providers.AnthropicProvider).Chat$1",
+        "providers.AnthropicProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_audio_resolve.go:132",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:86",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_audio.go:114",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_audio.go:114",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:85",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadAudioTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadAudioTool).callProvider$bound",
+        "tools.ReadAudioTool).callProvider",
+        "providers.ChatGPTOAuthRouter).Chat",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).Chat$1",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_audio_resolve.go:132",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:86",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_audio.go:114",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_audio.go:114",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadAudioTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadAudioTool).callProvider$bound",
+        "tools.ReadAudioTool).callProvider",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_audio_resolve.go:132",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_document.go:150",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_document.go:150",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:85",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadDocumentTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadDocumentTool).callProvider$bound",
+        "tools.ReadDocumentTool).callProvider",
+        "providers.ChatGPTOAuthRouter).Chat",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).Chat$1",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_document_resolve.go:110",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:86",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_document.go:150",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_document.go:150",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadDocumentTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadDocumentTool).callProvider$bound",
+        "tools.ReadDocumentTool).callProvider",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_document_resolve.go:110",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_document.go:150",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/anthropic.go:188",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_document.go:150",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/anthropic.go:141",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.ChatResponse]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadDocumentTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadDocumentTool).callProvider$bound",
+        "tools.ReadDocumentTool).callProvider",
+        "providers.AnthropicProvider).Chat",
+        "providers.ChatResponse] (retry wrapper)",
+        "providers.AnthropicProvider).Chat$1",
+        "providers.AnthropicProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_document_resolve.go:110",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_document.go:150",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/anthropic.go:188",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_document.go:150",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:85",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/anthropic.go:141",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.ChatResponse]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadDocumentTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadDocumentTool).callProvider$bound",
+        "tools.ReadDocumentTool).callProvider",
+        "providers.ChatGPTOAuthRouter).Chat",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).Chat$1",
+        "providers.AnthropicProvider).Chat",
+        "providers.ChatResponse] (retry wrapper)",
+        "providers.AnthropicProvider).Chat$1",
+        "providers.AnthropicProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_document_resolve.go:110",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:86",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_document.go:150",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_document.go:150",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:85",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadDocumentTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadDocumentTool).callProvider$bound",
+        "tools.ReadDocumentTool).callProvider",
+        "providers.ChatGPTOAuthRouter).Chat",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).Chat$1",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_document_resolve.go:110",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:86",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_document.go:150",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_document.go:150",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadDocumentTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadDocumentTool).callProvider$bound",
+        "tools.ReadDocumentTool).callProvider",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_document_resolve.go:110",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_image.go:180",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_image.go:180",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:85",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadImageTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadImageTool).callProvider$bound",
+        "tools.ReadImageTool).callProvider",
+        "providers.ChatGPTOAuthRouter).Chat",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).Chat$1",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_image.go:219",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:86",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_image.go:180",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_image.go:180",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadImageTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadImageTool).callProvider$bound",
+        "tools.ReadImageTool).callProvider",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_image.go:219",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_image.go:180",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/anthropic.go:188",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_image.go:180",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/anthropic.go:141",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.ChatResponse]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadImageTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadImageTool).callProvider$bound",
+        "tools.ReadImageTool).callProvider",
+        "providers.AnthropicProvider).Chat",
+        "providers.ChatResponse] (retry wrapper)",
+        "providers.AnthropicProvider).Chat$1",
+        "providers.AnthropicProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_image.go:219",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_image.go:180",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/anthropic.go:188",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_image.go:180",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:85",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/anthropic.go:141",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.ChatResponse]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadImageTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadImageTool).callProvider$bound",
+        "tools.ReadImageTool).callProvider",
+        "providers.ChatGPTOAuthRouter).Chat",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).Chat$1",
+        "providers.AnthropicProvider).Chat",
+        "providers.ChatResponse] (retry wrapper)",
+        "providers.AnthropicProvider).Chat$1",
+        "providers.AnthropicProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_image.go:219",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:86",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_image.go:180",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_image.go:180",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:85",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadImageTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadImageTool).callProvider$bound",
+        "tools.ReadImageTool).callProvider",
+        "providers.ChatGPTOAuthRouter).Chat",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).Chat$1",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_image.go:219",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:86",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_image.go:180",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_image.go:180",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadImageTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadImageTool).callProvider$bound",
+        "tools.ReadImageTool).callProvider",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_image.go:219",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_video.go:114",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_video.go:114",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:85",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadVideoTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadVideoTool).callProvider$bound",
+        "tools.ReadVideoTool).callProvider",
+        "providers.ChatGPTOAuthRouter).Chat",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).Chat$1",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_video_resolve.go:88",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:86",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_video.go:114",
+      "outbound": "net/http (*Client).PostForm",
+      "outbound_at": "internal/oauth/openai.go:254",
+      "host": "https://auth.openai.com",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_video.go:114",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadVideoTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadVideoTool).callProvider$bound",
+        "tools.ReadVideoTool).callProvider",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest",
+        "oauth.DBTokenSource).Token",
+        "oauth.DBTokenSource).refresh",
+        "oauth.RefreshOpenAIToken"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_video_resolve.go:88",
+        "via interface/func value: 2 candidates at internal/providers/codex_build.go:159",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_video.go:114",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/anthropic.go:188",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_video.go:114",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/anthropic.go:141",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.ChatResponse]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadVideoTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadVideoTool).callProvider$bound",
+        "tools.ReadVideoTool).callProvider",
+        "providers.AnthropicProvider).Chat",
+        "providers.ChatResponse] (retry wrapper)",
+        "providers.AnthropicProvider).Chat$1",
+        "providers.AnthropicProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_video_resolve.go:88",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_video.go:114",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/anthropic.go:188",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_video.go:114",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:85",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/anthropic.go:141",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.ChatResponse]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadVideoTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadVideoTool).callProvider$bound",
+        "tools.ReadVideoTool).callProvider",
+        "providers.ChatGPTOAuthRouter).Chat",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).Chat$1",
+        "providers.AnthropicProvider).Chat",
+        "providers.ChatResponse] (retry wrapper)",
+        "providers.AnthropicProvider).Chat$1",
+        "providers.AnthropicProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_video_resolve.go:88",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:86",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_video.go:114",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_video.go:114",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "?len(orderedProviders())",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/providers/chatgpt_oauth_router.go:85",
+          "loop": "internal/providers/chatgpt_oauth_router.go:108",
+          "func": "providers.ChatGPTOAuthRouter).call"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadVideoTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadVideoTool).callProvider$bound",
+        "tools.ReadVideoTool).callProvider",
+        "providers.ChatGPTOAuthRouter).Chat",
+        "providers.ChatGPTOAuthRouter).call (retry wrapper)",
+        "providers.ChatGPTOAuthRouter).Chat$1",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_video_resolve.go:88",
+        "via interface/func value: 6 candidates at internal/providers/chatgpt_oauth_router.go:86",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/tools/read_video.go:114",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/providers/codex_build.go:166",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "?github.com/nextlevelbuilder/goclaw/internal/tools.MediaProviderEntry.MaxRetries(config max_retries; seen 1)",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/tools/read_video.go:114",
+          "loop": "internal/tools/media_provider_chain.go:207",
+          "func": "tools.ExecuteWithChain"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "internal/providers/codex.go:142",
+          "loop": "internal/providers/retry.go:107",
+          "func": "providers.RetryDo[io.ReadCloser]"
+        }
+      ],
+      "attempts": "3 with seen defaults, depends on max_retries",
+      "attempts_n": 3,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "tools.ReadVideoTool).Execute",
+        "tools.ExecuteWithChain (retry wrapper)",
+        "tools.ReadVideoTool).callProvider$bound",
+        "tools.ReadVideoTool).callProvider",
+        "providers.CodexProvider).Chat",
+        "providers.CodexProvider).ChatStream",
+        "providers.RetryDo[io.ReadCloser] (retry wrapper)",
+        "providers.CodexProvider).ChatStream$1",
+        "providers.CodexProvider).doRequest"
+      ],
+      "flags": [
+        "nested-retries"
+      ],
+      "assumptions": [
+        "via interface/func value: 7 candidates at internal/tools/read_video_resolve.go:88",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "internal/audio/manager.go:313",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "internal/audio/vieneu/client.go:42",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "?len((*Manager).orderedTTSChain(m))",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "internal/audio/manager.go:313",
+          "func": "audio.Manager).SynthesizeWithFallbackAdapted"
+        },
+        {
+          "kind": "code-loop",
+          "attempts": "2",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "internal/audio/vieneu/client.go:34",
+          "func": "vieneu.client).postJSON"
+        }
+      ],
+      "attempts": "2 with seen defaults, depends on len((*Manager).orderedTTSChain(m))",
+      "attempts_n": 2,
+      "bounded": true,
+      "unresolved": true,
+      "path": [
+        "audio.Manager).SynthesizeWithFallbackAdapted",
+        "vieneu.Provider).Synthesize",
+        "vieneu.client).postJSON"
+      ],
+      "flags": [
+        "nested-retries",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 6 candidates at internal/audio/manager.go:327",
+        "code layers are counted as retrying every error"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 44.6434768,
+    "functions": 9745,
+    "load_errors": 0,
+    "loops": 2565,
+    "packages": 94,
+    "retry_regions": 172,
+    "sys_mem_mb": 5781,
+    "vta_edges": 760145
+  }
+}

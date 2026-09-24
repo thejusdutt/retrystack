@@ -1,0 +1,114 @@
+{
+  "findings": [
+    {
+      "anchor": "cmd/traefik/traefik.go:159",
+      "outbound": "net/http (*Client).Head",
+      "outbound_at": "cmd/healthcheck/healthcheck.go:83",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/traefik/traefik.go:159",
+          "func": "traefik.runCmd$1"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "traefik.runCmd$1",
+        "healthcheck.Do"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "cmd/traefik/traefik.go:675",
+      "outbound": "net/http (*Client).Post",
+      "outbound_at": "pkg/collector/collector.go:38",
+      "host": "https://collect.traefik.io",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "cmd/traefik/traefik.go:675",
+          "func": "traefik.collect$1"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "traefik.collect$1",
+        "collector.Collect"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "pkg/provider/ecs/ecs.go:240",
+      "outbound": "aws-sdk-go-v2 ecs.DescribeTasks",
+      "outbound_at": "pkg/provider/ecs/ecs.go:246",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "pkg/provider/ecs/ecs.go:240",
+          "func": "ecs.Provider).listInstances"
+        },
+        {
+          "kind": "library",
+          "attempts": "3",
+          "backoff": true,
+          "jitter": true,
+          "source": "library-default unless set",
+          "where": "pkg/provider/ecs/ecs.go:246",
+          "func": "aws-sdk-go-v2 standard retryer"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "ecs.Provider).listInstances"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 116.8299263,
+    "functions": 6923,
+    "load_errors": 0,
+    "loops": 1182,
+    "packages": 151,
+    "retry_regions": 23,
+    "sys_mem_mb": 15398,
+    "vta_edges": 2329757
+  }
+}

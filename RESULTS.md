@@ -45,7 +45,7 @@ Cost: 75-100 s, **11.4 GB** peak (`runtime.MemStats.Sys`), which is over the 8 G
 
 ### T1d: precision sweep
 
-See "T1d in detail" at the end. Short version: **pre-registered set 3/3 nesting-correct, exploratory set 9/40 (22.5%)**.
+See "T1d in detail" at the end. Short version: **pre-registered set 3/3 nesting-correct, exploratory set 9/40 (22.5%)**. After the Round-4 fixes (post-hoc, seen data): 9 of 17 labelled rows still reported, plus 27 new consul nested findings nobody has labelled.
 
 ---
 
@@ -190,7 +190,31 @@ Rows are not independent. The 9 exploratory Y rows are 3 distinct retry loops (c
 
 The pre-registered set is 3 findings. That's too few to claim a precision number for the tool; the exploratory number (22.5%) is the more honest estimate on large repos.
 
-I did not fix any of these before labelling, so these numbers are for the tool as it ran. No fix after labelling has been measured against these labels.
+I did not fix any of these before labelling, so these numbers are for the tool as it ran. The fixes made after labelling are measured below as post-hoc numbers. They don't replace these.
+
+### After the Round-4 fixes (post-hoc, seen data)
+
+Fixes F1-F3 and F2b (research/debate.md, Round 4). Predicted flips were committed before each run (`eval/postfix_predictions.md`). Frozen binary `bin/frozen/retrystack-f2b.exe` (`ce798dc`), same 6 repos. Output: `eval/sweep-postfix/`, scored by `eval/postfix_compare.py` into `eval/postfix_results.txt`. A row counts as still reported only when a nested finding with the same anchor, outbound site and set of layers is in the output.
+
+| set | rows still reported | nesting-correct |
+|---|---|---|
+| pre-registered | 3 of 3 | 3 of 3 |
+| exploratory | 17 of 40 | 9 of 17 |
+
+Against the predictions:
+
+- **Held:** the 6 consul `RECONCILE` Y rows came back after F2b (the first run, `54eb1c1`, lost them). F1 removed 13, 19, 20. F2 removed the `Encode` layer from 8, 9, 14, 21, 22, 32.
+- **Not quite as predicted:** I said 9 and 22 would stay as N with the `Encode` layer gone. They do, but their layer set changed, so the scorer counts them as gone. With them the exploratory number is 9 of 19. Rows 8 and 21 turned into the same finding as 9 and 22.
+- **Not predicted, all N:** the consul `loadServices` layer is gone from 23, 24, 27, 33. The minio IAM inner loops are gone from 6 and 7. The `FindNextFile` loop (10) and the logger queue (28) are gone completely. I found causes by reading the code, not by turning each fix off. `loadServices` and `FindNextFile` look like F2: the outbound call runs after the tested call. The logger loop receives its entry in a `select`, so that's F1.
+- **Not really fixed:** the 6 `goto` rows (5, 12, 26, 31, 34, 37) don't show up as 3-layer findings any more. But the `:211` layer is now reported as a finding of its own, `leader.go:211` × AWS retryer, 9 of them. It's the same RECONCILE loop seen from the `WAIT` label, so the double count is still there in a different shape.
+
+New nested findings: 2 in minio, which are rows 9 and 22 in their new shape, and 27 in consul that nobody has labelled. The consul ones are the 9 `:211` findings above plus 18 from F3: `retryLoopBackoff` (`leader_connect.go:254/258`) × AWS retryer. `retryLoopBackoff` is consul's own retry wrapper. It loops forever with exponential backoff, so these look like real stacks when I read them. They aren't labelled, so 9 of 17 leaves them out.
+
+Every Y row still has an `unbounded` outer layer. The fixes don't change what the multiplication was tested on.
+
+Cost at `ce798dc`: consul 22.3 GB peak and 253 s, minio 8.6 GB and 71 s. Both are still over the 8 GB budget.
+
+T1a at the same binary: `create_image.go:314` still has both goclaw layers (`MaxRetries` wrapper and `codex_native_image.go:41` ×3). The goclaw checkout used for the sweep isn't the T1a commit, so this is a smoke check, not a re-run of T1a.
 
 ### Recall proxy (library only, weak)
 

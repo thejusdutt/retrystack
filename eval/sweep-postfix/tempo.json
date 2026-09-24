@@ -1,0 +1,691 @@
+{
+  "findings": [
+    {
+      "anchor": "modules/backendworker/backendworker.go:198",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "pkg/tempopb/backendwork.pb.go:1626",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:198",
+          "func": "backendworker.BackendWorker).running"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:237",
+          "loop": "modules/backendworker/backendworker.go:532",
+          "func": "backendworker.BackendWorker).callSchedulerWithBackoff"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "backendworker.BackendWorker).running",
+        "backendworker.BackendWorker).processJobs",
+        "backendworker.BackendWorker).callSchedulerWithBackoff (retry wrapper)",
+        "backendworker.BackendWorker).processJobs$1",
+        "client.Client).Next",
+        "tempopb.backendSchedulerClient).Next"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "modules/backendworker/backendworker.go:198",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "pkg/tempopb/backendwork.pb.go:1635",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:198",
+          "func": "backendworker.BackendWorker).running"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:450",
+          "loop": "modules/backendworker/backendworker.go:532",
+          "func": "backendworker.BackendWorker).callSchedulerWithBackoff"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "backendworker.BackendWorker).running",
+        "backendworker.BackendWorker).processJobs",
+        "backendworker.BackendWorker).processCompactionJob",
+        "backendworker.BackendWorker).failJob",
+        "backendworker.BackendWorker).callSchedulerWithBackoff (retry wrapper)",
+        "backendworker.BackendWorker).failJob$1",
+        "client.Client).UpdateJob",
+        "tempopb.backendSchedulerClient).UpdateJob"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "modules/backendworker/backendworker.go:198",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "pkg/tempopb/backendwork.pb.go:1635",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:198",
+          "func": "backendworker.BackendWorker).running"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:308",
+          "loop": "modules/backendworker/backendworker.go:532",
+          "func": "backendworker.BackendWorker).callSchedulerWithBackoff"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "backendworker.BackendWorker).running",
+        "backendworker.BackendWorker).processJobs",
+        "backendworker.BackendWorker).processCompactionJob",
+        "backendworker.BackendWorker).callSchedulerWithBackoff (retry wrapper)",
+        "backendworker.BackendWorker).processCompactionJob$1",
+        "client.Client).UpdateJob",
+        "tempopb.backendSchedulerClient).UpdateJob"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "modules/backendworker/backendworker.go:198",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "pkg/tempopb/backendwork.pb.go:1635",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:198",
+          "func": "backendworker.BackendWorker).running"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:342",
+          "loop": "modules/backendworker/backendworker.go:532",
+          "func": "backendworker.BackendWorker).callSchedulerWithBackoff"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "backendworker.BackendWorker).running",
+        "backendworker.BackendWorker).processJobs",
+        "backendworker.BackendWorker).processRetentionJob",
+        "backendworker.BackendWorker).callSchedulerWithBackoff (retry wrapper)",
+        "backendworker.BackendWorker).processRetentionJob$1",
+        "client.Client).UpdateJob",
+        "tempopb.backendSchedulerClient).UpdateJob"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "modules/backendworker/backendworker.go:198",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "pkg/tempopb/backendwork.pb.go:1635",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:198",
+          "func": "backendworker.BackendWorker).running"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:422",
+          "loop": "modules/backendworker/backendworker.go:532",
+          "func": "backendworker.BackendWorker).callSchedulerWithBackoff"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "backendworker.BackendWorker).running",
+        "backendworker.BackendWorker).processJobs",
+        "backendworker.BackendWorker).processRedactionJob",
+        "backendworker.BackendWorker).completeRedactionJob",
+        "backendworker.BackendWorker).callSchedulerWithBackoff (retry wrapper)",
+        "backendworker.BackendWorker).completeRedactionJob$1",
+        "client.Client).UpdateJob",
+        "tempopb.backendSchedulerClient).UpdateJob"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "modules/backendworker/backendworker.go:215",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "pkg/tempopb/backendwork.pb.go:1626",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:215",
+          "func": "backendworker.BackendWorker).running"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:237",
+          "loop": "modules/backendworker/backendworker.go:532",
+          "func": "backendworker.BackendWorker).callSchedulerWithBackoff"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "backendworker.BackendWorker).running",
+        "backendworker.BackendWorker).processJobs",
+        "backendworker.BackendWorker).callSchedulerWithBackoff (retry wrapper)",
+        "backendworker.BackendWorker).processJobs$1",
+        "client.Client).Next",
+        "tempopb.backendSchedulerClient).Next"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "modules/backendworker/backendworker.go:215",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "pkg/tempopb/backendwork.pb.go:1635",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:215",
+          "func": "backendworker.BackendWorker).running"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:450",
+          "loop": "modules/backendworker/backendworker.go:532",
+          "func": "backendworker.BackendWorker).callSchedulerWithBackoff"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "backendworker.BackendWorker).running",
+        "backendworker.BackendWorker).processJobs",
+        "backendworker.BackendWorker).processCompactionJob",
+        "backendworker.BackendWorker).failJob",
+        "backendworker.BackendWorker).callSchedulerWithBackoff (retry wrapper)",
+        "backendworker.BackendWorker).failJob$1",
+        "client.Client).UpdateJob",
+        "tempopb.backendSchedulerClient).UpdateJob"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "modules/backendworker/backendworker.go:215",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "pkg/tempopb/backendwork.pb.go:1635",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:215",
+          "func": "backendworker.BackendWorker).running"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:308",
+          "loop": "modules/backendworker/backendworker.go:532",
+          "func": "backendworker.BackendWorker).callSchedulerWithBackoff"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "backendworker.BackendWorker).running",
+        "backendworker.BackendWorker).processJobs",
+        "backendworker.BackendWorker).processCompactionJob",
+        "backendworker.BackendWorker).callSchedulerWithBackoff (retry wrapper)",
+        "backendworker.BackendWorker).processCompactionJob$1",
+        "client.Client).UpdateJob",
+        "tempopb.backendSchedulerClient).UpdateJob"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "modules/backendworker/backendworker.go:215",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "pkg/tempopb/backendwork.pb.go:1635",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:215",
+          "func": "backendworker.BackendWorker).running"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:342",
+          "loop": "modules/backendworker/backendworker.go:532",
+          "func": "backendworker.BackendWorker).callSchedulerWithBackoff"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "backendworker.BackendWorker).running",
+        "backendworker.BackendWorker).processJobs",
+        "backendworker.BackendWorker).processRetentionJob",
+        "backendworker.BackendWorker).callSchedulerWithBackoff (retry wrapper)",
+        "backendworker.BackendWorker).processRetentionJob$1",
+        "client.Client).UpdateJob",
+        "tempopb.backendSchedulerClient).UpdateJob"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "modules/backendworker/backendworker.go:215",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "pkg/tempopb/backendwork.pb.go:1635",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:215",
+          "func": "backendworker.BackendWorker).running"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:422",
+          "loop": "modules/backendworker/backendworker.go:532",
+          "func": "backendworker.BackendWorker).callSchedulerWithBackoff"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "backendworker.BackendWorker).running",
+        "backendworker.BackendWorker).processJobs",
+        "backendworker.BackendWorker).processRedactionJob",
+        "backendworker.BackendWorker).completeRedactionJob",
+        "backendworker.BackendWorker).callSchedulerWithBackoff (retry wrapper)",
+        "backendworker.BackendWorker).completeRedactionJob$1",
+        "client.Client).UpdateJob",
+        "tempopb.backendSchedulerClient).UpdateJob"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "modules/backendworker/backendworker.go:237",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "pkg/tempopb/backendwork.pb.go:1626",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:237",
+          "loop": "modules/backendworker/backendworker.go:532",
+          "func": "backendworker.BackendWorker).callSchedulerWithBackoff"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "backendworker.BackendWorker).processJobs",
+        "backendworker.BackendWorker).callSchedulerWithBackoff (retry wrapper)",
+        "backendworker.BackendWorker).processJobs$1",
+        "client.Client).Next",
+        "tempopb.backendSchedulerClient).Next"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "modules/backendworker/backendworker.go:308",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "pkg/tempopb/backendwork.pb.go:1635",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:308",
+          "loop": "modules/backendworker/backendworker.go:532",
+          "func": "backendworker.BackendWorker).callSchedulerWithBackoff"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "backendworker.BackendWorker).processCompactionJob",
+        "backendworker.BackendWorker).callSchedulerWithBackoff (retry wrapper)",
+        "backendworker.BackendWorker).processCompactionJob$1",
+        "client.Client).UpdateJob",
+        "tempopb.backendSchedulerClient).UpdateJob"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "modules/backendworker/backendworker.go:342",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "pkg/tempopb/backendwork.pb.go:1635",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:342",
+          "loop": "modules/backendworker/backendworker.go:532",
+          "func": "backendworker.BackendWorker).callSchedulerWithBackoff"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "backendworker.BackendWorker).processRetentionJob",
+        "backendworker.BackendWorker).callSchedulerWithBackoff (retry wrapper)",
+        "backendworker.BackendWorker).processRetentionJob$1",
+        "client.Client).UpdateJob",
+        "tempopb.backendSchedulerClient).UpdateJob"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "modules/backendworker/backendworker.go:422",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "pkg/tempopb/backendwork.pb.go:1635",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:422",
+          "loop": "modules/backendworker/backendworker.go:532",
+          "func": "backendworker.BackendWorker).callSchedulerWithBackoff"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "backendworker.BackendWorker).completeRedactionJob",
+        "backendworker.BackendWorker).callSchedulerWithBackoff (retry wrapper)",
+        "backendworker.BackendWorker).completeRedactionJob$1",
+        "client.Client).UpdateJob",
+        "tempopb.backendSchedulerClient).UpdateJob"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "modules/backendworker/backendworker.go:450",
+      "outbound": "grpc (*ClientConn).Invoke",
+      "outbound_at": "pkg/tempopb/backendwork.pb.go:1635",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": true,
+          "source": "declared",
+          "where": "modules/backendworker/backendworker.go:450",
+          "loop": "modules/backendworker/backendworker.go:532",
+          "func": "backendworker.BackendWorker).callSchedulerWithBackoff"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "backendworker.BackendWorker).failJob",
+        "backendworker.BackendWorker).callSchedulerWithBackoff (retry wrapper)",
+        "backendworker.BackendWorker).failJob$1",
+        "client.Client).UpdateJob",
+        "tempopb.backendSchedulerClient).UpdateJob"
+      ],
+      "flags": [
+        "unbounded"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "modules/querier/worker/frontend_processor.go:73",
+      "outbound": "grpc (*ClientConn).NewStream",
+      "outbound_at": "modules/frontend/v1/frontendv1pb/frontend.pb.go:370",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "modules/querier/worker/frontend_processor.go:73",
+          "func": "worker.frontendProcessor).processQueriesOnSingleStream"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "worker.frontendProcessor).processQueriesOnSingleStream",
+        "frontendv1pb.frontendClient).Process"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "pkg/usagestats/reporter.go:296",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "pkg/usagestats/stats.go:58",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded",
+          "backoff": false,
+          "jitter": false,
+          "source": "declared",
+          "where": "pkg/usagestats/reporter.go:296",
+          "func": "usagestats.Reporter).reportUsage"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "usagestats.Reporter).reportUsage",
+        "usagestats.sendReport"
+      ],
+      "flags": [
+        "unbounded",
+        "no-backoff"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 121.954474,
+    "functions": 10771,
+    "load_errors": 0,
+    "loops": 3188,
+    "packages": 145,
+    "retry_regions": 49,
+    "sys_mem_mb": 11156,
+    "vta_edges": 3499301
+  }
+}

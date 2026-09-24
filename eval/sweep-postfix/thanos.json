@@ -1,0 +1,362 @@
+{
+  "findings": [
+    {
+      "anchor": "pkg/reloader/reloader.go:344",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "pkg/reloader/reloader.go:697",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "pkg/reloader/reloader.go:344",
+          "func": "reloader.Reloader).Watch"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "pkg/reloader/reloader.go:544",
+          "loop": "pkg/runutil/runutil.go:114",
+          "func": "runutil.RetryWithLog"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "reloader.Reloader).Watch",
+        "reloader.Reloader).apply",
+        "runutil.RetryWithLog (retry wrapper)",
+        "reloader.Reloader).apply$2",
+        "reloader.Reloader).triggerReload",
+        "reloader.HTTPReloader).TriggerReload"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at pkg/reloader/reloader.go:583",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "pkg/reloader/reloader.go:344",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "pkg/reloader/tracker.go:34",
+      "layers": [
+        {
+          "kind": "code-loop",
+          "attempts": "unbounded [until the caller's context ends]",
+          "backoff": true,
+          "jitter": false,
+          "source": "declared",
+          "where": "pkg/reloader/reloader.go:344",
+          "func": "reloader.Reloader).Watch"
+        },
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "pkg/reloader/reloader.go:544",
+          "loop": "pkg/runutil/runutil.go:114",
+          "func": "runutil.RetryWithLog"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "reloader.Reloader).Watch",
+        "reloader.Reloader).apply",
+        "runutil.RetryWithLog (retry wrapper)",
+        "reloader.Reloader).apply$2",
+        "reloader.Reloader).triggerReload",
+        "reloader.PIDReloader).TriggerReload",
+        "reloader.prometheusReloadTracker).postReload",
+        "reloader.prometheusReloadTracker).getConfigStatus"
+      ],
+      "flags": [
+        "nested-retries",
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at pkg/reloader/reloader.go:583",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "pkg/reloader/reloader.go:544",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "pkg/reloader/reloader.go:697",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "pkg/reloader/reloader.go:544",
+          "loop": "pkg/runutil/runutil.go:114",
+          "func": "runutil.RetryWithLog"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "reloader.Reloader).apply",
+        "runutil.RetryWithLog (retry wrapper)",
+        "reloader.Reloader).apply$2",
+        "reloader.Reloader).triggerReload",
+        "reloader.HTTPReloader).TriggerReload"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at pkg/reloader/reloader.go:583",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "pkg/reloader/reloader.go:544",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "pkg/reloader/tracker.go:34",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "pkg/reloader/reloader.go:544",
+          "loop": "pkg/runutil/runutil.go:114",
+          "func": "runutil.RetryWithLog"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "reloader.Reloader).apply",
+        "runutil.RetryWithLog (retry wrapper)",
+        "reloader.Reloader).apply$2",
+        "reloader.Reloader).triggerReload",
+        "reloader.PIDReloader).TriggerReload",
+        "reloader.prometheusReloadTracker).postReload",
+        "reloader.prometheusReloadTracker).getConfigStatus"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via interface/func value: 2 candidates at pkg/reloader/reloader.go:583",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "pkg/runutil/runutil.go:104",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "pkg/clientconfig/http.go:386",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "pkg/runutil/runutil.go:104",
+          "loop": "pkg/runutil/runutil.go:114",
+          "func": "runutil.RetryWithLog"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "runutil.Retry",
+        "runutil.RetryWithLog (retry wrapper)",
+        "thanos.validatePrometheus$1",
+        "promclient.Client).ConfiguredFlags",
+        "clientconfig.HTTPClient).Do"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via callback traced through call sites: 6 candidates at pkg/runutil/runutil.go:104",
+        "via interface/func value: 2 candidates at pkg/promclient/promclient.go:304",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "pkg/runutil/runutil.go:104",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "pkg/promclient/promclient.go:133",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "pkg/runutil/runutil.go:104",
+          "loop": "pkg/runutil/runutil.go:114",
+          "func": "runutil.RetryWithLog"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "runutil.Retry",
+        "runutil.RetryWithLog (retry wrapper)",
+        "thanos.runSidecar$3$2",
+        "thanos.promMetadata).BuildVersion",
+        "promclient.Client).BuildVersion",
+        "promclient.Client).req2xx"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via callback traced through call sites: 6 candidates at pkg/runutil/runutil.go:104",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "pkg/runutil/runutil.go:104",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "pkg/promclient/promclient.go:304",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "pkg/runutil/runutil.go:104",
+          "loop": "pkg/runutil/runutil.go:114",
+          "func": "runutil.RetryWithLog"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "runutil.Retry",
+        "runutil.RetryWithLog (retry wrapper)",
+        "thanos.validatePrometheus$1",
+        "promclient.Client).ConfiguredFlags"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via callback traced through call sites: 6 candidates at pkg/runutil/runutil.go:104",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "pkg/runutil/runutil.go:104",
+      "outbound": "net/http (*Client).Do",
+      "outbound_at": "pkg/promclient/promclient.go:713",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "pkg/runutil/runutil.go:104",
+          "loop": "pkg/runutil/runutil.go:114",
+          "func": "runutil.RetryWithLog"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "runutil.Retry",
+        "runutil.RetryWithLog (retry wrapper)",
+        "thanos.runSidecar$3$3",
+        "thanos.promMetadata).UpdateTimestamps",
+        "promclient.Client).LowestTimestamp"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "via callback traced through call sites: 6 candidates at pkg/runutil/runutil.go:104",
+        "code layers are counted as retrying every error"
+      ]
+    },
+    {
+      "anchor": "pkg/testutil/e2eutil/prometheus.go:268",
+      "outbound": "net/http.Get",
+      "outbound_at": "pkg/testutil/e2eutil/prometheus.go:269",
+      "layers": [
+        {
+          "kind": "code-wrapper",
+          "attempts": "unbounded",
+          "backoff": true,
+          "jitter": false,
+          "ignores_context": true,
+          "source": "declared",
+          "where": "pkg/testutil/e2eutil/prometheus.go:268",
+          "loop": "pkg/runutil/runutil.go:114",
+          "func": "runutil.RetryWithLog"
+        }
+      ],
+      "attempts": "unbounded",
+      "attempts_n": 0,
+      "bounded": false,
+      "path": [
+        "e2eutil.Prometheus).waitPrometheusUp",
+        "runutil.RetryWithLog (retry wrapper)",
+        "e2eutil.Prometheus).waitPrometheusUp$1"
+      ],
+      "flags": [
+        "unbounded",
+        "retry-ignores-context"
+      ],
+      "assumptions": [
+        "code layers are counted as retrying every error"
+      ]
+    }
+  ],
+  "meta": {
+    "elapsed_s": 53.0965049,
+    "functions": 9844,
+    "load_errors": 0,
+    "loops": 2594,
+    "packages": 129,
+    "retry_regions": 31,
+    "sys_mem_mb": 7490,
+    "vta_edges": 2422113
+  }
+}
