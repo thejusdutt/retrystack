@@ -1,0 +1,50 @@
+# Held-out sweep: rubric (written before any scan)
+
+Written 2026-09-24, before any of these repos was cloned or scanned. Everything in this file is fixed. Deviations get reported, not fixed quietly.
+
+## Why a second sweep
+
+The first sweep (RESULTS.md, T1d) has two gaps. The post-fix numbers were measured on data I had already labelled. And every correct finding had an unbounded outer layer, so the multiplication itself was never checked on real code. This sweep uses repos the tool has never seen, picked so that bounded library layers are likely.
+
+## Binary
+
+`bin/frozen/retrystack-heldout-70fb55a.exe`, built at `70fb55a` (retry-go and backoff support included). sha256 `fa1dc49bb163792e498d6567d00ead3879bcbd84121bd32c5a1a711a9477ee74`. The tool isn't changed during the sweep or the labelling.
+
+## Repos
+
+The rule, applied mechanically (`candidates.txt` and `repos.txt`):
+
+1. GitHub code search for `"<lib>" filename:go.mod`, first 3 pages (300 results) each, for `github.com/hashicorp/go-retryablehttp`, `github.com/avast/retry-go` and `github.com/cenkalti/backoff`. That gave 787 repos. It's a sample, not every user of these libraries.
+2. Keep repos that aren't forks, aren't archived, have Go as their primary language, and weren't used before (goclaw, loki and the 11 T1d repos). Drop the retry libraries themselves.
+3. Sort by stars, descending, and take the top 10 in order.
+
+Shallow clone of the default branch. The commit is recorded in `runs.txt`.
+
+A repo is **replaced** by the next one on the list (rank 11, 12, …) only when the scan doesn't finish in 10 minutes or reports load errors. Memory is recorded but isn't a reason to replace a repo this time: the first sweep showed most real repos go over 8 GB, and dropping them would bias the sample toward small repos.
+
+Scan: `retrystack -dir <repo> -format json` (default filter).
+
+## What is labelled
+
+Nested findings only (two or more code layers with more than one attempt each), as in the T1d rubric. All of them if there are 40 or fewer in total. Otherwise 40, picked by sorting `sha256(repo + anchor + outbound_at)` ascending. No re-picking.
+
+## Labels
+
+The same definitions as `eval/rubric.md`:
+
+- **nesting-correct (Y/N):** every code layer listed is a retry of the same logical request after a failure (failover counts; pagination, per-item loops, polls on a status field and event loops that just log and carry on don't), and the call path printed is a real path in the code. One wrong hop makes it N.
+- **bound-correct (Y/N)**, only where nesting is Y: each layer's printed count is what the code does, read by hand. "Unknown (config key)" is right when the value really comes from config.
+
+## Who labels
+
+Two labellers, independent of each other and of the build: fresh subagents with no context from building the tool. Each gets this rubric, the findings CSV and the source checkouts. Neither sees the other's labels or my expectations. Neither is blind in the strict sense, since both see the tool's claim, but neither built the tool.
+
+## What gets reported
+
+- Precision = rows **both** labellers mark nesting-correct Y, over rows labelled. Each labeller's own number too, and the agreement (raw and Cohen's kappa).
+- The same for bound-correct.
+- **Multiplication check:** among rows both mark Y on both labels, how many have every code layer bounded (an exact count). This is the number the first sweep couldn't give.
+- Distinct retry loops behind the Y rows, not only row counts.
+- Cost per repo (wall time, peak memory).
+
+No threshold is set in advance for "good". The numbers get reported as they are.
