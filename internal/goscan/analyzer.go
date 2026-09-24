@@ -508,6 +508,15 @@ func (an *Analyzer) summarize(fn *ssa.Function, depth int) []summary {
 				}
 			}
 		}
+		// A call to a retry library (retry-go, backoff) with a func argument.
+		if layer, op, ok := an.libraryWrapper(site); ok {
+			if ss, ok := an.libraryWrapperCall(fn, site, layer, op, depth); ok {
+				for _, s := range ss {
+					add(prefix(outer, s))
+				}
+				continue
+			}
+		}
 		for _, g := range sites[site] {
 			if g == nil {
 				continue
