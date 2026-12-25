@@ -21,6 +21,9 @@ type Region struct {
 	// the header (Tested is the first). A call site is re-run by this loop
 	// when it runs before any of them.
 	Retried []*ssa.Call
+	// Before lists calls made ahead of the loop whose failure leads into it and
+	// whose success doesn't: a first attempt, then the loop as a fallback.
+	Before []*ssa.Call
 	// Wrapper is set when the retried call is a call of a func-typed parameter
 	// (a retry helper like RetryDo(ctx, cfg, fn)).
 	Wrapper     *ssa.Parameter
@@ -58,10 +61,85 @@ func (an *Analyzer) findRegions(fn *ssa.Function) []*Region {
 			}
 		}
 		if r := an.classify(fn, l, inner); r != nil {
+			r.Before = callsBefore(fn, l, loops)
 			out = append(out, r)
 		}
 	}
 	return out
+}
+
+// callsBefore finds the calls whose error path leads into l from outside and
+// whose success path doesn't.
+func callsBefore(fn *ssa.Function, l *Loop, loops []*Loop) []*ssa.Call {
+	var out []*ssa.Call
+	seen := map[*ssa.Call]bool{}
+	for _, b := range fn.Blocks {
+		if l.Has(b) || len(b.Instrs) == 0 {
+			continue
+		}
+		iff, ok := b.Instrs[len(b.Instrs)-1].(*ssa.If)
+		if !ok {
+			continue
+		}
+		call, errIsTrue := errNilTest(iff.Cond)
+		if call == nil || seen[call] || l.Has(call.Block()) || inOtherLoop(call.Block(), l, loops) {
+			continue
+		}
+		errSucc, okSucc := b.Succs[1], b.Succs[0]
+		if errIsTrue {
+			errSucc, okSucc = okSucc, errSucc
+		}
+		// Stop at the call itself: coming round an enclosing loop to it again
+		// is a new operation, not this one going on.
+		if reaches(errSucc, l.Header, call.Block()) && !reaches(okSucc, l.Header, call.Block()) {
+			seen[call] = true
+			out = append(out, call)
+		}
+	}
+	return out
+}
+
+// inOtherLoop reports whether b sits in a loop that ends before l starts. Such
+// a call can run many times, so it isn't one attempt.
+func inOtherLoop(b *ssa.BasicBlock, l *Loop, loops []*Loop) bool {
+	for _, m := range loops {
+		if m.Has(b) && !m.Has(l.Header) {
+			return true
+		}
+	}
+	return false
+}
+
+// reaches reports whether control can go from start to target without passing
+// through avoid.
+func reaches(start, target, avoid *ssa.BasicBlock) bool {
+	seen := map[*ssa.BasicBlock]bool{avoid: true}
+	stack := []*ssa.BasicBlock{start}
+	for len(stack) > 0 {
+		b := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		if seen[b] {
+			continue
+		}
+		if b == target {
+			return true
+		}
+		seen[b] = true
+		stack = append(stack, b.Succs...)
+	}
+	return false
+}
+
+// sameOperation reports whether two calls run the same function, interface
+// method or func value. Their arguments may differ: failover changes them.
+func sameOperation(a, b *ssa.CallCommon) bool {
+	if a.IsInvoke() || b.IsInvoke() {
+		return a.IsInvoke() && b.IsInvoke() && a.Method == b.Method
+	}
+	if f := a.StaticCallee(); f != nil {
+		return f == b.StaticCallee()
+	}
+	return a.Value == b.Value
 }
 
 func (an *Analyzer) classify(fn *ssa.Function, l *Loop, inner map[*ssa.BasicBlock]bool) *Region {

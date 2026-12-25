@@ -497,3 +497,113 @@ func ReceiveTickerBackoff(tick *time.Ticker) error {
 	}
 	return err
 }
+
+func fetch(host string) error { _, err := http.Get("http://" + host + "/x"); return err }
+
+// FirstThenFailover1PlusLen: kubevela's installDependency. One attempt, then
+// the loop only if it failed → 1 + len(mirrors).
+func FirstThenFailover1PlusLen(mirrors []string) error {
+	err := fetch("primary")
+	if err == nil {
+		return nil
+	}
+	for _, m := range mirrors {
+		if err = fetch(m); err == nil {
+			return nil
+		}
+	}
+	return err
+}
+
+// FirstThenRetry4: the loop sits inside the error branch → 1 + 3.
+func FirstThenRetry4() error {
+	err := fetch("svc")
+	if err != nil {
+		for i := 0; i < 3; i++ {
+			time.Sleep(time.Millisecond)
+			if err = fetch("svc"); err == nil {
+				break
+			}
+		}
+	}
+	return err
+}
+
+// FirstInOuterLoop: each item gets 1 + 3; success moves to the next item.
+func FirstInOuterLoop(items []string) error {
+	for _, it := range items {
+		if err := fetch(it); err == nil {
+			continue
+		}
+		for i := 0; i < 3; i++ {
+			if err := fetch(it); err == nil {
+				return nil
+			}
+			time.Sleep(time.Millisecond)
+		}
+	}
+	return nil
+}
+
+// firstThenLoop is a wrapper that tries once before its loop → n + 1.
+func firstThenLoop(n int, op func() error) error {
+	err := op()
+	if err == nil {
+		return nil
+	}
+	for i := 0; i < n; i++ {
+		if err = op(); err == nil {
+			return nil
+		}
+		time.Sleep(time.Millisecond)
+	}
+	return err
+}
+
+func WrapperFirst3() error { return firstThenLoop(2, func() error { return fetch("svc") }) }
+
+// SetupBeforeLoop3: the call ahead of the loop must succeed to get there, so
+// it isn't a first attempt.
+func SetupBeforeLoop3() error {
+	if err := fetch("svc"); err != nil {
+		return err
+	}
+	var err error
+	for i := 0; i < 3; i++ {
+		if err = fetch("svc"); err == nil {
+			return nil
+		}
+		time.Sleep(time.Millisecond)
+	}
+	return err
+}
+
+// IgnoredBeforeLoop3: the loop runs whether or not the first call worked.
+func IgnoredBeforeLoop3() error {
+	err := fetch("svc")
+	if err != nil {
+		println("warm-up failed")
+	}
+	for i := 0; i < 3; i++ {
+		if err = fetch("svc"); err == nil {
+			return nil
+		}
+		time.Sleep(time.Millisecond)
+	}
+	return err
+}
+
+// OtherCallBeforeLoop3: what failed first is a different operation.
+func OtherCallBeforeLoop3() error {
+	err := parseLocal()
+	if err == nil {
+		return nil
+	}
+	for i := 0; i < 3; i++ {
+		if err = fetch("svc"); err == nil {
+			return nil
+		}
+		time.Sleep(time.Millisecond)
+	}
+	return err
+}

@@ -284,3 +284,60 @@ func TestSelectBackoffNeedsTimer(t *testing.T) {
 		}
 	}
 }
+
+func TestFirstAttemptBeforeLoop(t *testing.T) {
+	an := fixture(t)
+	for name, want := range map[string]struct {
+		count string
+		note  bool
+	}{
+		"FirstThenFailover1PlusLen": {"?(len(mirrors)+1)", true},
+		"FirstThenRetry4":           {"4", true},
+		"FirstInOuterLoop":          {"4", true},
+		"WrapperFirst3":             {"3", true},
+		"SetupBeforeLoop3":          {"3", false},
+		"IgnoredBeforeLoop3":        {"3", false},
+		"OtherCallBeforeLoop3":      {"3", false},
+	} {
+		var got []*CodeFinding
+		for _, f := range an.Findings() {
+			if strings.HasPrefix(f.Path[0], "fix."+name) && len(f.Layers) > 0 {
+				got = append(got, f)
+			}
+		}
+		if len(got) != 1 || len(got[0].Layers) != 1 {
+			t.Errorf("%s: want one single-layer finding, got %d", name, len(got))
+			continue
+		}
+		if s := got[0].Layers[0].Attempts.String(); s != want.count {
+			t.Errorf("%s: %s, want %s", name, s, want.count)
+		}
+		if note := strings.Contains(strings.Join(got[0].Assume, "\n"), "before the loop"); note != want.note {
+			t.Errorf("%s: note=%v, want %v (%v)", name, note, want.note, got[0].Assume)
+		}
+	}
+}
+
+// -value 'len(mirrors)=4' still works, and gives 1 + 4.
+func TestFirstAttemptWithValue(t *testing.T) {
+	an := fixture(t)
+	f := findingWithLayer(t, an, "FirstThenFailover1PlusLen")
+	if r := f.Layers[0].Attempts.Resolve(map[string]int{"len(mirrors)": 4}); r.Kind != model.Exact || r.N != 5 {
+		t.Errorf("len(mirrors)=4 gives %s, want 5", r)
+	}
+	f.Compute()
+	if want := "unknown, depends on (len(mirrors)+1)"; f.Total != want {
+		t.Errorf("total %q, want %q", f.Total, want)
+	}
+}
+
+func findingWithLayer(t *testing.T, an *Analyzer, fn string) *model.Finding {
+	t.Helper()
+	for _, f := range an.Findings() {
+		if strings.HasPrefix(f.Path[0], "fix."+fn) && len(f.Layers) > 0 {
+			return &f.Finding
+		}
+	}
+	t.Fatalf("no layered finding in %s", fn)
+	return nil
+}
