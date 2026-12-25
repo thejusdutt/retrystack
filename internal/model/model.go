@@ -27,6 +27,10 @@ type Attempts struct {
 	ConfigKey  string        // Unknown: struct tag key when the field is loaded from config, e.g. "max_retries"
 	Candidates []int         // Unknown: constants we did see stored
 	Note       string        // e.g. "conditional-on-context"
+	// Unknown: turn a value given for ConfigKey or Ref into an attempt count.
+	// `i <= cfg.MaxRetries` sends MaxRetries+1 requests, so the value itself is
+	// not the count. nil means it is.
+	FromKey, FromRef func(int) int
 }
 
 func One() Attempts               { return Attempts{Kind: Exact, N: 1} }
@@ -50,19 +54,22 @@ func (a Attempts) Upper() (n int, ok bool) {
 	return 0, false
 }
 
-// Resolve replaces an Unknown with a value from a --values map, looked up by
-// config key first and then by Ref.
-func (a Attempts) Resolve(values map[string]int, plusOne bool) Attempts {
+// Resolve replaces an Unknown with the count for a value given with -value,
+// looked up by config key first and then by Ref.
+func (a Attempts) Resolve(values map[string]int) Attempts {
 	if a.Kind != Unknown {
 		return a
 	}
-	for _, k := range []string{a.ConfigKey, a.Ref} {
-		if k == "" {
+	for _, k := range []struct {
+		name  string
+		count func(int) int
+	}{{a.ConfigKey, a.FromKey}, {a.Ref, a.FromRef}} {
+		if k.name == "" {
 			continue
 		}
-		if v, ok := values[k]; ok {
-			if plusOne {
-				v++
+		if v, ok := values[k.name]; ok {
+			if k.count != nil {
+				v = k.count(v)
 			}
 			out := N(v)
 			out.Note = a.Note

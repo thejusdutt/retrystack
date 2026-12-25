@@ -126,7 +126,7 @@ func TestConfigTaggedBoundIsUnresolved(t *testing.T) {
 	if a.Kind != model.Unknown || a.ConfigKey != "max_retries" || a.N != 2 {
 		t.Errorf("ConfigBound: %+v (%s)", a, a)
 	}
-	r := a.Resolve(map[string]int{"max_retries": 7}, false)
+	r := a.Resolve(map[string]int{"max_retries": 7})
 	if r.Kind != model.Exact || r.N != 7 {
 		t.Errorf("resolve: %+v", r)
 	}
@@ -226,5 +226,61 @@ func TestRound4Fixes(t *testing.T) {
 	f.Compute()
 	if f.TotalN != 4 {
 		t.Errorf("TwoChecksBothRetried: %s, want 4", f.Total)
+	}
+}
+
+func TestCountDownLoops(t *testing.T) {
+	an := fixture(t)
+	for name, want := range map[string]string{"CountDownConst3": "3", "countDown": "6", "CountDownTwoStarts5": "5"} {
+		rs := regionsOf(an, name)
+		if len(rs) != 1 {
+			t.Errorf("%s: want 1 region, got %d", name, len(rs))
+			continue
+		}
+		if got := an.RegionAttempts(rs[0]).String(); got != want {
+			t.Errorf("%s: attempts %q, want %q", name, got, want)
+		}
+	}
+}
+
+// A value given for a config key goes through the loop's arithmetic, and so do
+// the defaults seen in code (max_retries is set to 2 in applyDefaults).
+func TestConfigValueBecomesCount(t *testing.T) {
+	an := fixture(t)
+	for name, want := range map[string]struct{ seen, with7 int }{
+		"ConfigBound":     {2, 7},
+		"ConfigInclusive": {3, 8},
+		"ConfigPlusOne":   {3, 8},
+		"CountDownConfig": {3, 8},
+	} {
+		rs := regionsOf(an, name)
+		if len(rs) != 1 {
+			t.Errorf("%s: want 1 region, got %d", name, len(rs))
+			continue
+		}
+		a := an.RegionAttempts(rs[0])
+		if a.Kind != model.Unknown || a.ConfigKey != "max_retries" || a.N != want.seen {
+			t.Errorf("%s: %s with N=%d, want unknown max_retries with N=%d", name, a, a.N, want.seen)
+		}
+		for _, key := range []string{a.ConfigKey, a.Ref} {
+			if r := a.Resolve(map[string]int{key: 7}); r.Kind != model.Exact || r.N != want.with7 {
+				t.Errorf("%s: %s=7 gives %s, want %d", name, key, r, want.with7)
+			}
+		}
+	}
+}
+
+func TestSelectBackoffNeedsTimer(t *testing.T) {
+	an := fixture(t)
+	for name, want := range map[string]struct{ backoff, ctx bool }{
+		"SelectNoTimer":        {false, true},
+		"SelectTickerBackoff":  {true, true},
+		"ReceiveTickerBackoff": {true, false},
+		"TimeBounded2s":        {true, true},
+	} {
+		r := regionsOf(an, name)[0]
+		if r.Backoff != want.backoff || r.ObservesCtx != want.ctx {
+			t.Errorf("%s: backoff=%v observesCtx=%v, want %v %v", name, r.Backoff, r.ObservesCtx, want.backoff, want.ctx)
+		}
 	}
 }

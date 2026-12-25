@@ -78,7 +78,7 @@ func LoadRoutes(path, istioVersion string) (*Routes, error) {
 func (rs *Routes) Attach(f *model.Finding, hostOK bool) {
 	if hostOK && f.Host != "" {
 		for _, r := range rs.Routes {
-			if r.Layer.Kind != "" && strings.HasPrefix(f.Host, strings.TrimRight(r.URL, "/")) {
+			if r.Layer.Kind != "" && urlCovers(r.URL, f.Host) {
 				f.Layers = append(f.Layers, r.Layer)
 				return
 			}
@@ -104,6 +104,25 @@ func (rs *Routes) Attach(f *model.Finding, hostOK bool) {
 		f.Layers = append(f.Layers, l)
 		f.Assume = append(f.Assume, "host not constant: mesh layer is the worst declared route")
 	}
+}
+
+// urlCovers reports whether a route's URL prefix covers host. A prefix can't
+// stop partway through a port or a host label: http://svc:80 does not cover
+// http://svc:8080, and http://pay does not cover http://payments.
+func urlCovers(prefix, host string) bool {
+	prefix = strings.TrimRight(prefix, "/")
+	rest, ok := strings.CutPrefix(host, prefix)
+	if !ok {
+		return false
+	}
+	if prefix == "" || rest == "" || !isAlnum(prefix[len(prefix)-1]) {
+		return true
+	}
+	return !isAlnum(rest[0]) && rest[0] != '-'
+}
+
+func isAlnum(c byte) bool {
+	return '0' <= c && c <= '9' || 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z'
 }
 
 func portOf(u string) string {

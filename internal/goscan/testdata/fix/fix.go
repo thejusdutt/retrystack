@@ -373,3 +373,127 @@ func TwoChecksBothRetried() error {
 	}
 	return nil
 }
+
+// CountDownConst3: n := 3; n > 0; n-- → 3 attempts.
+func CountDownConst3() error {
+	var err error
+	for n := 3; n > 0; n-- {
+		if _, err = get(); err == nil {
+			return nil
+		}
+		time.Sleep(time.Millisecond)
+	}
+	return err
+}
+
+// countDown starts from a parameter; its callers pass 4 and 6 → 6.
+func countDown(tries int) error {
+	var err error
+	for n := tries; n > 0; n-- {
+		if _, err = get(); err == nil {
+			return nil
+		}
+		time.Sleep(time.Millisecond)
+	}
+	return err
+}
+
+func CountDownCallers() { _, _ = countDown(4), countDown(6) }
+
+// CountDownTwoStarts5: the counter enters the loop with 2 or 5 → 5.
+func CountDownTwoStarts5(more bool) error {
+	n := 2
+	if more {
+		n = 5
+	}
+	var err error
+	for ; n > 0; n-- {
+		if _, err = get(); err == nil {
+			return nil
+		}
+		time.Sleep(time.Millisecond)
+	}
+	return err
+}
+
+// CountDownConfig: starts from a yaml-tagged field → unknown, key max_retries.
+func CountDownConfig(s *Settings) error {
+	var err error
+	for n := s.MaxRetries; n >= 0; n-- {
+		if _, err = get(); err == nil {
+			return nil
+		}
+		time.Sleep(time.Millisecond)
+	}
+	return err
+}
+
+// ConfigInclusive: i <= max_retries sends max_retries+1 requests.
+func ConfigInclusive(s *Settings) error {
+	var err error
+	for i := 0; i <= s.MaxRetries; i++ {
+		if _, err = get(); err == nil {
+			return nil
+		}
+		time.Sleep(time.Millisecond)
+	}
+	return err
+}
+
+// ConfigPlusOne: the same count written as i < 1+max_retries.
+func ConfigPlusOne(s *Settings) error {
+	var err error
+	for i := 0; i < 1+s.MaxRetries; i++ {
+		if _, err = get(); err == nil {
+			return nil
+		}
+		time.Sleep(time.Millisecond)
+	}
+	return err
+}
+
+// SelectNoTimer: the select only polls ctx, so the loop has no backoff.
+func SelectNoTimer(ctx context.Context) error {
+	var err error
+	for i := 0; i < 3; i++ {
+		if _, err = get(); err == nil {
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		default:
+		}
+	}
+	return err
+}
+
+// SelectTickerBackoff: waits on a ticker made before the loop.
+func SelectTickerBackoff(ctx context.Context) error {
+	tick := time.NewTicker(time.Second)
+	defer tick.Stop()
+	var err error
+	for i := 0; i < 3; i++ {
+		if _, err = get(); err == nil {
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-tick.C:
+		}
+	}
+	return err
+}
+
+// ReceiveTickerBackoff: the same wait without a select.
+func ReceiveTickerBackoff(tick *time.Ticker) error {
+	var err error
+	for i := 0; i < 3; i++ {
+		if _, err = get(); err == nil {
+			return nil
+		}
+		<-tick.C
+	}
+	return err
+}

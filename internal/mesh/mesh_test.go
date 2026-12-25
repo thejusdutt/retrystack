@@ -59,3 +59,25 @@ func TestIstio(t *testing.T) {
 		t.Errorf("no VS: %+v", l)
 	}
 }
+
+func TestURLCovers(t *testing.T) {
+	for _, c := range []struct {
+		prefix, host string
+		want         bool
+	}{
+		{"http://svc:80", "http://svc:80", true},
+		{"http://svc:80/", "http://svc:80", true},
+		{"http://svc:80", "http://svc:8080", false},
+		{"http://pay", "http://payments", false},
+		{"http://payments", "http://payments-v2", false},
+		{"http://payments", "http://payments:8080", true},
+		{"http://payments", "http://payments.default.svc", true},
+		{"http://", "http://anything", true},
+		{"", "http://anything", true},
+		{"http://other", "http://svc", false},
+	} {
+		if got := urlCovers(c.prefix, c.host); got != c.want {
+			t.Errorf("urlCovers(%q, %q) = %v, want %v", c.prefix, c.host, got, c.want)
+		}
+	}
+}
