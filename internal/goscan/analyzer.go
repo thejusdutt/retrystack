@@ -71,7 +71,7 @@ type summary struct {
 	host     string
 	hostOK   bool
 	path     []string
-	approx   []string // over-approximated call edges on this path
+	approx   []string // over-approximated call edges and other assumptions on this path
 }
 
 // Load parses, type-checks and builds SSA and the VTA call graph.
@@ -295,15 +295,21 @@ func fnName(fn *ssa.Function) string {
 	return s
 }
 
-// layerFor builds the code layer for a region, given an optional wrapper binding.
-func (an *Analyzer) layerFor(r *Region, bind map[*ssa.Parameter]ssa.Value, where string) model.Layer {
+// layerFor builds the code layer that a region puts around site, given an
+// optional wrapper binding. notes name the attempts counted from outside the loop.
+func (an *Analyzer) layerFor(r *Region, site ssa.CallInstruction, bind map[*ssa.Parameter]ssa.Value, where string) (l model.Layer, notes []string) {
 	kind := model.LayerCodeLoop
 	if r.Wrapper != nil {
 		kind = model.LayerCodeWrapper
 	}
+	for _, c := range r.Before {
+		if sameOperation(c.Common(), site.Common()) {
+			notes = append(notes, "counts 1 attempt made before the loop, at "+an.pos(c.Pos()))
+		}
+	}
 	return model.Layer{
 		Kind:       kind,
-		Attempts:   an.regionAttempts(r, bind),
+		Attempts:   an.regionAttempts(r, bind).Add(len(notes)),
 		Backoff:    r.Backoff,
 		Jitter:     r.Jitter,
 		IgnoresCtx: r.Backoff && !r.ObservesCtx,
@@ -311,7 +317,7 @@ func (an *Analyzer) layerFor(r *Region, bind map[*ssa.Parameter]ssa.Value, where
 		Source:     "declared",
 		Where:      where,
 		Func:       fnName(r.Fn),
-	}
+	}, notes
 }
 
 // loopsAround returns the retry regions of fn whose loop re-runs site,
@@ -496,15 +502,24 @@ func (an *Analyzer) summarize(fn *ssa.Function, depth int) []summary {
 		}
 		around := an.loopsAround(fn, site)
 		var outer []model.Layer
+		var notes []string
 		for _, r := range around {
-			outer = append(outer, an.layerFor(r, nil, an.pos(loopPos(r.Loop))))
+			l, ns := an.layerFor(r, site, nil, an.pos(loopPos(r.Loop)))
+			outer = append(outer, l)
+			notes = append(notes, ns...)
+		}
+		add := func(s summary) {
+			if len(notes) > 0 {
+				s.approx = append(append([]string(nil), notes...), s.approx...)
+			}
+			add(prefix(outer, s))
 		}
 		// A call to a retry wrapper with a concrete function argument.
 		if callee := site.Common().StaticCallee(); callee != nil {
 			if wr := an.wrapperRegion(callee); wr != nil {
 				if ss, ok := an.wrapperCall(fn, site, callee, wr, depth); ok {
 					for _, s := range ss {
-						add(prefix(outer, s))
+						add(s)
 					}
 					continue
 				}
@@ -514,7 +529,7 @@ func (an *Analyzer) summarize(fn *ssa.Function, depth int) []summary {
 		if layer, op, ok := an.libraryWrapper(site); ok {
 			if ss, ok := an.libraryWrapperCall(fn, site, layer, op, depth); ok {
 				for _, s := range ss {
-					add(prefix(outer, s))
+					add(s)
 				}
 				continue
 			}
@@ -529,7 +544,7 @@ func (an *Analyzer) summarize(fn *ssa.Function, depth int) []summary {
 				if l, ok := an.libraryLayer(site, g, an.pos(site.Pos())); ok {
 					s.layers = []model.Layer{l}
 				}
-				add(prefix(outer, s))
+				add(s)
 				continue
 			}
 			if !an.inModule(g) {
@@ -552,7 +567,7 @@ func (an *Analyzer) summarize(fn *ssa.Function, depth int) []summary {
 				if note != "" {
 					s.approx = append([]string{note}, s.approx...)
 				}
-				add(prefix(outer, s))
+				add(s)
 			}
 		}
 	}
@@ -595,7 +610,7 @@ func (an *Analyzer) wrapperCall(caller *ssa.Function, site ssa.CallInstruction, 
 			bind[p] = c.Args[i]
 		}
 	}
-	layer := an.layerFor(wr, bind, an.pos(site.Pos()))
+	layer, notes := an.layerFor(wr, wr.Tested, bind, an.pos(site.Pos()))
 	layer.Func = fnName(w)
 	layer.Loop = an.pos(loopPos(wr.Loop))
 	var out []summary
@@ -605,6 +620,9 @@ func (an *Analyzer) wrapperCall(caller *ssa.Function, site ssa.CallInstruction, 
 			s.layers = append([]model.Layer{layer}, s.layers...)
 			if note != "" {
 				s.approx = append([]string{note}, s.approx...)
+			}
+			if len(notes) > 0 {
+				s.approx = append(append([]string(nil), notes...), s.approx...)
 			}
 			out = append(out, s)
 		}

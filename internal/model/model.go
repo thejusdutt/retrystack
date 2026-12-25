@@ -31,6 +31,7 @@ type Attempts struct {
 	// `i <= cfg.MaxRetries` sends MaxRetries+1 requests, so the value itself is
 	// not the count. nil means it is.
 	FromKey, FromRef func(int) int
+	Extra            int // Unknown: attempts added by Add, shown as "ref+1"
 }
 
 func One() Attempts               { return Attempts{Kind: Exact, N: 1} }
@@ -52,6 +53,45 @@ func (a Attempts) Upper() (n int, ok bool) {
 		return 1, true
 	}
 	return 0, false
+}
+
+// Add returns a with n more attempts, e.g. a first try made before the loop.
+// Unbounded and TimeBounded stay as they are.
+func (a Attempts) Add(n int) Attempts {
+	switch {
+	case n == 0:
+		return a
+	case a.Kind == Exact:
+		a.N += n
+	case a.Kind == Unknown:
+		if a.N > 0 {
+			a.N += n
+		}
+		cs := make([]int, len(a.Candidates))
+		for i, c := range a.Candidates {
+			cs[i] = c + n
+		}
+		a.Candidates = cs
+		plus := func(f func(int) int) func(int) int {
+			return func(v int) int {
+				if f != nil {
+					v = f(v)
+				}
+				return v + n
+			}
+		}
+		a.FromKey, a.FromRef = plus(a.FromKey), plus(a.FromRef)
+		a.Extra += n
+	}
+	return a
+}
+
+// refExpr is Ref with the attempts added by Add.
+func (a Attempts) refExpr() string {
+	if a.Extra == 0 {
+		return a.Ref
+	}
+	return fmt.Sprintf("(%s+%d)", a.Ref, a.Extra)
 }
 
 // Resolve replaces an Unknown with the count for a value given with -value,
@@ -100,7 +140,7 @@ func (a Attempts) String() string {
 			}
 			parts = append(parts, "seen "+strings.Join(cs, ","))
 		}
-		s = fmt.Sprintf("?%s", a.Ref)
+		s = "?" + a.refExpr()
 		if len(parts) > 0 {
 			s += "(" + strings.Join(parts, "; ") + ")"
 		}
@@ -125,7 +165,7 @@ func Mul(a, b Attempts) Attempts {
 	refs, keys := []string{}, []string{}
 	for _, x := range []Attempts{a, b} {
 		if x.Kind == Unknown {
-			refs = append(refs, x.Ref)
+			refs = append(refs, x.refExpr())
 			if x.ConfigKey != "" {
 				keys = append(keys, x.ConfigKey)
 			}

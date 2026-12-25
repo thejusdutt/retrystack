@@ -125,13 +125,14 @@ Full numbers, method and caveats are in [RESULTS.md](RESULTS.md). In short:
 - **Docker harness with real Envoy and real libraries, predictions committed before measuring:** 17 measured edges, 15 exact, 2 over-predictions (both flagged), **0 upper-bound violations, 0 misses**, 4/4 false-positive controls.
 - **Against existing tools on the same inputs:** meshscan flags 6 of 10 VirtualServices with no numbers and misses the 3-layer case. `istioctl analyze` reports nothing. The best single-layer count is below the measured count on 8 of 17 edges.
 - **Precision on real repos the tool wasn't tuned on (first sweep):** 3/3 correct on the two repos inside the memory budget, but only **9/40 (22.5%)** on large repos, and those 9 are 3 distinct retry loops. The biggest source of false positives is event and worker loops that log an error and carry on.
-- **Held-out sweep (10 more repos, picked by a fixed rule, labelled by two independent labellers):** only 3 nested findings; 2 correct (kappa 1.0). Neither correct finding had every layer bounded, so the multiplication itself is still checked only in the Docker harness. The labellers also found an under-count by one (a first attempt before a failover loop) and an over-count (a retryablehttp client configured through a helper).
+- **Held-out sweep (10 more repos, picked by a fixed rule, labelled by two independent labellers):** only 3 nested findings; 2 correct (kappa 1.0). Neither correct finding had every layer bounded, so the multiplication itself is still checked only in the Docker harness. The labellers also found an under-count by one (a first attempt before a failover loop, fixed in v0.2.0) and an over-count (a retryablehttp client configured through a helper).
 
 ## How it works
 
 1. Loads the whole Go module (`go/packages`), builds SSA and a VTA call graph.
 2. Finds natural loops and marks a loop as a **retry region** when an `err` check on a call sends control back to the loop header, and either success leaves the loop (retry or failover) or the call's inputs don't change per iteration. Pagination and one-request-per-item loops aren't retries.
 3. Reads the bound from a counter exit that runs on every trip (`i < N`, `i <= N`, a test after the call, `range` offsets). Values resolve through constants, parameters at call sites, struct fields and config-tagged fields (`json`, `yaml`, …; reported as config-driven, with the defaults seen in code).
+   A first attempt made before the loop is added when it's the same call, its failure leads into the loop and its success doesn't. The finding says so under `assumes:`.
 4. A **retry wrapper** (a loop around a func parameter, like `RetryDo(ctx, cfg, fn)`, or a retry-library call) is anchored at each call site, with the bound resolved from that call's arguments.
 5. Walks from every loop body to **outbound calls**, skipping `go` and `defer`, at most 6 hops. Library defaults are layers too.
 6. With a routes file, adds the Envoy route or Istio VirtualService layer for the call's host. Retries multiply per failure class (connect, 503, other 5xx, timeout). Code layers count as retrying every error.
@@ -175,7 +176,8 @@ Real incidents where stacked retries were the problem:
 - A summary can be memoized while one of its callers is still being computed, so the result can depend on visit order. `GOMAXPROCS=1` hides this. It doesn't fix it.
 - Past 64 summaries per function, more are dropped. The scan warns on stderr and names the first function, but doesn't list what was dropped.
 - `-value key=0` counts as 1 attempt even for libraries where 0 means no limit (`retry.Attempts(0)`, `backoff.WithMaxTries(0)`).
-- A first attempt made just before a failover loop isn't counted, so the loop's count is one short (kubevela `addon.go:1098` then `:1112`). That's an under-count.
+- Two retry loops one after the other (3 tries on a primary, then 2 on a backup) are reported as 3 and 2, not added up to 5. That's an under-count.
+- `_, err := f(); for i := 0; err != nil && i < 3; i++ { _, err = f() }` isn't seen as a retry, because the error is only tested in the loop condition. That's a miss.
 - A retryablehttp client built by a helper (`ResilientClientWithMaxRetry(0)`) isn't followed; the tool uses the largest `RetryMax` seen anywhere, which over-counts.
 - The printed anchor is the position of the loop's `err` value, which can be a line or more away from the `for` statement.
 - Periodic re-runs, and outer loops that run different work each time, can't be told apart from retries by the current test.
