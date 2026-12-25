@@ -33,10 +33,13 @@ type Region struct {
 	Deadline    time.Duration // a context.WithTimeout/Deadline in the same function, if constant
 }
 
-// boundSpec is one loop exit test on a counter: count = f(bound value).
+// boundSpec is one loop exit test on a counter: count = f(bound value). The
+// bound is the limit the counter is tested against or, for a counter that runs
+// to a constant (`for n := cfg.Retries; n > 0; n--`), where it starts. A start
+// can have several values, one per way into the loop.
 type boundSpec struct {
-	bound ssa.Value
-	count func(b int64) int64
+	bounds []ssa.Value
+	count  func(b int64) int64
 }
 
 // findRegions classifies the loops of fn.
@@ -247,14 +250,11 @@ func counterBounds(l *Loop, tested *ssa.Call) []boundSpec {
 		if !ok {
 			continue
 		}
-		init, step := counterShape(phi, l)
+		inits, step := counterShape(phi, l)
 		if step == 0 {
 			continue
 		}
-		initN, ok := constInt(init)
-		if !ok {
-			continue
-		}
+		initN, initConst := sameConst(inits)
 		// the phi itself, and phi+c / phi-c values derived from it
 		type expr struct {
 			v   ssa.Value
@@ -309,16 +309,26 @@ func counterBounds(l *Loop, tested *ssa.Call) []boundSpec {
 					if exitOnTrue {
 						contOp = negate(op)
 					}
+					bounds := []ssa.Value{bound}
 					k := continueCount(contOp, step, initN+ex.off)
 					if k == nil {
 						continue
+					}
+					if !initConst {
+						limit, ok := constInt(bound)
+						if !ok {
+							continue // both ends vary: no usable bound
+						}
+						off := ex.off
+						bounds = inits
+						k = func(start int64) int64 { return continueCount(contOp, step, start+off)(limit) }
 					}
 					after := tested.Block() != blk && tested.Block().Dominates(blk)
 					f := k
 					if after {
 						f = func(b int64) int64 { return k(b) + 1 }
 					}
-					specs = append(specs, boundSpec{bound: bound, count: f})
+					specs = append(specs, boundSpec{bounds: bounds, count: f})
 				}
 			}
 		}
@@ -356,14 +366,28 @@ func dominatesAll(b *ssa.BasicBlock, bs []*ssa.BasicBlock) bool {
 	return len(bs) > 0
 }
 
-// counterShape returns the initial value and step (+1/-1) of a counter phi.
-func counterShape(phi *ssa.Phi, l *Loop) (ssa.Value, int64) {
-	var init ssa.Value
+// sameConst returns the constant that every value in vs equals.
+func sameConst(vs []ssa.Value) (int64, bool) {
+	var out int64
+	for i, v := range vs {
+		n, ok := constInt(v)
+		if !ok || (i > 0 && n != out) {
+			return 0, false
+		}
+		out = n
+	}
+	return out, len(vs) > 0
+}
+
+// counterShape returns the initial values (one per edge into the loop) and
+// step (+1/-1) of a counter phi.
+func counterShape(phi *ssa.Phi, l *Loop) ([]ssa.Value, int64) {
+	var inits []ssa.Value
 	var step int64
 	for i, e := range phi.Edges {
 		pred := phi.Block().Preds[i]
 		if !l.Has(pred) {
-			init = e
+			inits = append(inits, e)
 			continue
 		}
 		bo, ok := e.(*ssa.BinOp)
@@ -387,7 +411,7 @@ func counterShape(phi *ssa.Phi, l *Loop) (ssa.Value, int64) {
 			return nil, 0
 		}
 	}
-	return init, step
+	return inits, step
 }
 
 // continueCount returns, for a loop that continues while `i contOp B`,
@@ -457,11 +481,10 @@ func (an *Analyzer) loopTraits(r *Region) {
 		for _, in := range b.Instrs {
 			switch x := in.(type) {
 			case *ssa.Select:
-				r.Backoff = true // select on a timer or ctx
-				for _, st := range x.States {
-					if isCtxDone(st.Chan) {
-						r.ObservesCtx = true
-					}
+				selectTraits(x, r)
+			case *ssa.UnOp:
+				if x.Op == token.ARROW && isTimerChan(x.X) {
+					r.Backoff = true
 				}
 			case ssa.CallInstruction:
 				c := x.Common()
@@ -500,10 +523,29 @@ func (an *Analyzer) loopTraits(r *Region) {
 			}
 		}
 	}
-	if r.Wrapper != nil || r.Deadline > 0 {
-		// A wrapper's tested call is its caller's closure; ctx checks usually
-		// sit in the select we already saw.
+}
+
+// selectTraits reads a select: waiting on a timer is backoff, waiting on
+// ctx.Done() observes the context. Waiting on any other channel is neither.
+func selectTraits(s *ssa.Select, r *Region) {
+	for _, st := range s.States {
+		if st.Dir != types.RecvOnly {
+			continue
+		}
+		if isTimerChan(st.Chan) {
+			r.Backoff = true
+		}
+		if isCtxDone(st.Chan) {
+			r.ObservesCtx = true
+		}
 	}
+}
+
+// isTimerChan reports whether v is a channel of time.Time, which is what
+// time.After, Timer.C, Ticker.C and fake clocks all deliver on.
+func isTimerChan(v ssa.Value) bool {
+	c, ok := v.Type().Underlying().(*types.Chan)
+	return ok && types.TypeString(c.Elem(), nil) == "time.Time"
 }
 
 func (an *Analyzer) scanHelper(fn *ssa.Function, r *Region) {
@@ -511,11 +553,7 @@ func (an *Analyzer) scanHelper(fn *ssa.Function, r *Region) {
 		for _, in := range b.Instrs {
 			switch x := in.(type) {
 			case *ssa.Select:
-				for _, st := range x.States {
-					if isCtxDone(st.Chan) {
-						r.ObservesCtx = true
-					}
-				}
+				selectTraits(x, r)
 			case ssa.CallInstruction:
 				n := calleeName(x.Common())
 				if strings.HasPrefix(n, "math/rand") {
@@ -570,7 +608,10 @@ func durationConst(v ssa.Value) (time.Duration, bool) {
 func (an *Analyzer) regionAttempts(r *Region, bind map[*ssa.Parameter]ssa.Value) model.Attempts {
 	var best *model.Attempts
 	for _, s := range r.boundBinds {
-		v := an.newResolver().intOf(s.bound, bind)
+		v := ival{consts: map[int64]bool{}}
+		for _, b := range s.bounds {
+			v = v.merge(an.newResolver().intOf(b, bind))
+		}
 		a := v.toAttempts(s.count)
 		// Several exits: the loop stops at the first one, so take the smallest
 		// known bound; an unknown only wins when nothing is known.

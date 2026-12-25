@@ -45,6 +45,8 @@ retrystack -dir . -routes routes.yaml            # add Envoy / Istio retry layer
 retrystack -dir . -format json                   # machine-readable output
 ```
 
+`-value` takes the config value, not the attempt count: with `i <= cfg.MaxRetries`, `-value max_retries=2` gives 3 attempts.
+
 The number is an **upper bound over the layers it detects**. It isn't an estimate. When a count comes from config and isn't known, the finding says so (`[unresolved]`) and uses the largest default it saw in code.
 
 To add the mesh layer, write a small routes file that says which sidecar config applies to which outbound URL:
@@ -80,7 +82,11 @@ jobs:
       - run: retrystack -dir . -max-attempts 10 -fail-on-unbounded
 ```
 
-Exit codes: `0` nothing over the limits, `1` a gate tripped, `2` the scan failed. Add `-fail-on-unresolved` to also fail when a count or host can't be resolved.
+Exit codes: `0` nothing over the limits, `1` a gate tripped, `2` the scan failed or no package loaded. The reason is printed on stderr.
+
+- `-max-attempts` also counts single layers: one loop of 50 fails a limit of 10, and is printed even without `-all`.
+- `-fail-on-unresolved` also fails when a count or host can't be resolved.
+- `-fail-on-load-errors` exits 2 when any package failed to load. Without it, a partial load is only a warning on stderr.
 
 Flags on findings:
 
@@ -167,9 +173,8 @@ Real incidents where stacked retries were the problem:
 
 - A call result made inside the loop from invariant values counts as invariant (`job := q.Pop()`). Treating it as varying would break `req, _ := http.NewRequest(...)` inside a retry loop, which is far more common.
 - A summary can be memoized while one of its callers is still being computed, so the result can depend on visit order. `GOMAXPROCS=1` hides this. It doesn't fix it.
-- Any `select` in a loop marks it as having backoff, so `no-backoff` is missed on loops that `select` on a channel with no timer.
-- A count-down loop from a non-constant start (`for n := cfg.Retries; n > 0; n--`) gets no bound from its counter and is reported as unbounded.
-- Past 64 summaries per function, more are dropped without a warning.
+- Past 64 summaries per function, more are dropped. The scan warns on stderr and names the first function, but doesn't list what was dropped.
+- `-value key=0` counts as 1 attempt even for libraries where 0 means no limit (`retry.Attempts(0)`, `backoff.WithMaxTries(0)`).
 - A first attempt made just before a failover loop isn't counted, so the loop's count is one short (kubevela `addon.go:1098` then `:1112`). That's an under-count.
 - A retryablehttp client built by a helper (`ResilientClientWithMaxRetry(0)`) isn't followed; the tool uses the largest `RetryMax` seen anywhere, which over-counts.
 - The printed anchor is the position of the loop's `err` value, which can be a line or more away from the `for` statement.

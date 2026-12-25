@@ -47,6 +47,7 @@ type Analyzer struct {
 	memo         map[*ssa.Function][]summary
 	memoDepth    map[*ssa.Function]int
 	inProgress   map[*ssa.Function]bool
+	truncated    map[*ssa.Function]bool // functions that hit maxSummaries
 	LoadErrors   []string
 	Stats        Stats
 }
@@ -88,7 +89,7 @@ func Load(opts Options) (*Analyzer, error) {
 	}
 	an := &Analyzer{opts: opts, fieldStores: map[string][]ssa.Value{}, fieldNames: map[string]string{}, globalStores: map[*ssa.Global][]ssa.Value{}, fieldBusy: map[string]bool{},
 		structs: map[string]*types.Struct{}, regions: map[*ssa.Function][]*Region{},
-		memo: map[*ssa.Function][]summary{}, memoDepth: map[*ssa.Function]int{}, inProgress: map[*ssa.Function]bool{}, modPkgs: map[*ssa.Package]bool{}}
+		memo: map[*ssa.Function][]summary{}, memoDepth: map[*ssa.Function]int{}, inProgress: map[*ssa.Function]bool{}, truncated: map[*ssa.Function]bool{}, modPkgs: map[*ssa.Package]bool{}}
 	packages.Visit(pkgs, nil, func(p *packages.Package) {
 		for _, e := range p.Errors {
 			an.LoadErrors = append(an.LoadErrors, e.Error())
@@ -411,6 +412,7 @@ func (an *Analyzer) summarize(fn *ssa.Function, depth int) []summary {
 			return
 		}
 		if len(out) >= maxSummaries {
+			an.truncated[fn] = true
 			return
 		}
 		seen[k] = len(out)
@@ -729,40 +731,18 @@ func dedupe(fs []*CodeFinding) []*CodeFinding {
 	return out
 }
 
-// dropCovered removes a finding whose layers are a strict suffix of another
-// finding's layers for the same outbound call. Not used: it hid the natural
-// anchor when a longer chain existed.
-func dropCovered(fs []*CodeFinding) []*CodeFinding {
-	key := func(l model.Layer) string { return l.Where + "#" + l.Attempts.String() }
-	var out []*CodeFinding
-	for i, f := range fs {
-		covered := false
-		for j, g := range fs {
-			if i == j || f.OutboundAt != g.OutboundAt || len(g.Layers) <= len(f.Layers) {
-				continue
-			}
-			off := len(g.Layers) - len(f.Layers)
-			match := true
-			for k := range f.Layers {
-				if key(f.Layers[k]) != key(g.Layers[off+k]) {
-					match = false
-					break
-				}
-			}
-			if match {
-				covered = true
-				break
-			}
-		}
-		if !covered {
-			out = append(out, f)
-		}
+// Regions exposes the detected regions (for tests and --debug).
+func (an *Analyzer) Regions() map[*ssa.Function][]*Region { return an.regions }
+
+// Truncated lists the functions with more than maxSummaries ways to reach an
+// outbound call; the rest were dropped. Call after Findings.
+func (an *Analyzer) Truncated() []string {
+	var out []string
+	for _, fn := range sortedFuncs(an.truncated) {
+		out = append(out, fnName(fn))
 	}
 	return out
 }
-
-// Regions exposes the detected regions (for tests and --debug).
-func (an *Analyzer) Regions() map[*ssa.Function][]*Region { return an.regions }
 
 // Pos formats a position relative to the scanned dir.
 func (an *Analyzer) Pos(p token.Pos) string { return an.pos(p) }

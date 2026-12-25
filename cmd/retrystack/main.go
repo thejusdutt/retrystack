@@ -55,6 +55,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	maxAttempts := fs.Int("max-attempts", 0, "exit 1 when any finding's worst case is above this (0 = report only)")
 	failUnres := fs.Bool("fail-on-unresolved", false, "exit 1 when a finding depends on an unresolved count or host")
 	failUnbounded := fs.Bool("fail-on-unbounded", false, "exit 1 on unbounded retry stacks")
+	failLoad := fs.Bool("fail-on-load-errors", false, "exit 2 when any package failed to load, since its calls were not checked")
 	depth := fs.Int("depth", 6, "call-graph hops followed from a loop body")
 	istioVersion := fs.String("istio-version", "1.27", "Istio version for default retry policy (<=1.26 also retries 503)")
 	all := fs.Bool("all", false, "also list single-layer findings")
@@ -70,11 +71,22 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, "retrystack", version())
 		return 0
 	}
+	if *format != "text" && *format != "json" {
+		fmt.Fprintf(stderr, "unknown -format %q: want text or json\n", *format)
+		return 2
+	}
 	patterns := fs.Args()
 	start := time.Now()
 	an, err := goscan.Load(goscan.Options{Dir: *dir, Patterns: patterns, MaxDepth: *depth})
 	if err != nil {
 		fmt.Fprintln(stderr, "load:", err)
+		return 2
+	}
+	if n := len(an.LoadErrors); n > 0 {
+		fmt.Fprintf(stderr, "warning: %d load error(s), so some code was not checked (first: %s)\n", n, an.LoadErrors[0])
+	}
+	if an.Stats.Packages == 0 {
+		fmt.Fprintf(stderr, "no packages loaded from %s: nothing was checked\n", *dir)
 		return 2
 	}
 	if *debugFn != "" {
@@ -97,27 +109,31 @@ func run(args []string, stdout, stderr io.Writer) int {
 	for _, cf := range an.Findings() {
 		f := cf.Finding
 		for i := range f.Layers {
-			plusOne := false
-			f.Layers[i].Attempts = f.Layers[i].Attempts.Resolve(values, plusOne)
+			f.Layers[i].Attempts = f.Layers[i].Attempts.Resolve(values)
 		}
 		if routes != nil {
 			routes.Attach(&f, cf.HostOK)
 		}
 		f.Compute()
 		model.Flag(&f)
-		if !*all && codeOrMeshLayers(&f) < 2 && !hasFlag(&f, "unbounded") {
+		if !*all && codeOrMeshLayers(&f) < 2 && !hasFlag(&f, "unbounded") && !overLimit(&f, *maxAttempts) {
 			continue
 		}
 		out = append(out, &f)
 	}
 	model.SortFindings(out)
+	truncated := an.Truncated()
+	if len(truncated) > 0 {
+		fmt.Fprintf(stderr, "warning: %d function(s) reach too many outbound calls to list them all, so some findings may be missing (first: %s)\n", len(truncated), truncated[0])
+	}
 	var ms runtime.MemStats
 	runtime.ReadMemStats(&ms)
 	meta := map[string]any{
 		"packages": an.Stats.Packages, "functions": an.Stats.Functions, "loops": an.Stats.Loops,
 		"retry_regions": an.Stats.Regions, "load_errors": len(an.LoadErrors),
-		"vta_edges": an.Stats.VTAEdges,
-		"elapsed_s": time.Since(start).Seconds(), "sys_mem_mb": ms.Sys >> 20,
+		"truncated_functions": len(truncated),
+		"vta_edges":           an.Stats.VTAEdges,
+		"elapsed_s":           time.Since(start).Seconds(), "sys_mem_mb": ms.Sys >> 20,
 	}
 	switch *format {
 	case "json":
@@ -127,19 +143,46 @@ func run(args []string, stdout, stderr io.Writer) int {
 	default:
 		printText(stdout, out, meta, an.LoadErrors)
 	}
-	code := 0
-	for _, f := range out {
-		if *maxAttempts > 0 && f.Bounded && f.TotalN > *maxAttempts {
-			code = 1
+	if *failLoad && len(an.LoadErrors) > 0 {
+		fmt.Fprintln(stderr, "failed: load errors with -fail-on-load-errors")
+		return 2
+	}
+	return gate(stderr, out, *maxAttempts, *failUnres, *failUnbounded)
+}
+
+// gate returns 1 when a finding breaks one of the limits, and says which.
+func gate(stderr io.Writer, fs []*model.Finding, maxAttempts int, failUnres, failUnbounded bool) int {
+	var over, unres, unbounded int
+	for _, f := range fs {
+		if overLimit(f, maxAttempts) {
+			over++
 		}
-		if *failUnres && f.Unresolved {
-			code = 1
+		if failUnres && f.Unresolved {
+			unres++
 		}
-		if *failUnbounded && !f.Bounded {
-			code = 1
+		if failUnbounded && !f.Bounded {
+			unbounded++
 		}
 	}
-	return code
+	if over > 0 {
+		fmt.Fprintf(stderr, "failed: %d finding(s) above -max-attempts %d\n", over, maxAttempts)
+	}
+	if unres > 0 {
+		fmt.Fprintf(stderr, "failed: %d finding(s) with an unresolved count or host\n", unres)
+	}
+	if unbounded > 0 {
+		fmt.Fprintf(stderr, "failed: %d unbounded finding(s)\n", unbounded)
+	}
+	if over+unres+unbounded > 0 {
+		return 1
+	}
+	return 0
+}
+
+// overLimit reports whether a bounded finding is above -max-attempts. One layer
+// is enough: 50 attempts from a single loop is still 50 requests.
+func overLimit(f *model.Finding, maxAttempts int) bool {
+	return maxAttempts > 0 && f.Bounded && f.TotalN > maxAttempts
 }
 
 func codeOrMeshLayers(f *model.Finding) int {

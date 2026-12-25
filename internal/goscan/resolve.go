@@ -22,6 +22,9 @@ type ival struct {
 	ref       string
 	configKey string
 	ctxCond   bool // one alternative is chosen by a context value
+	// viaKey and viaRef give this value from the value of configKey or ref
+	// (cfg.MaxRetries+1 → x+1). nil means they are the same.
+	viaKey, viaRef func(int64) int64
 }
 
 func exact(n int64) ival { return ival{consts: map[int64]bool{n: true}} }
@@ -39,6 +42,43 @@ func (v ival) merge(o ival) ival {
 	// Pick names independent of merge order: the smaller non-empty one.
 	out.ref = pickName(v.ref, o.ref)
 	out.configKey = pickName(v.configKey, o.configKey)
+	out.viaKey = mergeVia(v.configKey, v.viaKey, o.configKey, o.viaKey)
+	out.viaRef = mergeVia(v.ref, v.viaRef, o.ref, o.viaRef)
+	return out
+}
+
+// mergeVia combines the mappings of two alternatives. When both hang on a
+// named value the larger result wins, which keeps the count an upper bound.
+func mergeVia(an string, a func(int64) int64, bn string, b func(int64) int64) func(int64) int64 {
+	switch {
+	case an == "":
+		return b
+	case bn == "":
+		return a
+	case a == nil && b == nil:
+		return nil
+	}
+	return func(x int64) int64 { return max(through(a, x), through(b, x)) }
+}
+
+func through(f func(int64) int64, x int64) int64 {
+	if f == nil {
+		return x
+	}
+	return f(x)
+}
+
+// mapped applies g to an unresolved value: to the constants seen so far and to
+// whatever is later given for its key or ref.
+func (v ival) mapped(g func(int64) int64) ival {
+	out := v
+	out.consts = map[int64]bool{}
+	for k := range v.consts {
+		out.consts[g(k)] = true
+	}
+	viaKey, viaRef := v.viaKey, v.viaRef
+	out.viaKey = func(x int64) int64 { return g(through(viaKey, x)) }
+	out.viaRef = func(x int64) int64 { return g(through(viaRef, x)) }
 	return out
 }
 
@@ -96,6 +136,8 @@ func (v ival) toAttempts(f func(int64) int64) model.Attempts {
 		}
 	}
 	a.N = int(best)
+	a.FromKey = func(x int) int { return clamp(f(through(v.viaKey, int64(x)))) }
+	a.FromRef = func(x int) int { return clamp(f(through(v.viaRef, int64(x)))) }
 	return a
 }
 
@@ -146,16 +188,16 @@ func (r *resolver) intOf(v ssa.Value, bind map[*ssa.Parameter]ssa.Value) ival {
 		return r.intOf(x.X, bind)
 	case *ssa.BinOp:
 		a, b := r.intOf(x.X, bind), r.intOf(x.Y, bind)
-		if na, ok := a.single(); ok {
-			if nb, ok := b.single(); ok {
-				switch x.Op {
-				case token.ADD:
-					return exact(na + nb)
-				case token.SUB:
-					return exact(na - nb)
-				case token.MUL:
-					return exact(na * nb)
-				}
+		if op := arith(x.Op); op != nil {
+			na, aok := a.single()
+			nb, bok := b.single()
+			switch {
+			case aok && bok:
+				return exact(op(na, nb))
+			case bok && a.unknown: // cfg.MaxRetries + 1
+				return a.mapped(func(n int64) int64 { return op(n, nb) })
+			case aok && b.unknown: // 1 + cfg.MaxRetries
+				return b.mapped(func(n int64) int64 { return op(na, n) })
 			}
 		}
 		// Keep the unknown part's name so the report still says what it hangs on.
@@ -198,6 +240,18 @@ func (r *resolver) intOf(v ssa.Value, bind map[*ssa.Parameter]ssa.Value) ival {
 		return unk(short(v))
 	}
 	return unk(short(v))
+}
+
+func arith(op token.Token) func(a, b int64) int64 {
+	switch op {
+	case token.ADD:
+		return func(a, b int64) int64 { return a + b }
+	case token.SUB:
+		return func(a, b int64) int64 { return a - b }
+	case token.MUL:
+		return func(a, b int64) int64 { return a * b }
+	}
+	return nil
 }
 
 // paramFromCallers resolves a parameter from every static call site.
@@ -405,13 +459,13 @@ func (r *resolver) globalField(st *types.Struct, i int) ival {
 	}
 	if tag := configTag(st.Tag(i)); tag != "" {
 		out.unknown = true
-		out.configKey = tag
+		out.configKey, out.viaKey = tag, nil
 	}
 	if len(r.an.fieldStores[key]) == 0 {
 		out.unknown = true
 	}
 	if out.unknown {
-		out.ref = ref
+		out.ref, out.viaRef = ref, nil
 	}
 	return out
 }
