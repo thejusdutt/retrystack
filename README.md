@@ -70,6 +70,8 @@ Fail the build when a call can be sent more than N times, or when a retry stack 
 # .github/workflows/retrystack.yml
 name: retrystack
 on: [pull_request]
+permissions:
+  contents: read
 jobs:
   retries:
     runs-on: ubuntu-latest
@@ -202,6 +204,9 @@ Yes, with a routes file. It reads Envoy static config and Istio VirtualServices,
 
 **Does it run my code or need a cluster?**
 No. It reads source code and config files. The Docker harness in `harness/` is only for checking the tool's own predictions against real Envoy.
+
+**Is it safe on a repository I don't trust?**
+It never runs the code it scans, but it loads it with the `go` command, as an editor would. That can download the modules and the Go version named in `go.mod`, and it runs the C compiler on cgo files. To avoid both, use `GOTOOLCHAIN=local CGO_ENABLED=0 retrystack …`, and use a container or a CI job without secrets. There is no memory or time limit: set one on the job (see [Memory](#limitations)).
 
 **Why not use a retry budget instead?**
 Use one. Budgets cap retries at runtime. retrystack tells you which calls need one, and how bad it gets without it.
