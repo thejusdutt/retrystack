@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/thejusdutt/retrystack/internal/goscan"
 	"github.com/thejusdutt/retrystack/internal/mesh"
@@ -204,9 +205,22 @@ func hasFlag(f *model.Finding, s string) bool {
 	return false
 }
 
+// oneLine makes a string from the scanned code safe to print: a URL constant or
+// struct tag can hold line breaks and escapes, and GitHub Actions runs log
+// lines that start with "::" as commands.
+func oneLine(s string) string {
+	s = strings.Map(func(r rune) rune {
+		if unicode.IsPrint(r) {
+			return r
+		}
+		return unicode.ReplacementChar
+	}, s)
+	return strings.ReplaceAll(s, "##[", "## [")
+}
+
 func printText(w io.Writer, fs []*model.Finding, meta map[string]any, loadErrs []string) {
 	for _, f := range fs {
-		fmt.Fprintf(w, "%s  worst case %s attempt(s) per call", f.Anchor, f.Total)
+		fmt.Fprintf(w, "%s  worst case %s attempt(s) per call", f.Anchor, oneLine(f.Total))
 		if f.Unresolved {
 			fmt.Fprint(w, "  [unresolved]")
 		}
@@ -234,7 +248,7 @@ func printText(w io.Writer, fs []*model.Finding, meta map[string]any, loadErrs [
 			if l.Loop != "" && l.Loop != l.Where {
 				where += " (loop " + l.Loop + ")"
 			}
-			fmt.Fprintf(w, "  %d. %-12s x %-28s %s  %s", i+1, l.Kind, l.Count, l.Func, where)
+			fmt.Fprintf(w, "  %d. %-12s x %-28s %s  %s", i+1, l.Kind, oneLine(l.Count), l.Func, where)
 			if len(extra) > 0 {
 				fmt.Fprintf(w, "  (%s)", strings.Join(extra, ", "))
 			}
@@ -245,7 +259,7 @@ func printText(w io.Writer, fs []*model.Finding, meta map[string]any, loadErrs [
 		}
 		fmt.Fprintf(w, "  -> %s at %s", f.Outbound, f.OutboundAt)
 		if f.Host != "" {
-			fmt.Fprintf(w, " (%s)", f.Host)
+			fmt.Fprintf(w, " (%s)", oneLine(f.Host))
 		} else if f.HostUnres {
 			fmt.Fprint(w, " (host unresolved)")
 		}
@@ -261,7 +275,7 @@ func printText(w io.Writer, fs []*model.Finding, meta map[string]any, loadErrs [
 			fmt.Fprintf(w, "  flags: %s\n", strings.Join(f.Flags, ", "))
 		}
 		for _, a := range f.Assume {
-			fmt.Fprintf(w, "  assumes: %s\n", a)
+			fmt.Fprintf(w, "  assumes: %s\n", oneLine(a))
 		}
 		fmt.Fprintf(w, "  path: %s\n\n", strings.Join(f.Path, " -> "))
 	}

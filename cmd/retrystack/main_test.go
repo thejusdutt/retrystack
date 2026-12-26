@@ -94,3 +94,42 @@ func TestMaxAttemptsCountsSingleLayers(t *testing.T) {
 		}
 	}
 }
+
+// 2^32 x 2^32 doesn't fit an int. It used to wrap to 0 and pass the gate.
+func TestHugeProductFailsTheGate(t *testing.T) {
+	dir := module(t, map[string]string{"m.go": `package m
+
+import "net/http"
+
+func get() error {
+	var err error
+	for i := 0; i < 1<<32; i++ {
+		if _, err = http.Get("http://svc/x"); err == nil {
+			return nil
+		}
+	}
+	return err
+}
+
+func Outer() {
+	for i := 0; i < 1<<32; i++ {
+		if err := get(); err == nil {
+			break
+		}
+	}
+}
+`})
+	code, stdout, stderr := scan("-dir", dir, "-max-attempts", "5000000000") // above either loop
+	if code != 1 || !strings.Contains(stdout, "nested-retries") {
+		t.Errorf("exit %d, want 1\n%s%s", code, stdout, stderr)
+	}
+}
+
+// Text output ends up in CI logs, where a line starting with "::" is a command.
+func TestScannedStringsStayOnOneLine(t *testing.T) {
+	src := strings.Replace(loopOf50, `"http://svc/x"`, `"http://svc\n::error::x\x1b[2K"`, 1)
+	_, stdout, _ := scan("-dir", module(t, map[string]string{"m.go": src}), "-all")
+	if !strings.Contains(stdout, "::error::x") || strings.Contains(stdout, "\n::") || strings.Contains(stdout, "\x1b") {
+		t.Errorf("got %q", stdout)
+	}
+}

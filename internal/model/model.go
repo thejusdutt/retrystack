@@ -3,6 +3,7 @@ package model
 
 import (
 	"fmt"
+	"math"
 	"sort"
 	"strings"
 	"time"
@@ -160,7 +161,7 @@ func Mul(a, b Attempts) Attempts {
 	na, _ := a.Upper()
 	nb, _ := b.Upper()
 	if a.Kind == Exact && b.Kind == Exact {
-		return N(na * nb)
+		return N(times(na, nb))
 	}
 	refs, keys := []string{}, []string{}
 	for _, x := range []Attempts{a, b} {
@@ -171,7 +172,16 @@ func Mul(a, b Attempts) Attempts {
 			}
 		}
 	}
-	return Attempts{Kind: Unknown, N: na * nb, Ref: strings.Join(refs, "*"), ConfigKey: strings.Join(keys, ",")}
+	return Attempts{Kind: Unknown, N: times(na, nb), Ref: strings.Join(refs, "*"), ConfigKey: strings.Join(keys, ",")}
+}
+
+// times multiplies two counts and stops at the largest int. A product that
+// wrapped around would look small and get past -max-attempts.
+func times(a, b int) int {
+	if a > 0 && b > math.MaxInt/a {
+		return math.MaxInt
+	}
+	return a * b
 }
 
 // MaxOf picks the larger of two alternatives (e.g. two possible call targets).
